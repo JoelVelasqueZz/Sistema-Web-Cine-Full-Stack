@@ -7,6 +7,9 @@ export interface Tarifas {
   cargo_servicio_porcentaje: number;
   precio_vip_multiplicador: number;
   puntos_por_dolar: number;
+  puntos_bienvenida: number;
+  puntos_referido: number;
+  puntos_nuevo_usuario: number;
   precio_entrada_base: number;
 }
 
@@ -28,6 +31,9 @@ export class TarifasService {
     cargo_servicio_porcentaje: 5,
     precio_vip_multiplicador: 1.5,
     puntos_por_dolar: 1,
+    puntos_bienvenida: 50,
+    puntos_referido: 100,
+    puntos_nuevo_usuario: 25,
     precio_entrada_base: 8.5
   };
 

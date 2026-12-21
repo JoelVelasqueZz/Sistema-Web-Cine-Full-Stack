@@ -86,6 +86,9 @@ router.get('/config/tarifas', async (req, res) => {
         cargo_servicio_porcentaje: a.cargo_servicio_porcentaje,
         precio_vip_multiplicador: a.precio_vip_multiplicador,
         puntos_por_dolar: a.puntos_por_dolar,
+        puntos_bienvenida: a.puntos_bienvenida,
+        puntos_referido: a.puntos_referido,
+        puntos_nuevo_usuario: a.puntos_nuevo_usuario,
         precio_entrada_base: a.precio_entrada_base
       }
     });

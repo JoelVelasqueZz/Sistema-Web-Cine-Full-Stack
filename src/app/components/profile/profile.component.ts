@@ -5,6 +5,7 @@ import { UserService, UpdateProfileData, UserStats } from '../../services/user.s
 import { PointsService, PointsStats } from '../../services/points.service';
 import { ToastService } from '../../services/toast.service';
 import { CommentService } from '../../services/comment.service';
+import { TarifasService } from '../../services/tarifas.service';
 
 @Component({
   selector: 'app-profile',
@@ -60,7 +61,8 @@ export class ProfileComponent implements OnInit {
     private pointsService: PointsService,
     private toastService: ToastService,
     private router: Router, // 🆕 AGREGAR ROUTER
-    private commentService: CommentService // 🆕 AGREGAR COMMENT SERVICE
+    private commentService: CommentService, // 🆕 AGREGAR COMMENT SERVICE
+    private tarifasService: TarifasService
   ) {}
 
   ngOnInit(): void {
@@ -501,12 +503,14 @@ getCommentStatusText(estado: string): string {
   /**
    * Obtener configuración de puntos para mostrar información
    */
+  // Puntos definidos por el administrador en Configuración
   getPointsConfig() {
+    const t = this.tarifasService.tarifas;
     return {
-      puntosPorDolar: 1,
-      puntosBienvenida: 50,
-      puntosReferido: 100,
-      puntosNuevoUsuario: 25
+      puntosPorDolar: t.puntos_por_dolar,
+      puntosBienvenida: t.puntos_bienvenida,
+      puntosReferido: t.puntos_referido,
+      puntosNuevoUsuario: t.puntos_nuevo_usuario
     };
   }
 

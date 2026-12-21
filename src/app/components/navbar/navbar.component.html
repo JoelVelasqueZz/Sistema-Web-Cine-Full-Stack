@@ -125,68 +125,27 @@
      style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1040;">
 </div>
 
-<!-- NUEVO: Modal de información de puntos -->
-<div class="modal fade" id="pointsInfoModal" tabindex="-1">
+<!-- Modal: cómo funcionan los puntos -->
+<div class="modal fade" id="pointsInfoModal" tabindex="-1" aria-labelledby="pointsInfoTitulo" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
-      <div class="modal-header bg-warning text-dark">
-        <h5 class="modal-title">
-          <i class="fas fa-coins me-2"></i>
-          Sistema de Puntos
-        </h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="pointsInfoTitulo">Así funcionan los puntos</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
       <div class="modal-body">
-        <div class="text-center mb-4">
-          <i class="fas fa-coins fa-4x text-warning mb-3"></i>
-          <h4>¡Gana puntos con cada compra!</h4>
-        </div>
-        
-        <div class="row g-3 mb-4">
-          <div class="col-6 text-center">
-            <div class="border rounded p-3">
-              <i class="fas fa-shopping-cart fa-2x text-primary mb-2"></i>
-              <h6>Por cada $1 gastado</h6>
-              <span class="badge bg-success fs-6">1 punto</span>
-            </div>
-          </div>
-          <div class="col-6 text-center">
-            <div class="border rounded p-3">
-              <i class="fas fa-users fa-2x text-info mb-2"></i>
-              <h6>Por referir amigos</h6>
-              <span class="badge bg-info fs-6">100 puntos</span>
-            </div>
-          </div>
-        </div>
-        
-        <div class="alert alert-success">
-          <h6 class="alert-heading">
-            <i class="fas fa-gift me-2"></i>
-            ¿Qué puedes hacer con tus puntos?
-          </h6>
-          <ul class="mb-0">
-            <li>Canjear entradas gratis</li>
-            <li>Obtener descuentos en el bar</li>
-            <li>Acceder a experiencias VIP</li>
-            <li>Conseguir productos exclusivos</li>
-          </ul>
-        </div>
-        
-        <div class="text-center">
-          <p class="text-muted mb-0">
-            <strong>Tu saldo actual:</strong> 
-            <span class="text-warning fs-5 fw-bold">{{ userPoints }} puntos</span>
-          </p>
-        </div>
+        <dl class="reglas-puntos">
+          <div><dt>Por cada $1 que gastes</dt><dd>{{ tarifasService.tarifas.puntos_por_dolar }} punto{{ tarifasService.tarifas.puntos_por_dolar === 1 ? '' : 's' }}</dd></div>
+          <div><dt>Por cada amigo que refieras</dt><dd>{{ tarifasService.tarifas.puntos_referido }} puntos</dd></div>
+          <div><dt>Tu amigo, al registrarse con tu código</dt><dd>{{ tarifasService.tarifas.puntos_nuevo_usuario }} puntos</dd></div>
+          <div><dt>Al crear tu cuenta</dt><dd>{{ tarifasService.tarifas.puntos_bienvenida }} puntos</dd></div>
+        </dl>
+        <p class="mb-1"><b>¿Para qué sirven?</b> Canjéalos por entradas, descuentos en el bar y otros premios en Recompensas. 100 puntos equivalen a $1 de descuento.</p>
+        <p class="mb-0 text-muted">Tu saldo actual: <b class="saldo-modal">{{ userPoints }} puntos</b></p>
       </div>
       <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-          Cerrar
-        </button>
-        <button type="button" class="btn btn-warning" (click)="goToRewards()">
-          <i class="fas fa-gift me-2"></i>
-          Ver Recompensas
-        </button>
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cerrar</button>
+        <button type="button" class="btn btn-primary" (click)="goToRewards()">Ver recompensas</button>
       </div>
     </div>
   </div>

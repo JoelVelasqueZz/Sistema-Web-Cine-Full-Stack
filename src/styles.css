@@ -321,3 +321,9 @@ img { max-width: 100%; }
 .vacio-c h2, .vacio-c h3 { font-size: 1.15rem; font-weight: 700; margin: 0 0 var(--s-1); }
 .vacio-c p { color: var(--niebla); margin: 0 auto var(--s-3); max-width: 46ch; }
 @media (max-width: 560px) { .fila-c { flex-wrap: wrap; } .fila-c-fin { width: 100%; justify-content: space-between; } }
+.reglas-puntos { display: grid; gap: 0; margin: 0 0 var(--s-3); }
+.reglas-puntos > div { display: flex; justify-content: space-between; gap: var(--s-3); padding: .6rem 0; border-top: 1px solid var(--linea); }
+.reglas-puntos > div:first-child { border-top: 0; }
+.reglas-puntos dt { font-weight: 500; }
+.reglas-puntos dd { margin: 0; font-weight: 700; white-space: nowrap; }
+.saldo-modal { color: var(--tinta); }
