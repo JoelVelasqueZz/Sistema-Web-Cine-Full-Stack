@@ -1,260 +1,104 @@
-<!-- admin-config.component.html -->
-<div class="admin-config">
+<div class="config">
 
-  <!-- Header -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <div class="d-flex justify-content-between align-items-center">
-        <div>
-          <h4 class="mb-1">
-            <i class="fas fa-cog me-2 text-primary"></i>
-            Configuración del Sistema
-          </h4>
-          <p class="text-muted mb-0">Gestiona los parámetros de configuración de ParkyFilms</p>
-        </div>
-        <div class="d-flex gap-2">
-          <button class="btn btn-outline-secondary" 
-                  (click)="refreshConfiguraciones()"
-                  [disabled]="cargando">
-            <i class="fas fa-sync-alt me-1" [class.fa-spin]="cargando"></i>
-            Actualizar
-          </button>
-          <button class="btn btn-outline-primary" 
-                  (click)="exportarConfiguraciones()">
-            <i class="fas fa-download me-1"></i>
-            Exportar
-          </button>
-        </div>
-      </div>
+  <header class="config-cabecera">
+    <p class="config-intro">Estos valores se aplican en toda la aplicación apenas los guardas: carrito, pago, asientos, puntos y alertas.</p>
+    <div class="d-flex gap-2 flex-wrap">
+      <button class="btn btn-outline-secondary" (click)="refreshConfiguraciones()" [disabled]="cargando">
+        <i class="fas fa-sync-alt me-1" [class.fa-spin]="cargando"></i> Actualizar
+      </button>
+      <button class="btn btn-outline-secondary" (click)="exportarConfiguraciones()" [disabled]="cargando">
+        <i class="fas fa-file-pdf me-1"></i> Exportar PDF
+      </button>
     </div>
-  </div>
+  </header>
 
-  <!-- Estadísticas -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-light">
-          <h6 class="mb-0">
-            <i class="fas fa-chart-bar me-2"></i>
-            Estadísticas de Configuración
-          </h6>
-        </div>
-        <div class="card-body">
-          <div class="row g-3">
-            <div class="col-md-3">
-              <div class="text-center">
-                <div class="h4 text-primary mb-1">{{ estadisticas.total }}</div>
-                <div class="small text-muted">Total Configuraciones</div>
-              </div>
-            </div>
-            <div class="col-md-3" *ngFor="let tipo of getTiposDisponibles()">
-              <div class="text-center">
-                <div class="h5 mb-1" [class]="'text-' + getColorTipo(tipo)">
-                  {{ estadisticas.porTipo[tipo] || 0 }}
-                </div>
-                <div class="small text-muted">
-                  <i [class]="getIconoTipo(tipo)" class="me-1"></i>
-                  {{ tipo }}
-                </div>
-              </div>
-            </div>
-          </div>
-          <hr class="my-3">
-          <div class="small text-muted">
-            <i class="fas fa-clock me-1"></i>
-            Última actualización: {{ estadisticas.ultimaActualizacion }}
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Filtros -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <div class="card border-0 shadow-sm">
-        <div class="card-body">
-          <div class="row g-3 align-items-end">
-            <div class="col-md-6">
-              <label class="form-label small fw-semibold">Buscar configuración</label>
-              <input type="text" 
-                     class="form-control" 
-                     placeholder="Buscar por clave, descripción o valor..."
-                     [(ngModel)]="terminoBusqueda"
-                     (input)="aplicarFiltros()">
-            </div>
-            <div class="col-md-3">
-              <label class="form-label small fw-semibold">Filtrar por tipo</label>
-              <select class="form-select" 
-                      [(ngModel)]="filtroTipo"
-                      (change)="aplicarFiltros()">
-                <option value="">Todos los tipos</option>
-                <option *ngFor="let tipo of getTiposDisponibles()" [value]="tipo">
-                  {{ tipo }}
-                </option>
-              </select>
-            </div>
-            <div class="col-md-3">
-              <button class="btn btn-outline-secondary w-100" 
-                      (click)="limpiarFiltros()">
-                <i class="fas fa-times me-1"></i>
-                Limpiar Filtros
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Loading -->
   <div class="text-center py-5" *ngIf="cargando">
-    <div class="spinner-border text-primary mb-3"></div>
-    <p class="text-muted">Cargando configuraciones...</p>
+    <div class="spinner-border mb-3"></div>
+    <p class="text-muted mb-0">Cargando configuración…</p>
   </div>
 
-  <!-- Tabla de Configuraciones -->
-  <div class="row" *ngIf="!cargando">
-    <div class="col-12">
-      <div class="card border-0 shadow-sm">
-        <div class="card-header bg-light">
-          <div class="d-flex justify-content-between align-items-center">
-            <h6 class="mb-0">
-              <i class="fas fa-list me-2"></i>
-              Configuraciones ({{ configuracionesFiltradas.length }})
-            </h6>
-            <span class="badge bg-info">{{ configuracionesFiltradas.length }} de {{ configuraciones.length }}</span>
+  <div class="config-cuerpo" *ngIf="!cargando">
+
+    <div class="config-grupos">
+      <ng-container *ngFor="let g of grupos">
+        <section class="grupo" *ngIf="filasDeGrupo(g.id).length > 0" [attr.aria-labelledby]="'g-' + g.id">
+          <h2 class="grupo-titulo" [id]="'g-' + g.id"><i class="fas {{ g.icono }} me-2" aria-hidden="true"></i>{{ g.titulo }}</h2>
+          <p class="grupo-texto" *ngIf="g.texto">{{ g.texto }}</p>
+
+          <div class="ajuste" *ngFor="let c of filasDeGrupo(g.id); trackBy: trackConfig"
+               [class.ajuste-modificado]="modificada(c)">
+            <div class="ajuste-texto">
+              <label class="ajuste-nombre" [for]="'aj-' + c.clave">{{ meta(c.clave)?.etiqueta || c.clave }}</label>
+              <p class="ajuste-ayuda">{{ meta(c.clave)?.ayuda || c.descripcion }}</p>
+              <p class="ajuste-error" *ngIf="errorDe(c)" role="alert">{{ errorDe(c) }}</p>
+            </div>
+
+            <div class="ajuste-control">
+              <div class="input-group" *ngIf="c.tipo === 'number' || c.tipo === 'string'">
+                <input class="form-control" [id]="'aj-' + c.clave"
+                       [type]="c.tipo === 'number' ? 'number' : 'text'"
+                       [attr.step]="meta(c.clave)?.paso || null" [attr.min]="meta(c.clave)?.min ?? null" [attr.max]="meta(c.clave)?.max ?? null"
+                       [class.is-invalid]="!!errorDe(c)"
+                       [ngModel]="valorEditado(c)" (ngModelChange)="cambiar(c, $event)"
+                       (keydown.enter)="guardar(c)" [name]="c.clave">
+                <span class="input-group-text" *ngIf="meta(c.clave)?.unidad">{{ meta(c.clave)?.unidad }}</span>
+              </div>
+
+              <select class="form-select" *ngIf="c.tipo === 'boolean'" [id]="'aj-' + c.clave"
+                      [ngModel]="valorEditado(c)" (ngModelChange)="cambiar(c, $event)" [name]="c.clave">
+                <option value="true">Activado</option>
+                <option value="false">Desactivado</option>
+              </select>
+
+              <textarea class="form-control" rows="2" *ngIf="c.tipo === 'json'" [id]="'aj-' + c.clave"
+                        [ngModel]="valorEditado(c)" (ngModelChange)="cambiar(c, $event)" [name]="c.clave"></textarea>
+
+              <div class="ajuste-acciones">
+                <ng-container *ngIf="modificada(c)">
+                  <button class="btn btn-primary btn-sm" (click)="guardar(c)" [disabled]="!!errorDe(c) || guardando[c.clave]">
+                    {{ guardando[c.clave] ? 'Guardando…' : 'Guardar' }}
+                  </button>
+                  <button class="btn btn-outline-secondary btn-sm" (click)="descartar(c)">Descartar</button>
+                </ng-container>
+                <button class="btn btn-link btn-sm px-0" *ngIf="!modificada(c) && esDistintoDelDefecto(c)"
+                        (click)="restablecer(c)">Volver a {{ meta(c.clave)?.defecto }}</button>
+              </div>
+            </div>
           </div>
-        </div>
-        <div class="card-body p-0">
-          <div class="table-responsive">
-            <table class="table table-hover mb-0">
-              <thead class="table-light">
-                <tr>
-                  <th width="25%">Configuración</th>
-                  <th width="15%">Tipo</th>
-                  <th width="20%">Valor Actual</th>
-                  <th width="25%">Descripción</th>
-                  <th width="15%">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr *ngFor="let config of configuracionesFiltradas; trackBy: trackConfig">
-                  
-                  <!-- Clave -->
-                  <td>
-                    <div class="d-flex align-items-center">
-                      <i class="fas fa-key text-muted me-2"></i>
-                      <div>
-                        <div class="fw-semibold">{{ config.clave }}</div>
-                        <small class="text-muted" *ngIf="isConfiguracionCritica(config.clave)">
-                          <i class="fas fa-exclamation-triangle text-warning me-1"></i>
-                          Crítica
-                        </small>
-                      </div>
-                    </div>
-                  </td>
-
-                  <!-- Tipo -->
-                  <td>
-                    <span class="badge" [class]="'bg-' + getColorTipo(config.tipo)">
-                      <i [class]="getIconoTipo(config.tipo)" class="me-1"></i>
-                      {{ config.tipo }}
-                    </span>
-                  </td>
-
-                  <!-- Valor -->
-                  <td>
-                    <!-- Modo edición -->
-                    <div *ngIf="configuracionEditando?.id === config.id" class="d-flex gap-2">
-                      <input type="text" 
-                             class="form-control form-control-sm"
-                             [(ngModel)]="valorTemporal"
-                             [placeholder]="config.valor">
-                      <button class="btn btn-success btn-sm" 
-                              (click)="guardarConfiguracion()"
-                              [disabled]="procesando">
-                        <i class="fas fa-check"></i>
-                      </button>
-                      <button class="btn btn-secondary btn-sm" 
-                              (click)="cancelarEdicion()">
-                        <i class="fas fa-times"></i>
-                      </button>
-                    </div>
-                    
-                    <!-- Modo vista -->
-                    <div *ngIf="configuracionEditando?.id !== config.id">
-                      <span class="fw-semibold">{{ formatearValor(config.valor, config.tipo) }}</span>
-                    </div>
-                  </td>
-
-                  <!-- Descripción -->
-                  <td>
-                    <small class="text-muted">{{ config.descripcion }}</small>
-                  </td>
-
-                  <!-- Acciones -->
-                  <td>
-                    <div class="btn-group btn-group-sm" *ngIf="configuracionEditando?.id !== config.id">
-                      <button class="btn btn-outline-primary" 
-                              (click)="iniciarEdicion(config)"
-                              title="Editar valor">
-                        <i class="fas fa-edit"></i>
-                      </button>
-                      <button class="btn btn-outline-warning" 
-                              (click)="resetearConfiguracion(config)"
-                              title="Resetear a valor por defecto"
-                              [disabled]="procesando">
-                        <i class="fas fa-undo"></i>
-                      </button>
-                    </div>
-                    <div *ngIf="configuracionEditando?.id === config.id">
-                      <small class="text-info">
-                        <i class="fas fa-edit me-1"></i>Editando...
-                      </small>
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
+        </section>
+      </ng-container>
     </div>
-  </div>
 
-  <!-- Sin resultados -->
-  <div class="text-center py-5" *ngIf="!cargando && configuracionesFiltradas.length === 0">
-    <i class="fas fa-search fa-3x text-muted mb-3"></i>
-    <h5 class="text-muted">No se encontraron configuraciones</h5>
-    <p class="text-muted">Intenta cambiar los filtros de búsqueda</p>
-    <button class="btn btn-outline-primary" (click)="limpiarFiltros()">
-      <i class="fas fa-times me-1"></i>
-      Limpiar Filtros
-    </button>
-  </div>
+    <aside class="simulador" aria-labelledby="sim-titulo">
+      <h2 class="grupo-titulo" id="sim-titulo"><i class="fas fa-calculator me-2" aria-hidden="true"></i>Así quedaría una compra</h2>
+      <p class="grupo-texto">Usa los valores de la pantalla, incluso los que aún no guardaste.</p>
 
-  <!-- Información adicional -->
-  <div class="row mt-4">
-    <div class="col-12">
-      <div class="alert alert-info">
-        <h6 class="alert-heading">
-          <i class="fas fa-info-circle me-2"></i>
-          Información sobre las Configuraciones
-        </h6>
-        <p class="mb-2">
-          <strong>Configuraciones Críticas:</strong> Los cambios en configuraciones marcadas como "Críticas" 
-          afectan directamente el funcionamiento del sistema (precios, impuestos, estado del sistema).
-        </p>
-        <p class="mb-0">
-          <strong>Tipos de Datos:</strong>
-          <span class="badge bg-primary ms-1">number</span> Valores numéricos |
-          <span class="badge bg-success ms-1">string</span> Texto |
-          <span class="badge bg-warning ms-1">boolean</span> true/false |
-          <span class="badge bg-info ms-1">json</span> Objetos JSON
-        </p>
+      <label class="ajuste-nombre" for="sim-subtotal">Subtotal de la compra</label>
+      <div class="input-group mb-3">
+        <span class="input-group-text">US$</span>
+        <input id="sim-subtotal" type="number" min="0" step="1" class="form-control" [(ngModel)]="simSubtotal" name="sim-subtotal">
       </div>
-    </div>
+
+      <dl class="sim-lista">
+        <div><dt>Subtotal</dt><dd>{{ simulacion.subtotal | currency:'USD':'symbol':'1.2-2' }}</dd></div>
+        <div><dt>Cargo por servicio</dt><dd>{{ simulacion.cargo | currency:'USD':'symbol':'1.2-2' }}</dd></div>
+        <div><dt>Impuestos</dt><dd>{{ simulacion.impuestos | currency:'USD':'symbol':'1.2-2' }}</dd></div>
+        <div class="sim-total"><dt>El cliente paga</dt><dd>{{ simulacion.total | currency:'USD':'symbol':'1.2-2' }}</dd></div>
+        <div><dt>Puntos que gana</dt><dd>{{ simulacion.puntos }} pts</dd></div>
+      </dl>
+
+      <p class="sim-nota">
+        Entrada estándar {{ simulacion.entrada | currency:'USD':'symbol':'1.2-2' }} ·
+        asiento VIP {{ simulacion.entradaVip | currency:'USD':'symbol':'1.2-2' }}
+      </p>
+    </aside>
   </div>
 
+  <div class="barra-guardado" *ngIf="cantidadModificadas > 0" role="status">
+    <span>{{ cantidadModificadas }} {{ cantidadModificadas === 1 ? 'cambio sin guardar' : 'cambios sin guardar' }}</span>
+    <span class="d-flex gap-2">
+      <button class="btn btn-outline-light btn-sm" (click)="descartarTodo()">Descartar todo</button>
+      <button class="btn btn-primary btn-sm" (click)="guardarTodo()" [disabled]="hayErrores()">Guardar todo</button>
+    </span>
+  </div>
 </div>

@@ -75,6 +75,25 @@ router.get('/health', (req, res) => {
 
 // ==================== RUTAS DE MÓDULOS EXISTENTES ====================
 // Rutas de autenticación
+// Tarifas públicas (impuestos, cargo por servicio, multiplicador VIP, puntos por dólar): el cliente las usa para mostrar precios
+router.get('/config/tarifas', async (req, res) => {
+  try {
+    const a = await require('../config/ajustes').obtenerAjustes();
+    res.json({
+      success: true,
+      data: {
+        impuesto_porcentaje: a.impuesto_porcentaje,
+        cargo_servicio_porcentaje: a.cargo_servicio_porcentaje,
+        precio_vip_multiplicador: a.precio_vip_multiplicador,
+        puntos_por_dolar: a.puntos_por_dolar,
+        precio_entrada_base: a.precio_entrada_base
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, error: 'No se pudieron leer las tarifas' });
+  }
+});
+
 router.use('/auth', require('./auth'));
 
 // Rutas de usuarios 

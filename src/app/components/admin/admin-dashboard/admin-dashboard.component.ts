@@ -94,7 +94,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.toastService.showInfo('🔄 Cargando dashboard administrativo con sistema de auditoría...');
+    console.debug('🔄 Cargando dashboard administrativo con sistema de auditoría...');
     this.cargarEstadisticasConDiagnostico();
     this.cargarMetricasSistema();
 
@@ -145,7 +145,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         this.loadingSystemMetrics = false;
         
         if (!silencioso) {
-          this.toastService.showSuccess('✅ Sistema de auditoría cargado correctamente');
+          console.debug('✅ Sistema de auditoría cargado correctamente');
           console.log('✅ Métricas del sistema cargadas:', {
             ordenesHoy: metrics.ordenes_hoy,
             ingresosHoy: metrics.ingresos_hoy,
@@ -158,7 +158,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         this.loadingSystemMetrics = false;
         
         if (!silencioso) {
-          this.toastService.showWarning('⚠️ Sistema de auditoría no disponible - usando datos básicos');
+          console.debug('⚠️ Sistema de auditoría no disponible - usando datos básicos');
         }
       }
     });
@@ -172,12 +172,12 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
           console.log('✅ Sistema de triggers funcionando:', result);
         } else {
           console.warn('⚠️ Problemas con triggers:', result);
-          this.toastService.showWarning('⚠️ Algunos triggers del sistema no están funcionando correctamente');
+          console.debug('⚠️ Algunos triggers del sistema no están funcionando correctamente');
         }
       },
       error: (error) => {
         console.error('❌ Error probando triggers:', error);
-        this.toastService.showError('❌ No se pudo verificar el sistema de triggers');
+        console.debug('❌ No se pudo verificar el sistema de triggers');
       }
     });
   }
@@ -254,7 +254,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       error: (error) => {
         console.error('❌ Error cargando alertas:', error);
         this.loadingAlerts = false;
-        this.toastService.showError('❌ Error al cargar alertas');
+        console.debug('❌ Error al cargar alertas');
       }
     });
   }
@@ -386,7 +386,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
           this.tipoError = '';
           
           if (!silencioso) {
-            this.toastService.showSuccess('✅ Dashboard cargado con datos disponibles');
+            console.debug('✅ Dashboard cargado con datos disponibles');
           }
         } else {
           this.datosRealesDisponibles = false;
@@ -394,7 +394,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
           this.mensajeEstado = 'Dashboard cargado - Sin datos en el sistema';
           
           if (!silencioso) {
-            this.toastService.showWarning('⚠️ Dashboard cargado pero sin datos en el sistema');
+            console.debug('⚠️ Dashboard cargado pero sin datos en el sistema');
           }
         }
         

@@ -216,3 +216,68 @@ img { max-width: 100%; }
 .contenedor-lectura { max-width: 68ch; }
 .sin-scroll-x { overflow-x: clip; }
 .visually-hidden-focusable:focus { z-index: 2000; }
+
+/* ==========================================================
+   Panel de administración: capa común (todo bajo .admin)
+   Las pantallas usan clases de Bootstrap con colores; aquí se
+   unifican con el sistema: papel, línea fina, un solo acento.
+   ========================================================== */
+.admin .welcome-card,
+.admin .stat-card,
+.admin .card.bg-primary, .admin .card.bg-success, .admin .card.bg-warning,
+.admin .card.bg-info, .admin .card.bg-danger, .admin .card.bg-secondary, .admin .card.bg-dark {
+  background: var(--papel) !important; color: var(--tinta) !important;
+  border: 1px solid var(--linea) !important; border-radius: var(--r-panel) !important; box-shadow: none !important;
+}
+.admin .welcome-card :is(h1,h2,h3,h4,h5,h6,p,small,span,i,div):not(.btn):not(.badge),
+.admin .stat-card :is(h1,h2,h3,h4,h5,h6,p,small,span,i,div):not(.btn):not(.badge),
+.admin .card.bg-primary :is(h1,h2,h3,h4,h5,h6,p,small,span,i,div),
+.admin .card.bg-success :is(h1,h2,h3,h4,h5,h6,p,small,span,i,div),
+.admin .card.bg-warning :is(h1,h2,h3,h4,h5,h6,p,small,span,i,div),
+.admin .card.bg-info :is(h1,h2,h3,h4,h5,h6,p,small,span,i,div) { color: inherit !important; }
+.admin .stat-card i.fa-2x, .admin .stat-card .stat-icon, .admin .welcome-card i.fa-3x,
+.admin .card.bg-primary i, .admin .card.bg-success i, .admin .card.bg-warning i, .admin .card.bg-info i { color: var(--niebla) !important; opacity: .45; }
+.admin .stat-number, .admin .stat-card h3, .admin .stat-card h2 { font-family: var(--f-titulo); font-weight: 800; font-size: var(--t-3); letter-spacing: -0.02em; margin: 0; }
+.admin .stat-label, .admin .stat-card small { color: var(--niebla) !important; font-size: .88rem; }
+
+.admin .card { border: 1px solid var(--linea); border-radius: var(--r-panel); box-shadow: none; background: var(--papel); overflow: hidden; }
+.admin .card-header, .admin .modal-header {
+  background: var(--papel) !important; color: var(--tinta) !important; border-bottom: 1px solid var(--linea) !important;
+}
+.admin .card-header :is(h1,h2,h3,h4,h5,h6,span,i,small,div):not(.btn):not(.badge),
+.admin .modal-header :is(h1,h2,h3,h4,h5,h6,span,i,small):not(.btn):not(.badge) { color: inherit !important; }
+.admin .modal-header .btn-close { filter: none; }
+.admin .modal-content { border: 0; border-radius: var(--r-panel); }
+.admin .modal-footer { border-top: 1px solid var(--linea); }
+
+.admin .badge {
+  font-size: .78rem !important; font-weight: 600; border-radius: 6px; padding: .3em .55em;
+  background: var(--lobby) !important; color: var(--tinta) !important; border: 1px solid var(--linea);
+}
+.admin .badge.bg-success { background: #e3f3ec !important; color: var(--ok) !important; border-color: transparent; }
+.admin .badge.bg-danger { background: #fdecef !important; color: #a31d37 !important; border-color: transparent; }
+.admin .badge.bg-warning { background: #fdf2d4 !important; color: #7a5600 !important; border-color: transparent; }
+
+.admin .table { --bs-table-bg: transparent; font-size: .93rem; margin-bottom: 0; }
+.admin .table > thead > tr > th, .admin .table > thead.table-dark > tr > th, .admin .table > thead.table-light > tr > th {
+  background: var(--lobby) !important; color: var(--niebla) !important; font-weight: 600; font-size: .82rem;
+  text-transform: none; letter-spacing: 0; border-bottom: 1px solid var(--linea); white-space: nowrap;
+}
+.admin .table > tbody > tr > td { border-color: var(--linea); vertical-align: middle; }
+.admin .table-hover > tbody > tr:hover > * { --bs-table-bg-state: var(--lobby); }
+.admin .table > tbody > tr.table-warning > * { --bs-table-bg: var(--lobby); color: var(--niebla); }
+
+.admin i.text-primary, .admin i.text-info, .admin i.text-success, .admin i.text-warning, .admin i.text-secondary { color: var(--niebla) !important; }
+.admin .btn { border-radius: var(--r-control); font-weight: 500; }
+.admin .btn-info, .admin .btn-warning { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.admin .btn-outline-info, .admin .btn-outline-warning, .admin .btn-outline-primary { color: var(--tinta); border-color: var(--linea); }
+.admin .btn-outline-info:hover, .admin .btn-outline-warning:hover, .admin .btn-outline-primary:hover { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.admin .form-label { font-weight: 600; font-size: .88rem; }
+.admin .nav-tabs { border-bottom: 1px solid var(--linea); }
+.admin .nav-tabs .nav-link { color: var(--niebla); border: 0; border-bottom: 2px solid transparent; }
+.admin .nav-tabs .nav-link.active { color: var(--tinta); font-weight: 600; background: none; border-bottom-color: var(--butaca); }
+.admin .alert-info { background: var(--lobby); border-color: var(--linea); color: var(--tinta); }
+.admin .list-group-item { border-color: var(--linea); }
+.admin label[class*="text-"], .admin .form-label[class*="text-"] { color: var(--tinta) !important; }
+.admin .btn-dark { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.admin .btn-light { background: var(--lobby); border-color: var(--linea); color: var(--tinta); }

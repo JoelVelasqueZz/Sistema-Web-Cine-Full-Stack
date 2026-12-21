@@ -3,16 +3,46 @@ const User = require('../../models/User');
 const PasswordReset = require('../../models/PasswordReset');
 const nodemailer = require('nodemailer');
 
-// Configuración del transporter de email (usa tu configuración)
+const MENSAJE_GENERICO = 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.';
+
+const correoConfigurado = () => {
+    const user = process.env.EMAIL_USER;
+    const pass = process.env.EMAIL_PASSWORD;
+    return Boolean(user && pass && !/tu_app_password/i.test(pass));
+};
+
+// Configuración del transporter de email (variables EMAIL_SERVICE, EMAIL_USER, EMAIL_PASSWORD)
 const createEmailTransporter = () => {
     return nodemailer.createTransport({
-        service: 'gmail', // o tu servicio de email
+        service: process.env.EMAIL_SERVICE || 'gmail',
         auth: {
-            user: process.env.EMAIL_USER || 'parkyfilms@gmail.com',
-            pass: process.env.EMAIL_PASSWORD || 'tu_app_password'
+            user: process.env.EMAIL_USER,
+            pass: process.env.EMAIL_PASSWORD
         }
-    }); 
+    });
 };
+
+const escaparHtml = (texto) => String(texto).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// Correo con la identidad de Parky Films: colores sólidos y estructura de tablas, que es lo que los clientes de correo soportan bien
+const armarCorreoRecuperacion = (nombre, resetUrl) => `
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f2f7;padding:24px 0;font-family:Arial,Helvetica,sans-serif;">
+  <tr><td align="center">
+    <table role="presentation" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden;">
+      <tr><td style="background:#15132f;padding:24px 32px;color:#ffffff;font-size:22px;font-weight:bold;">Parky Films</td></tr>
+      <tr><td style="padding:32px;color:#1c1a3d;">
+        <h1 style="margin:0 0 16px;font-size:22px;">Restablece tu contraseña</h1>
+        <p style="margin:0 0 12px;line-height:1.6;">Hola ${escaparHtml(nombre || '')}, recibimos una solicitud para cambiar la contraseña de tu cuenta.</p>
+        <p style="margin:0 0 24px;line-height:1.6;">El enlace funciona una sola vez y vence en 1 hora.</p>
+        <p style="margin:0 0 24px;"><a href="${resetUrl}" style="background:#d9304f;color:#ffffff;padding:14px 28px;text-decoration:none;border-radius:8px;font-weight:bold;display:inline-block;">Elegir nueva contraseña</a></p>
+        <p style="margin:0 0 8px;font-size:13px;color:#6b6a84;">Si el botón no funciona, copia este enlace en tu navegador:</p>
+        <p style="margin:0 0 24px;font-size:13px;word-break:break-all;"><a href="${resetUrl}" style="color:#1c1a3d;">${resetUrl}</a></p>
+        <p style="margin:0;font-size:13px;color:#6b6a84;">Si no pediste este cambio, ignora este correo: tu contraseña no se modifica.</p>
+      </td></tr>
+      <tr><td style="background:#f3f2f7;padding:16px 32px;font-size:12px;color:#6b6a84;">© ${new Date().getFullYear()} Parky Films</td></tr>
+    </table>
+  </td></tr>
+</table>`;
 
 /**
  * Solicitar recuperación de contraseña
@@ -21,120 +51,64 @@ const requestPasswordReset = async (req, res) => {
     try {
         const { email } = req.body;
 
-        // Validaciones básicas
         if (!email) {
-            return res.status(400).json({
-                success: false,
-                error: 'El email es obligatorio'
-            });
+            return res.status(400).json({ success: false, error: 'El email es obligatorio' });
         }
 
-        // Validar email
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         if (!emailRegex.test(email)) {
-            return res.status(400).json({
-                success: false,
-                error: 'Formato de email inválido'
-            });
+            return res.status(400).json({ success: false, error: 'Formato de email inválido' });
         }
 
-        // Obtener IP y User Agent para seguridad
         const ipAddress = req.ip || req.connection.remoteAddress;
         const userAgent = req.get('User-Agent');
 
+        let tokenData;
         try {
-            // Crear token de recuperación
-            const tokenData = await PasswordReset.createToken(
-                email.toLowerCase(), 
-                ipAddress, 
-                userAgent
-            );
-
-            // Crear el enlace de recuperación
-            const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:4200'}/reset-password/${tokenData.token}`;
-
-            // Configurar el email
-            const transporter = createEmailTransporter();
-            
-            const mailOptions = {
-                from: `"Parky Films" <${process.env.EMAIL_USER || 'parkyfilms@gmail.com'}>`,
-                to: email,
-                subject: '🔐 Recuperación de Contraseña - Parky Films',
-                html: `
-                    <div style="max-width: 600px; margin: 0 auto; font-family: Arial, sans-serif;">
-                        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; text-align: center;">
-                            <h1 style="color: white; margin: 0;">🎬 Parky Films</h1>
-                            <p style="color: white; margin: 10px 0 0 0;">Recuperación de Contraseña</p>
-                        </div>
-                        
-                        <div style="padding: 30px; background-color: #f8f9fa;">
-                            <h2 style="color: #333; margin-bottom: 20px;">¡Hola!</h2>
-                            
-                            <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">
-                                Recibimos una solicitud para restablecer la contraseña de tu cuenta en Parky Films.
-                            </p>
-                            
-                            <div style="text-align: center; margin: 30px 0;">
-                                <a href="${resetUrl}" 
-                                   style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
-                                          color: white; 
-                                          padding: 15px 30px; 
-                                          text-decoration: none; 
-                                          border-radius: 25px; 
-                                          font-weight: bold;
-                                          display: inline-block;">
-                                    🔐 Restablecer Contraseña
-                                </a>
-                            </div>
-                            
-                            <p style="color: #666; line-height: 1.6; font-size: 14px;">
-                                <strong>⏰ Este enlace expira en 1 hora</strong><br>
-                                Si no solicitaste este cambio, puedes ignorar este email de forma segura.
-                            </p>
-                            
-                            <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
-                            
-                            <p style="color: #999; font-size: 12px; text-align: center;">
-                                Si tienes problemas con el botón, copia y pega este enlace en tu navegador:<br>
-                                <a href="${resetUrl}" style="color: #667eea; word-break: break-all;">${resetUrl}</a>
-                            </p>
-                        </div>
-                        
-                        <div style="background-color: #333; padding: 20px; text-align: center;">
-                            <p style="color: #ccc; margin: 0; font-size: 12px;">
-                                © ${new Date().getFullYear()} Parky Films. Todos los derechos reservados.
-                            </p>
-                        </div>
-                    </div>
-                `
-            };
-
-            // Enviar email
-            await transporter.sendMail(mailOptions);
-
-            res.json({
-                success: true,
-                message: 'Se ha enviado un enlace de recuperación a tu email'
-            });
-
+            tokenData = await PasswordReset.createToken(email.toLowerCase(), ipAddress, userAgent);
         } catch (error) {
             if (error.message === 'Usuario no encontrado') {
-                // Por seguridad, no revelamos si el email existe o no
-                res.json({
-                    success: true,
-                    message: 'Si el email está registrado, recibirás un enlace de recuperación'
-                });
-            } else {
-                throw error;
+                // Misma respuesta que si existiera, para no revelar qué correos están registrados
+                return res.json({ success: true, message: MENSAJE_GENERICO });
             }
+            throw error;
         }
+
+        const resetUrl = `${process.env.FRONTEND_URL || 'http://localhost:4200'}/reset-password/${tokenData.token}`;
+
+        // Sin credenciales de correo no se intenta enviar nada
+        if (!correoConfigurado()) {
+            console.warn('✉️  Correo no configurado (EMAIL_USER / EMAIL_PASSWORD). Enlace de recuperación:', resetUrl);
+            const respuesta = { success: true, message: MENSAJE_GENERICO };
+            if (process.env.NODE_ENV !== 'production') {
+                respuesta.dev_reset_url = resetUrl;
+            }
+            return res.json(respuesta);
+        }
+
+        const usuario = await User.findByEmail(email.toLowerCase()).catch(() => null);
+
+        try {
+            await createEmailTransporter().sendMail({
+                from: `"Parky Films" <${process.env.EMAIL_USER}>`,
+                to: email,
+                subject: 'Restablece tu contraseña de Parky Films',
+                text: `Para elegir una nueva contraseña entra a: ${resetUrl}\nEl enlace vence en 1 hora. Si no lo pediste, ignora este correo.`,
+                html: armarCorreoRecuperacion(usuario && usuario.nombre, resetUrl)
+            });
+        } catch (errorEnvio) {
+            console.error('Error enviando el correo de recuperación:', errorEnvio.message);
+            return res.status(502).json({
+                success: false,
+                error: 'No pudimos enviar el correo. Inténtalo de nuevo en unos minutos.'
+            });
+        }
+
+        res.json({ success: true, message: MENSAJE_GENERICO });
 
     } catch (error) {
         console.error('Error en solicitud de recuperación:', error);
-        res.status(500).json({
-            success: false,
-            error: 'Error interno del servidor'
-        });
+        res.status(500).json({ success: false, error: 'Error interno del servidor' });
     }
 };
 

@@ -1,5 +1,6 @@
 const Order = require('../../models/Order');
 const Points = require('../../models/Points');
+const { calcularTotales } = require('../../config/ajustes');
 
 class CheckoutController {
   constructor() {
@@ -41,7 +42,7 @@ class CheckoutController {
       }
 
       // Calcular totales
-      const totals = this.calculateTotals(validation.processedItems);
+      const totals = await this.calculateTotals(validation.processedItems);
       
       // Obtener puntos del usuario
       let userPoints = null;
@@ -156,7 +157,7 @@ class CheckoutController {
     }
 
     // 🔧 NUEVA VALIDACIÓN: Límite máximo por compra
-    const maxPointsAllowed = Math.floor(total * 100); // $1 = 100 puntos
+    const maxPointsAllowed = Math.floor(total * 100); // $1 = 100 puntos (valor fijo de canje)
     if (puntosAUsar > maxPointsAllowed) {
       return res.status(400).json({
         success: false,
@@ -465,18 +466,11 @@ class CheckoutController {
   };
 }
 
-  calculateTotals(items) {
+  // Cargo por servicio e impuestos salen de la configuración del sistema
+  async calculateTotals(items) {
     const subtotal = items.reduce((sum, item) => sum + item.subtotal, 0);
-    const serviceFee = subtotal * 0.05; // 5%
-    const taxes = (subtotal + serviceFee) * 0.08; // 8%
-    const total = subtotal + serviceFee + taxes;
-    
-    return {
-      subtotal: Math.round(subtotal * 100) / 100,
-      serviceFee: Math.round(serviceFee * 100) / 100,
-      taxes: Math.round(taxes * 100) / 100,
-      total: Math.round(total * 100) / 100
-    };
+    const t = await calcularTotales(subtotal);
+    return { subtotal: t.subtotal, serviceFee: t.cargoServicio, taxes: t.impuestos, total: t.total };
   }
 
   validatePaymentData(paymentData) {
@@ -534,7 +528,7 @@ class CheckoutController {
   }
   
   const processedItems = validation.processedItems;
-  const totals = this.calculateTotals(processedItems);
+  const totals = await this.calculateTotals(processedItems);
   
   console.log('🔍 Items procesados para orden:', processedItems);
   

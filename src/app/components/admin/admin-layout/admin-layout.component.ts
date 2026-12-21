@@ -63,6 +63,8 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
       this.updateCurrentSection(event.urlAfterRedirects);
     });
 
+    this.updateCurrentSection(this.router.url);
+
     this.updateLastUpdate();
     
     setInterval(() => {
@@ -338,7 +340,7 @@ private loadBarProductsHTTP(): void {
   // ✅ MÉTODO updateCurrentSection ACTUALIZADO
   private updateCurrentSection(url: string): void {
     if (url.includes('/admin/dashboard')) {
-      this.currentSection = 'Dashboard';
+      this.currentSection = 'Resumen';
     } else if (url.includes('/admin/movies')) {
       this.currentSection = 'Gestión de Películas';
     } else if (url.includes('/admin/coming-soon')) {
@@ -355,12 +357,14 @@ private loadBarProductsHTTP(): void {
       this.currentSection = 'Sistema de Puntos';
     } else if (url.includes('/admin/reports')) {
       this.currentSection = 'Reportes';
+    } else if (url.includes('/admin/config')) {
+      this.currentSection = 'Configuración';
     } else if (url.includes('/admin/settings')) {
       this.currentSection = 'Configuración';
     } else if (url.includes('/admin/logs')) {
       this.currentSection = 'Logs del Sistema';
     } else {
-      this.currentSection = 'Dashboard';
+      this.currentSection = 'Resumen';
     }
   }
 

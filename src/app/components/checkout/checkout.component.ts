@@ -1,3 +1,4 @@
+import { TarifasService } from '../../services/tarifas.service';
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -67,7 +68,8 @@ export class CheckoutComponent implements OnInit {
     private paypalService: PaypalSimulationService,
     public authService: AuthService,
     private userService: UserService,
-    private http: HttpClient
+    private http: HttpClient,
+    private tarifasService: TarifasService
   ) {}
 
   ngOnInit(): void {
@@ -125,11 +127,12 @@ export class CheckoutComponent implements OnInit {
 
   private fallbackToLocalCalculation(): void {
   this.subtotal = this.cartService.getTotal();
-  this.serviceFee = this.subtotal * 0.05;
-  this.taxes = (this.subtotal + this.serviceFee) * 0.08;
-  this.total = this.subtotal + this.serviceFee + this.taxes;
-  // 🔧 CORREGIDO: Usar 100 puntos por dólar
-  this.pointsToEarn = Math.floor(this.total * 100); // Cambio de 1 a 100
+  const t = this.tarifasService.calcular(this.subtotal);
+  this.serviceFee = t.serviceFee;
+  this.taxes = t.taxes;
+  this.total = t.total;
+  // Puntos por dólar según la configuración del sistema
+  this.pointsToEarn = Math.floor(this.total * this.tarifasService.tarifas.puntos_por_dolar);
 }
 
   private loadUserData(): void {

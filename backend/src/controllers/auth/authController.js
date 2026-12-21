@@ -1,5 +1,6 @@
 const User = require('../../models/User');
 const JWTUtils = require('../../utils/jwt');
+const Points = require('../../models/Points');
 
 // Registro de usuario
 const register = async (req, res) => {
@@ -65,6 +66,13 @@ const register = async (req, res) => {
       avatar,
       role: 'cliente'
     });
+
+    // Puntos de bienvenida (valor configurable). Si falla, el registro igual se completa.
+    try {
+      await new Points().giveWelcomePoints(newUser.id);
+    } catch (errorPuntos) {
+      console.error('No se pudieron otorgar los puntos de bienvenida:', errorPuntos.message);
+    }
 
     // Generar token
     const token = JWTUtils.generateToken(newUser);

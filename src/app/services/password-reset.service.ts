@@ -32,7 +32,8 @@ export class PasswordResetService {
         if (response.success) {
           return {
             success: true,
-            message: response.message || 'Se ha enviado un enlace de recuperación a tu email'
+            message: response.message || 'Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña.',
+            devResetUrl: response.dev_reset_url
           };
         }
         throw new Error(response.error || 'Error al solicitar recuperación');
@@ -150,6 +151,8 @@ export class PasswordResetService {
 export interface PasswordResetResponse {
   success: boolean;
   message: string;
+  /** Solo en desarrollo, cuando el servidor no tiene correo configurado */
+  devResetUrl?: string;
 }
 
 export interface TokenValidationResponse {

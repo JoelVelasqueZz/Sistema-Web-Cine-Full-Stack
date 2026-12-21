@@ -1,3 +1,4 @@
+import { TarifasService } from './tarifas.service';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Observable, of, from } from 'rxjs';
@@ -18,7 +19,8 @@ export class OrderService {
   constructor(
     private http: HttpClient,
     private authService: AuthService,
-    private paypalService: PaypalSimulationService
+    private paypalService: PaypalSimulationService,
+    private tarifasService: TarifasService
   ) {
     console.log('🆕 OrderService inicializado con autenticación completa');
     console.log('📡 OrderService conectado a API:', this.API_URL);
@@ -544,16 +546,7 @@ export class OrderService {
    */
   calculateTotals(cartItems: CartItem[]): OrderTotals {
     const subtotal = cartItems.reduce((sum, item) => sum + item.subtotal, 0);
-    const serviceFee = subtotal * 0.05; // 5%
-    const taxes = (subtotal + serviceFee) * 0.08; // 8%
-    const total = subtotal + serviceFee + taxes;
-
-    return {
-      subtotal: Math.round(subtotal * 100) / 100,
-      serviceFee: Math.round(serviceFee * 100) / 100,
-      taxes: Math.round(taxes * 100) / 100,
-      total: Math.round(total * 100) / 100
-    };
+    return this.tarifasService.calcular(subtotal);
   }
 
   /**
