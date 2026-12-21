@@ -1,0 +1,8 @@
+:host { display: block; }
+.filtros { margin-bottom: var(--s-4); }
+.datos-orden { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: var(--s-3); margin: 0 0 var(--s-4); }
+.datos-orden dt { font-size: .85rem; font-weight: 500; color: var(--niebla); }
+.datos-orden dd { margin: 0; font-weight: 600; word-break: break-word; }
+.totales-orden { margin-left: auto; max-width: 320px; border-top: 1px solid var(--linea); padding-top: var(--s-3); }
+.totales-orden > div { display: flex; justify-content: space-between; padding: 2px 0; }
+.totales-orden .total { font-family: var(--f-titulo); font-weight: 800; font-size: 1.2rem; margin-top: var(--s-2); }

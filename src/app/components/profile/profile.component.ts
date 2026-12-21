@@ -45,14 +45,14 @@ export class ProfileComponent implements OnInit {
   copyingCode: boolean = false;
   
   // Opciones de avatares predefinidos
-  avatarOptions: string[] = [
-    'https://ui-avatars.com/api/?name=User&background=4CAF50&color=fff&size=128',
-    'https://ui-avatars.com/api/?name=User&background=2196F3&color=fff&size=128',
-    'https://ui-avatars.com/api/?name=User&background=FF9800&color=fff&size=128',
-    'https://ui-avatars.com/api/?name=User&background=9C27B0&color=fff&size=128',
-    'https://ui-avatars.com/api/?name=User&background=F44336&color=fff&size=128',
-    'https://ui-avatars.com/api/?name=User&background=00BCD4&color=fff&size=128'
-  ];
+  private static readonly COLORES_AVATAR = ['4CAF50', '2196F3', 'FF9800', '9C27B0', 'F44336', '00BCD4'];
+
+  // Avatares predefinidos con las iniciales del usuario
+  get avatarOptions(): string[] {
+    const nombre = encodeURIComponent(this.currentUser?.nombre || 'Usuario');
+    return ProfileComponent.COLORES_AVATAR.map(c =>
+      `https://ui-avatars.com/api/?name=${nombre}&background=${c}&color=fff&size=128`);
+  }
 
   constructor(
     public authService: AuthService,
@@ -288,7 +288,17 @@ getCommentStatusText(estado: string): string {
 
   toggleEditMode(): void {
     this.editMode = !this.editMode;
-    
+    this.showAvatarOptions = false;
+
+    if (this.editMode && this.currentUser) {
+      // Al editar, el formulario parte de los datos actuales
+      this.profileForm = {
+        nombre: this.currentUser.nombre || '',
+        email: this.currentUser.email || '',
+        avatar: this.currentUser.avatar || ''
+      };
+    }
+
     if (!this.editMode) {
       // Si cancela la edición, restaurar datos originales
       this.loadUserData();
@@ -503,6 +513,16 @@ getCommentStatusText(estado: string): string {
   /**
    * Formatear fecha para mostrar
    */
+  // Fecha en español; con hora cuando se pide
+  fecha(valor: any, conHora: boolean): string {
+    if (!valor) return '';
+    const d = new Date(valor);
+    if (isNaN(d.getTime())) return '';
+    return d.toLocaleDateString('es-EC', conHora
+      ? { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }
+      : { day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
   formatDate(dateString: string): string {
   return new Date(dateString).toLocaleDateString('es-ES', {
     year: 'numeric',
