@@ -553,6 +553,11 @@ getPointsValueText(): string {
       })
     };
 
+    if (!this.emailService.isConfigured()) {
+      this.toastService.showSuccess(`Compra exitosa. Orden: ${paymentResponse.orderId}`);
+      return;
+    }
+
     this.emailService.sendTicketEmail(orderData, this.cartItems)
       .then((success) => {
         if (success) {

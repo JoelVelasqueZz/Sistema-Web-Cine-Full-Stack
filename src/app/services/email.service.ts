@@ -1,6 +1,7 @@
 // email.service.ts - Versión CDN actualizada
 import { Injectable } from '@angular/core';
 import { CartItem } from './cart.service';
+import { environment } from '../../environments/environment';
 
 // ✅ Declarar emailjs como variable global
 declare var emailjs: any;
@@ -10,16 +11,22 @@ declare var emailjs: any;
 })
 export class EmailService {
 
-  // ✅ CONFIGURACIÓN CON TUS DATOS REALES
-  private readonly SERVICE_ID = 'service_qv9d88e';
-  private readonly TEMPLATE_ID = 'template_w6435yp';
+  // Claves de EmailJS: se definen en src/environments (vacías en el repositorio)
+  private readonly SERVICE_ID = environment.emailjs.serviceId;
+  private readonly TEMPLATE_ID = environment.emailjs.templateId;
 
   constructor() {
-    console.log('📧 EmailJS cargado desde CDN para Parky Films');
+    if (this.isConfigured()) {
+      emailjs.init({ publicKey: environment.emailjs.publicKey });
+    }
   }
 
   // ✅ ENVIAR EMAIL CON ENTRADAS Y PRODUCTOS DEL BAR
   async sendTicketEmail(orderData: any, cartItems: CartItem[]): Promise<boolean> {
+    if (!this.isConfigured()) {
+      console.warn('📧 EmailJS sin configurar: no se envía el correo de confirmación.');
+      return false;
+    }
     try {
       console.log('📧 Enviando email real con EmailJS CDN...');
       
@@ -136,7 +143,8 @@ export class EmailService {
 
   // ✅ VALIDAR CONFIGURACIÓN
   isConfigured(): boolean {
-    return typeof emailjs !== 'undefined';
+    const c = environment.emailjs;
+    return typeof emailjs !== 'undefined' && !!(c.publicKey && c.serviceId && c.templateId);
   }
 
   // ✅ TEST EMAIL ACTUALIZADO (para probar con ambos tipos de productos)

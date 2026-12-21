@@ -8,6 +8,8 @@ más las migraciones `migrations/001`, `002` y `003`, que añaden lo que el cód
 
 `003` hace que las alertas dependan de la tabla `configuracion_sistema` (claves `alerta_orden_monto`, `alerta_cliente_monto`, `alerta_cliente_dias`): el administrador cambia los umbrales desde Configuración y el trigger los lee en cada orden.
 
+**Atajo:** copia `.env.localdb.example` a `.env.localdb`, ajusta tus datos de PostgreSQL y ejecuta `npm run db:setup` (crea la base, aplica el esquema, carga los datos de prueba y los datos demo del panel; repetible). Lo siguiente es el procedimiento manual equivalente.
+
 1. Crea una base PostgreSQL vacía (por ejemplo `cine_local` en el puerto 5433).
 2. Copia `.env.localdb.example` a `.env.localdb` y ajusta host, puerto, usuario y base.
 3. `psql -f db/schema.sql <base>` — tablas, funciones y vistas (ya incluye la migración).
