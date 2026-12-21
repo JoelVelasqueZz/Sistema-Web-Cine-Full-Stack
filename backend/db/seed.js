@@ -10,20 +10,20 @@ const USERS = [
 ];
 
 const MOVIES = [
-  ['Dune', 'dune', 'Ciencia ficción', 2021, '2h 35m', 8.0, 'Denis Villeneuve', 'Warner'],
-  ['Oppenheimer', 'oppenheimer', 'Drama', 2023, '3h 00m', 8.4, 'Christopher Nolan', 'Universal'],
-  ['Spider-Man', 'spiderman', 'Acción', 2021, '2h 28m', 8.2, 'Jon Watts', 'Sony'],
-  ['The Batman', 'batman', 'Acción', 2022, '2h 56m', 7.8, 'Matt Reeves', 'Warner'],
-  ['Barbie', 'barbie', 'Comedia', 2023, '1h 54m', 7.0, 'Greta Gerwig', 'Warner'],
-  ['Titanic', 'titanic', 'Romance', 1997, '3h 14m', 7.9, 'James Cameron', 'Paramount'],
-  ['Top Gun', 'topgun', 'Acción', 2022, '2h 11m', 8.3, 'Joseph Kosinski', 'Paramount'],
-  ['La La Land', 'lalaland', 'Musical', 2016, '2h 08m', 8.0, 'Damien Chazelle', 'Lionsgate'],
-  ['Scream', 'scream', 'Terror', 2022, '1h 54m', 6.3, 'Matt Bettinelli-Olpin', 'Paramount'],
-  ['Smile', 'smile', 'Terror', 2022, '1h 55m', 6.5, 'Parker Finn', 'Paramount'],
-  ['Elemental', 'elemental', 'Animación', 2023, '1h 49m', 7.0, 'Peter Sohn', 'Disney'],
-  ['Encanto', 'encanto', 'Animación', 2021, '1h 42m', 7.2, 'Jared Bush', 'Disney'],
-  ['Jurassic World', 'jurassic', 'Aventura', 2022, '2h 27m', 6.1, 'Colin Trevorrow', 'Universal'],
-  ['John Wick 4', 'johnwick4', 'Acción', 2023, '2h 49m', 7.7, 'Chad Stahelski', 'Lionsgate'],
+  ['Dune', 'dune', 'Ciencia ficción', 2021, '2h 35m', 8.0, 'Denis Villeneuve', 'assets/studios/warner.png'],
+  ['Oppenheimer', 'oppenheimer', 'Drama', 2023, '3h 00m', 8.4, 'Christopher Nolan', 'assets/studios/universal.png'],
+  ['Spider-Man', 'spiderman', 'Acción', 2021, '2h 28m', 8.2, 'Jon Watts', 'assets/studios/sony.png'],
+  ['The Batman', 'batman', 'Acción', 2022, '2h 56m', 7.8, 'Matt Reeves', 'assets/studios/warner.png'],
+  ['Barbie', 'barbie', 'Comedia', 2023, '1h 54m', 7.0, 'Greta Gerwig', 'assets/studios/warner.png'],
+  ['Titanic', 'titanic', 'Romance', 1997, '3h 14m', 7.9, 'James Cameron', 'assets/studios/paramount.png'],
+  ['Top Gun', 'topgun', 'Acción', 2022, '2h 11m', 8.3, 'Joseph Kosinski', 'assets/studios/paramount.png'],
+  ['La La Land', 'lalaland', 'Musical', 2016, '2h 08m', 8.0, 'Damien Chazelle', 'assets/studios/lionsgate.png'],
+  ['Scream', 'scream', 'Terror', 2022, '1h 54m', 6.3, 'Matt Bettinelli-Olpin', 'assets/studios/paramount.png'],
+  ['Smile', 'smile', 'Terror', 2022, '1h 55m', 6.5, 'Parker Finn', 'assets/studios/paramount.png'],
+  ['Elemental', 'elemental', 'Animación', 2023, '1h 49m', 7.0, 'Peter Sohn', 'assets/studios/disney.png'],
+  ['Encanto', 'encanto', 'Animación', 2021, '1h 42m', 7.2, 'Jared Bush', 'assets/studios/disney.png'],
+  ['Jurassic World', 'jurassic', 'Aventura', 2022, '2h 27m', 6.1, 'Colin Trevorrow', 'assets/studios/universal.png'],
+  ['John Wick 4', 'johnwick4', 'Acción', 2023, '2h 49m', 7.7, 'Chad Stahelski', 'assets/studios/lionsgate.png'],
 ];
 const SOON = [['Tron', 'tron', 'Ciencia ficción'], ['Venom', 'venom', 'Acción'], ['Flash', 'flash', 'Acción']];
 
@@ -43,9 +43,9 @@ const BAR = [
   ['Combo familiar', 'combo-familiar', 'Combos', 14.0, true],
 ];
 const REWARDS = [
-  ['Descuento 15%', '15', 'descuentos', 150], ['Descuento 25%', '25', 'descuentos', 250],
-  ['Descuento 50%', '50', 'descuentos', 500], ['Combo de palomitas', 'combopalomitas', 'comida', 300],
-  ['Combo de dulces', 'combodulces', 'comida', 200], ['Acceso VIP', 'vip', 'experiencias', 800],
+  ['Descuento 15%', '15', 'descuentos', 150, 'descuento'], ['Descuento 25%', '25', 'descuentos', 250, 'descuento'],
+  ['Descuento 50%', '50', 'descuentos', 500, 'descuento'], ['Combo de palomitas', 'combopalomitas', 'bar', 300, 'producto'],
+  ['Combo de dulces', 'combodulces', 'bar', 200, 'producto'], ['Acceso VIP', 'vip', 'especial', 800, 'experiencia'],
 ];
 
 (async () => {
@@ -73,16 +73,16 @@ const REWARDS = [
       }
       for (const [t, f, g] of SOON)
         await q(`INSERT INTO proximos_estrenos (titulo,sinopsis,poster,fecha_estreno,estudio,genero,director,trailer,duracion,actores)
-          VALUES ($1,$2,$3,CURRENT_DATE+45,'Warner',$4,'Por confirmar','','2h 00m','Reparto por confirmar')`, [t, `Próximamente: ${t}.`, `assets/movies/${f}.png`, g]);
+          VALUES ($1,$2,$3,CURRENT_DATE+45,'assets/studios/warner.png',$4,'Por confirmar','','2h 00m',ARRAY['Reparto por confirmar'])`, [t, `Próximamente: ${t}.`, `assets/movies/${f}.png`, g]);
     }
     if ((await q('SELECT 1 FROM productos_bar LIMIT 1')).rowCount === 0)
       for (const [n, f, c, p, combo] of BAR)
         await q(`INSERT INTO productos_bar (nombre,descripcion,precio,categoria,imagen,es_combo) VALUES ($1,$2,$3,$4,$5,$6)`,
           [n, `${n} (dato de prueba)`, p, c, `assets/bar/${f}.png`, combo]);
     if ((await q('SELECT 1 FROM recompensas LIMIT 1')).rowCount === 0)
-      for (const [n, f, c, pts] of REWARDS)
-        await q(`INSERT INTO recompensas (nombre,descripcion,categoria,puntos_requeridos,imagen,tipo,valor) VALUES ($1,$2,$3,$4,$5,$3,10)`,
-          [n, `${n} (dato de prueba)`, c, pts, `assets/recompensas/${f}.png`]);
+      for (const [n, f, c, pts, tipo] of REWARDS)
+        await q(`INSERT INTO recompensas (nombre,descripcion,categoria,puntos_requeridos,imagen,tipo,valor) VALUES ($1,$2,$3,$4,$5,$6,10)`,
+          [n, `${n} (dato de prueba)`, c, pts, `assets/recompensas/${f}.png`, tipo]);
     for (const [k, v] of [['puntos_por_dolar', '10'], ['puntos_bienvenida', '100'], ['puntos_referido', '200'], ['puntos_nuevo_usuario', '100']])
       await q(`INSERT INTO configuracion_sistema (clave,valor) VALUES ($1,$2) ON CONFLICT (clave) DO NOTHING`, [k, v]);
     const c = await q(`SELECT (SELECT count(*) FROM usuarios) u,(SELECT count(*) FROM peliculas) p,(SELECT count(*) FROM funciones_cine) f,(SELECT count(*) FROM productos_bar) b,(SELECT count(*) FROM recompensas) r`);

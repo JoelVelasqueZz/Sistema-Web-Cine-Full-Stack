@@ -18,7 +18,8 @@ export class AuthGuard implements CanActivate {
     route: ActivatedRouteSnapshot,
     state: RouterStateSnapshot
   ): boolean {
-    
+    this.authService.restoreSessionIfNeeded();
+
     if (this.authService.isLoggedIn()) {
       return true;
     } else {
