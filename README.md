@@ -95,7 +95,12 @@ El proyecto envía correos en dos lugares y **ninguno viene configurado en el re
 
 **Confirmación de compra** (frontend, EmailJS)
 - Sin configurar: la compra funciona y simplemente no se envía el correo.
-- Para activarlo, crea una cuenta gratuita en [emailjs.com](https://www.emailjs.com), un servicio y una plantilla, y completa `emailjs` en `src/environments/environment.ts` (`publicKey`, `serviceId`, `templateId`). Los parámetros que usa la plantilla están en `src/app/services/email.service.ts`.
+- Para activarlo necesitas tu propia cuenta gratuita de EmailJS:
+  1. Crea una cuenta en [emailjs.com](https://www.emailjs.com) y conecta un servicio de correo (por ejemplo Gmail).
+  2. Crea una plantilla. Los parámetros que usa están en `src/app/services/email.service.ts` (`to_email`, `to_name`, `order_id`, `total_amount`, `movies_details`, etc.).
+  3. Copia tu *Public Key*, el *Service ID* y el *Template ID*.
+  4. **En local:** pégalos en `emailjs` dentro de `src/environments/environment.ts`. No subas ese archivo con tus claves a un repositorio público.
+  5. **En producción:** define las variables `EMAILJS_PUBLIC_KEY`, `EMAILJS_SERVICE_ID` y `EMAILJS_TEMPLATE_ID` en tu plataforma antes de `npm run build`. El script `scripts/emailjs-env.js` las escribe en `environment.prod.ts` durante el build.
 
 ## Limitaciones en local
 
@@ -106,7 +111,7 @@ El proyecto envía correos en dos lugares y **ninguno viene configurado en el re
 
 1. **Base de datos:** crea una PostgreSQL (Railway, Supabase, etc.) y carga `backend/db/schema.sql`. Si ya tienes una base anterior, aplica solo las migraciones que falten en `backend/db/migrations/` (`001`, `002`, `003`; son idempotentes).
 2. **Backend:** copia `backend/.env.example` a `backend/.env` en el servidor y rellena los valores (base, `JWT_SECRET`, URLs, correo). Define `FRONTEND_URL` con la dirección pública del frontend: de ahí sale el enlace del correo de recuperación.
-3. **Frontend:** edita `src/environments/environment.prod.ts` con la URL de tu backend y compila con `npm run build`.
+3. **Frontend:** edita `src/environments/environment.prod.ts` con la URL de tu backend y compila con `npm run build`. Si quieres el correo de confirmación de compra, define antes `EMAILJS_PUBLIC_KEY`, `EMAILJS_SERVICE_ID` y `EMAILJS_TEMPLATE_ID` (ver *Correos*).
 
 ## Estructura
 
