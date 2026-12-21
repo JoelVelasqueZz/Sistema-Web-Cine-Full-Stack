@@ -1,96 +1,30 @@
 <!-- rewards.component.html - VERSIÓN CORREGIDA FINAL -->
-<div class="container mt-4">
-  
-  <!-- Header -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <h2 class="fw-bold text-warning">
-        <i class="fas fa-gift me-2"></i>
-        Centro de Recompensas
-      </h2>
-      <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-          <li class="breadcrumb-item">
-            <a routerLink="/profile">Perfil</a>
-          </li>
-          <li class="breadcrumb-item active">Recompensas</li>
-        </ol>
-      </nav>
-    </div>
-  </div>
+<div class="pagina rw">
+  <div class="pagina-titulo"><h1 class="h2">Recompensas</h1></div>
   
   <div *ngIf="authService.isAdmin()" class="container">
-  <div class="alert alert-success border-success" role="alert">
-    <div class="d-flex justify-content-between align-items-center">
-      <div>
-        <i class="fas fa-crown me-2"></i>
-        <strong>MODO ADMINISTRADOR</strong> - Gestión de Recompensas
-      </div>
-      <button class="btn btn-success btn-sm" (click)="irAAdminRewards()">
-        <i class="fas fa-cogs me-2"></i>Panel Admin
-      </button>
-    </div>
+  <div class="aviso-admin" role="note">
+    <span>Modo administrador</span>
+    <button class="btn btn-outline-secondary btn-sm" (click)="irAAdminRewards()">Administrar recompensas</button>
   </div>
 </div>
 
   <!-- Información de puntos del usuario -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <div class="card bg-warning text-dark">
-        <div class="card-body">
-          <div class="row align-items-center">
-            <div class="col-md-3 text-center">
-              <i class="fas fa-coins fa-3x mb-2"></i>
-              <h3 class="mb-1">{{ userPoints }}</h3>
-              <p class="mb-0">Puntos Disponibles</p>
-            </div>
-            <div class="col-md-6">
-              <h5 class="mb-2">¡Canjea tus puntos por increíbles recompensas!</h5>
-              <p class="mb-0">
-                Cada punto equivale a $0.01. Compra entradas y productos para ganar más puntos.
-              </p>
-            </div>
-            <div class="col-md-3 text-end">
-              <div class="d-grid gap-2">
-                <button class="btn btn-dark" (click)="goToPointsHistory()">
-                  <i class="fas fa-history me-2"></i>
-                  Ver Historial
-                </button>
-                <small class="text-dark">
-                  <i class="fas fa-dollar-sign me-1"></i>
-                  Valor: ${{ getPointsValueInDollars(userPoints).toFixed(2) }}
-                </small>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+  <section class="saldo sala" aria-label="Tus puntos">
+    <div>
+      <p class="saldo-num">{{ userPoints }}<small>puntos</small></p>
+      <p class="saldo-val">Equivalen a {{ getPointsValueInDollars(userPoints) | currency:'USD' }}</p>
     </div>
-  </div>
+    <p class="saldo-txt">Cada punto vale $0.01. Suma puntos con tus entradas y compras del bar.</p>
+    <button class="btn btn-outline-light" (click)="goToPointsHistory()">Ver historial</button>
+  </section>
 
   <!-- Navigation Tabs -->
-  <div class="row mb-4">
-    <div class="col-12">
-      <div class="d-flex gap-2 flex-wrap">
-        <button class="btn btn-lg"
-                [class.btn-success]="currentView === 'catalog'"
-                [class.btn-outline-success]="currentView !== 'catalog'"
-                (click)="switchView('catalog')">
-          <i class="fas fa-store me-2"></i>
-          Catálogo de Recompensas
-        </button>
-        <button class="btn btn-lg"
-                [class.btn-primary]="currentView === 'my-rewards'"
-                [class.btn-outline-primary]="currentView !== 'my-rewards'"
-                (click)="switchView('my-rewards')">
-          <i class="fas fa-ticket-alt me-2"></i>
-          Mis Canjes
-          <span class="badge bg-light text-dark ms-2" *ngIf="activeRedemptions.length > 0">
-            {{ activeRedemptions.length }}
-          </span>
-        </button>
-      </div>
-    </div>
+  <div class="vistas" role="tablist">
+    <button type="button" role="tab" [class.on]="currentView === 'catalog'" [attr.aria-selected]="currentView === 'catalog'" (click)="switchView('catalog')">Catálogo</button>
+    <button type="button" role="tab" [class.on]="currentView === 'my-rewards'" [attr.aria-selected]="currentView === 'my-rewards'" (click)="switchView('my-rewards')">
+      Mis canjes <span class="n" *ngIf="activeRedemptions.length > 0">{{ activeRedemptions.length }}</span>
+    </button>
   </div>
 
   <!-- ==================== CATÁLOGO DE RECOMPENSAS ==================== -->

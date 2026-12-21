@@ -4,7 +4,7 @@
 .admin-layout {
   animation: fadeInUp 0.6s ease-out;
   min-height: 100vh;
-  background-color: #f8f9fa;
+  background-color: var(--lobby);
 }
 
 @keyframes fadeInUp {
@@ -20,7 +20,7 @@
 
 /* ========== HEADER DEL ADMIN ========== */
 .admin-header {
-  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%) !important;
+  background: var(--bs-danger) !important;
   padding: 1rem 0;
   border-radius: 0 0 10px 10px;
   box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
@@ -54,14 +54,14 @@
 
 /* ========== BREADCRUMBS ========== */
 .breadcrumb-section {
-  background-color: #f8f9fa;
+  background-color: var(--lobby);
   padding: 0.75rem 1rem;
   border-radius: 0 0 10px 10px;
   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
 .breadcrumb a {
-  color: #dc3545;
+  color: var(--bs-danger);
   font-weight: 600;
   text-decoration: none;
   transition: color 0.3s ease;
@@ -74,13 +74,13 @@
 
 .breadcrumb-item.active {
   font-weight: 600;
-  color: #6c757d;
+  color: var(--niebla);
 }
 
 /* ========== SIDEBAR ========== */
 .admin-sidebar {
   border-radius: 15px;
-  border: 1px solid #e9ecef;
+  border: 1px solid var(--lobby);
   background-color: #ffffff;
   min-height: calc(100vh - 200px);
   box-shadow: 0 4px 15px rgba(0,0,0,0.1);
@@ -100,7 +100,7 @@
 
 /* ========== PERFIL DEL ADMIN ========== */
 .admin-profile .card {
-  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+  background: var(--butaca);
   border-radius: 15px;
   box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
   color: white;
@@ -124,7 +124,7 @@
   letter-spacing: 1px;
   margin-bottom: 1rem;
   padding-left: 0.5rem;
-  color: #6c757d;
+  color: var(--niebla);
   text-transform: uppercase;
   font-weight: 700;
 }
@@ -135,7 +135,7 @@
   transition: all 0.3s ease;
   margin-bottom: 0.25rem;
   font-weight: 600;
-  color: #495057 !important;
+  color: var(--niebla) !important;
   background-color: transparent !important;
   border-radius: 10px;
   padding: 0.75rem 1rem;
@@ -146,14 +146,14 @@
 }
 
 .list-group-item:hover {
-  background-color: #e9ecef !important;
+  background-color: var(--lobby) !important;
   transform: translateX(5px);
   box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-  color: #495057 !important;
+  color: var(--niebla) !important;
 }
 
 .list-group-item.active {
-  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%) !important;
+  background: var(--butaca) !important;
   color: white !important;
   border-radius: 10px;
   box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
@@ -161,7 +161,7 @@
 }
 
 .list-group-item.active:hover {
-  background: linear-gradient(135deg, #0056b3 0%, #004085 100%) !important;
+  background: var(--butaca-hover) !important;
   transform: translateX(0);
   color: white !important;
 }
@@ -213,7 +213,7 @@
 }
 
 .badge.bg-success {
-  background-color: #28a745 !important;
+  background-color: var(--ok) !important;
   color: white;
 }
 
@@ -223,22 +223,22 @@
 }
 
 .badge.bg-warning {
-  background-color: #ffc107 !important;
-  color: #212529;
+  background-color: var(--marquesina) !important;
+  color: var(--tinta);
 }
 
 .badge.bg-secondary {
-  background-color: #6c757d !important;
+  background-color: var(--niebla) !important;
   color: white;
 }
 
 .badge.bg-primary {
-  background-color: #007bff !important;
+  background-color: var(--butaca) !important;
   color: white;
 }
 
 .badge.bg-dark {
-  background-color: #343a40 !important;
+  background-color: var(--tinta) !important;
   color: white;
 }
 
@@ -299,7 +299,7 @@
 }
 
 .mobile-nav a {
-  color: #6c757d;
+  color: var(--niebla);
   transition: all 0.3s ease;
   text-decoration: none;
   padding: 0.75rem 0.5rem;
@@ -309,8 +309,8 @@
 
 .mobile-nav a:hover,
 .mobile-nav a.active {
-  color: #007bff;
-  background-color: #f8f9fa;
+  color: var(--butaca);
+  background-color: var(--lobby);
   transform: translateY(-1px);
 }
 
@@ -345,21 +345,21 @@
 }
 
 .btn-outline-primary:hover {
-  background-color: #007bff;
-  border-color: #007bff;
+  background-color: var(--butaca);
+  border-color: var(--butaca);
   color: white;
 }
 
 .btn-outline-success:hover {
-  background-color: #28a745;
-  border-color: #28a745;
+  background-color: var(--ok);
+  border-color: var(--ok);
   color: white;
 }
 
 .btn-outline-warning:hover {
-  background-color: #ffc107;
-  border-color: #ffc107;
-  color: #212529;
+  background-color: var(--marquesina);
+  border-color: var(--marquesina);
+  color: var(--tinta);
 }
 
 .btn-outline-info:hover {
@@ -369,14 +369,14 @@
 }
 
 .btn-outline-danger:hover {
-  background-color: #dc3545;
-  border-color: #dc3545;
+  background-color: var(--bs-danger);
+  border-color: var(--bs-danger);
   color: white;
 }
 
 .btn-outline-secondary:hover {
-  background-color: #6c757d;
-  border-color: #6c757d;
+  background-color: var(--niebla);
+  border-color: var(--niebla);
   color: white;
 }
 
@@ -468,15 +468,15 @@
 
 /* Colores personalizados */
 .bg-purple { 
-  background-color: #6f42c1 !important; 
+  background-color: var(--tinta) !important; 
 }
 
 .bg-orange { 
-  background-color: #fd7e14 !important; 
+  background-color: var(--marquesina) !important; 
 }
 
 .bg-indigo { 
-  background-color: #6610f2 !important; 
+  background-color: var(--tinta) !important; 
 }
 
 /* Efectos hover mejorados para cards */
@@ -563,7 +563,7 @@
 
 /* Colores específicos para cada sección */
 .list-group-item .badge.bg-success {
-  background-color: #28a745 !important;
+  background-color: var(--ok) !important;
   color: white !important;
 }
 
@@ -573,22 +573,22 @@
 }
 
 .list-group-item .badge.bg-warning {
-  background-color: #ffc107 !important;
-  color: #212529 !important;
+  background-color: var(--marquesina) !important;
+  color: var(--tinta) !important;
 }
 
 .list-group-item .badge.bg-primary {
-  background-color: #007bff !important;
+  background-color: var(--butaca) !important;
   color: white !important;
 }
 
 .list-group-item .badge.bg-secondary {
-  background-color: #6c757d !important;
+  background-color: var(--niebla) !important;
   color: white !important;
 }
 
 .list-group-item .badge.bg-dark {
-  background-color: #343a40 !important;
+  background-color: var(--tinta) !important;
   color: white !important;
 }
 
@@ -598,7 +598,7 @@
 }
 
 .badge.bg-warning {
-  color: #212529 !important;
+  color: var(--tinta) !important;
 }
 
 /* ========== DEBUGGING CSS ========== */

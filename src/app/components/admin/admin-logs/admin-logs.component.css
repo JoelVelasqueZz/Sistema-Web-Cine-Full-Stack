@@ -2,33 +2,33 @@
 
 .admin-logs {
   min-height: 100vh;
-  background-color: #f8f9fa;
+  background-color: var(--lobby);
 }
 
 /* Navegación por pestañas */
 .nav-tabs {
-  border-bottom: 2px solid #dee2e6;
+  border-bottom: 2px solid var(--linea);
 }
 
 .nav-tabs .nav-link {
   border: none;
-  color: #6c757d;
+  color: var(--niebla);
   font-weight: 500;
   padding: 1rem 1.5rem;
   transition: all 0.3s ease;
 }
 
 .nav-tabs .nav-link:hover {
-  background-color: #f8f9fa;
-  color: #495057;
+  background-color: var(--lobby);
+  color: var(--niebla);
   border-color: transparent;
 }
 
 .nav-tabs .nav-link.active {
   background-color: #fff;
-  color: #007bff;
-  border-color: #007bff #007bff #fff;
-  border-bottom: 2px solid #007bff;
+  color: var(--butaca);
+  border-color: var(--butaca) var(--butaca) #fff;
+  border-bottom: 2px solid var(--butaca);
 }
 
 /* Cards y contenedores */
@@ -50,7 +50,7 @@
 }
 
 .list-group-item:hover {
-  background-color: #f8f9fa;
+  background-color: var(--lobby);
 }
 
 .list-group-item:first-child {
@@ -64,8 +64,8 @@
 /* Tablas */
 .table th {
   font-weight: 600;
-  color: #495057;
-  border-bottom: 2px solid #dee2e6;
+  color: var(--niebla);
+  border-bottom: 2px solid var(--linea);
   padding: 1rem 0.75rem;
 }
 
@@ -75,7 +75,7 @@
 }
 
 .table-hover tbody tr:hover {
-  background-color: #f8f9fa;
+  background-color: var(--lobby);
 }
 
 /* Badges */
@@ -93,15 +93,15 @@
 
 /* Estados de color */
 .text-success {
-  color: #28a745 !important;
+  color: var(--ok) !important;
 }
 
 .text-danger {
-  color: #dc3545 !important;
+  color: var(--bs-danger) !important;
 }
 
 .text-warning {
-  color: #ffc107 !important;
+  color: var(--marquesina) !important;
 }
 
 .text-info {
@@ -109,13 +109,13 @@
 }
 
 .text-primary {
-  color: #007bff !important;
+  color: var(--butaca) !important;
 }
 
 /* Estadísticas del sistema */
 .card-header {
-  border-bottom: 1px solid #dee2e6;
-  background-color: #f8f9fa !important;
+  border-bottom: 1px solid var(--linea);
+  background-color: var(--lobby) !important;
   font-weight: 600;
 }
 
@@ -151,8 +151,8 @@
 
 /* Códigos de orden */
 code {
-  background-color: #f8f9fa;
-  color: #495057;
+  background-color: var(--lobby);
+  color: var(--niebla);
   padding: 0.2rem 0.4rem;
   border-radius: 0.25rem;
   font-size: 0.8rem;
@@ -205,15 +205,15 @@ tbody tr {
 
 /* Mejoras visuales para diferentes tipos de logs */
 .list-group-item[data-type="error"] {
-  border-left: 3px solid #dc3545;
+  border-left: 3px solid var(--bs-danger);
 }
 
 .list-group-item[data-type="warning"] {
-  border-left: 3px solid #ffc107;
+  border-left: 3px solid var(--marquesina);
 }
 
 .list-group-item[data-type="success"] {
-  border-left: 3px solid #28a745;
+  border-left: 3px solid var(--ok);
 }
 
 .list-group-item[data-type="info"] {

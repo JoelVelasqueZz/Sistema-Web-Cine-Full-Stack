@@ -51,9 +51,9 @@
 
 .table th {
   font-weight: 600;
-  color: #495057;
-  border-bottom: 2px solid #dee2e6;
-  background-color: #f8f9fa !important;
+  color: var(--niebla);
+  border-bottom: 2px solid var(--linea);
+  background-color: var(--lobby) !important;
 }
 
 .table td {
@@ -62,14 +62,14 @@
 }
 
 .table-hover tbody tr:hover {
-  background-color: #f8f9fa;
+  background-color: var(--lobby);
   transform: scale(1.005);
   transition: all 0.2s ease;
 }
 
 .table-warning {
   background-color: #fff3cd !important;
-  border-left: 4px solid #ffc107;
+  border-left: 4px solid var(--marquesina);
 }
 
 /* Avatares */
@@ -121,8 +121,8 @@
 }
 
 .form-check-input:checked {
-  background-color: #28a745;
-  border-color: #28a745;
+  background-color: var(--ok);
+  border-color: var(--ok);
   box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
 }
 
@@ -153,7 +153,7 @@
 .alert-warning {
   border-radius: 10px;
   border: none;
-  background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+  background: #fff3cd;
   color: #856404;
   animation: slideDown 0.3s ease-out;
 }
@@ -172,20 +172,20 @@
 /* Formularios */
 .form-control, .form-select {
   border-radius: 10px;
-  border: 2px solid #e9ecef;
+  border: 2px solid var(--lobby);
   transition: all 0.3s ease;
   font-size: 0.9rem;
 }
 
 .form-control:focus, .form-select:focus {
-  border-color: #007bff;
+  border-color: var(--butaca);
   box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
   transform: translateY(-1px);
 }
 
 .form-label {
   font-weight: 600;
-  color: #495057;
+  color: var(--niebla);
   margin-bottom: 0.7rem;
 }
 
@@ -202,7 +202,7 @@
 }
 
 .modal-header.bg-info {
-  background: linear-gradient(135deg, #17a2b8 0%, #138496 100%) !important;
+  background: #17a2b8 !important;
 }
 
 .modal-body {
@@ -230,17 +230,17 @@
   width: 1.2rem;
   height: 1.2rem;
   border-radius: 4px;
-  border: 2px solid #dee2e6;
+  border: 2px solid var(--linea);
   transition: all 0.2s ease;
 }
 
 .form-check-input[type="checkbox"]:checked {
-  background-color: #007bff;
-  border-color: #007bff;
+  background-color: var(--butaca);
+  border-color: var(--butaca);
 }
 
 .form-check-input[type="checkbox"]:hover {
-  border-color: #007bff;
+  border-color: var(--butaca);
   box-shadow: 0 0 0 0.1rem rgba(0, 123, 255, 0.25);
 }
 
@@ -307,13 +307,13 @@
 
 /* Colores personalizados para roles */
 .btn-role-admin {
-  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+  background: var(--bs-danger);
   border: none;
   color: white;
 }
 
 .btn-role-cliente {
-  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+  background: var(--butaca);
   border: none;
   color: white;
 }
@@ -339,7 +339,7 @@
 }
 
 .text-muted {
-  color: #6c757d !important;
+  color: var(--niebla) !important;
 }
 
 .fw-semibold {

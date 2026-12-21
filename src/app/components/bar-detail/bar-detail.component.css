@@ -23,7 +23,7 @@
 }
 
 .admin-highlight {
-  border: 2px solid #ffc107 !important;
+  border: 2px solid var(--marquesina) !important;
   box-shadow: 0 0 20px rgba(255, 193, 7, 0.3) !important;
 }
 
@@ -50,7 +50,7 @@
 /* Admin Info Card */
 .admin-info .card {
   background: rgba(255, 193, 7, 0.1) !important;
-  border: 1px solid #ffc107 !important;
+  border: 1px solid var(--marquesina) !important;
   border-radius: 0.75rem;
 }
 
@@ -89,14 +89,14 @@
 }
 
 .size-option.border-success {
-  border-color: #198754 !important;
+  border-color: var(--ok) !important;
   background: rgba(25, 135, 84, 0.1) !important;
   transform: translateY(-2px);
   box-shadow: 0 6px 15px rgba(25, 135, 84, 0.2);
 }
 
 .extra-option.border-warning {
-  border-color: #ffc107 !important;
+  border-color: var(--marquesina) !important;
   background: rgba(255, 193, 7, 0.1) !important;
   transform: translateY(-2px);
   box-shadow: 0 6px 15px rgba(255, 193, 7, 0.2);
@@ -120,9 +120,9 @@
 
 /* Price Summary */
 .price-summary .card {
-  border: 2px solid #198754;
+  border: 2px solid var(--ok);
   border-radius: 1rem;
-  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  background: var(--lobby);
   transition: all 0.3s ease;
 }
 
@@ -145,23 +145,23 @@
 }
 
 .action-buttons .btn-success {
-  background: linear-gradient(45deg, #198754, #20c997);
+  background: var(--ok);
   border: none;
 }
 
 .action-buttons .btn-success:hover {
-  background: linear-gradient(45deg, #20c997, #198754);
+  background: var(--ok);
   transform: translateY(-3px);
   box-shadow: 0 10px 25px rgba(25, 135, 84, 0.4);
 }
 
 .action-buttons .btn-primary {
-  background: linear-gradient(45deg, #0d6efd, #6610f2);
+  background: var(--butaca);
   border: none;
 }
 
 .action-buttons .btn-primary:hover {
-  background: linear-gradient(45deg, #6610f2, #0d6efd);
+  background: var(--tinta);
   transform: translateY(-3px);
   box-shadow: 0 10px 25px rgba(13, 110, 253, 0.4);
 }
@@ -171,13 +171,13 @@
   background: rgba(13, 110, 253, 0.05);
   border-radius: 0.5rem;
   padding: 0.75rem;
-  border-left: 4px solid #0d6efd;
+  border-left: 4px solid var(--butaca);
 }
 
 /* Unavailable Message */
 .unavailable-message .alert {
   border-radius: 1rem;
-  border: 2px solid #dc3545;
+  border: 2px solid var(--bs-danger);
 }
 
 /* Navigation Buttons */
@@ -206,20 +206,20 @@
 }
 
 .modal-header.bg-warning {
-  background: linear-gradient(135deg, #ffc107, #fd7e14) !important;
+  background: var(--marquesina) !important;
   border-radius: 1rem 1rem 0 0;
 }
 
 .modal-body .form-control,
 .modal-body .form-select {
   border-radius: 0.5rem;
-  border: 2px solid #dee2e6;
+  border: 2px solid var(--linea);
   transition: all 0.3s ease;
 }
 
 .modal-body .form-control:focus,
 .modal-body .form-select:focus {
-  border-color: #ffc107;
+  border-color: var(--marquesina);
   box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
 }
 

@@ -3,13 +3,13 @@
 /* ========== ESTILOS GENERALES ========== */
 .admin-dashboard {
   min-height: 100vh;
-  background-color: #f8f9fa;
+  background-color: var(--lobby);
   animation: fadeInUp 0.6s ease-out;
 }
 
 /* ========== CARD DE BIENVENIDA ========== */
 .welcome-card {
-  background: linear-gradient(135deg, #007bff 0%, #0056b3 100%) !important;
+  background: var(--butaca) !important;
   border-radius: 20px !important;
   box-shadow: 0 10px 30px rgba(0, 123, 255, 0.3) !important;
   color: white !important;
@@ -90,32 +90,32 @@
 
 /* Efectos de gradiente para las tarjetas de estadísticas */
 .stat-card.bg-success {
-  background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+  background: var(--ok) !important;
   color: white !important;
 }
 
 .stat-card.bg-info {
-  background: linear-gradient(135deg, #17a2b8 0%, #6f42c1 100%) !important;
+  background: #17a2b8 !important;
   color: white !important;
 }
 
 .stat-card.bg-warning {
-  background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%) !important;
-  color: #212529 !important;
+  background: var(--marquesina) !important;
+  color: var(--tinta) !important;
 }
 
 .stat-card.bg-danger {
-  background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%) !important;
+  background: var(--bs-danger) !important;
   color: white !important;
 }
 
 .stat-card.bg-primary {
-  background: linear-gradient(135deg, #007bff 0%, #6610f2 100%) !important;
+  background: var(--butaca) !important;
   color: white !important;
 }
 
 .stat-card.bg-secondary {
-  background: linear-gradient(135deg, #6c757d 0%, #495057 100%) !important;
+  background: var(--niebla) !important;
   color: white !important;
 }
 
@@ -129,7 +129,7 @@
 }
 
 .stat-card.bg-warning * {
-  color: #212529 !important;
+  color: var(--tinta) !important;
 }
 
 /* Efecto decorativo en la esquina */
@@ -184,7 +184,7 @@
 /* Colores para tarjetas de reportes normales */
 .report-card:not(.bg-gradient-success) .card-title,
 .report-card:not(.bg-gradient-success) h6 {
-  color: #495057 !important;
+  color: var(--niebla) !important;
   font-size: 0.95rem;
   font-weight: 700;
   margin-bottom: 0.5rem;
@@ -194,7 +194,7 @@
 
 .report-card:not(.bg-gradient-success) .card-text,
 .report-card:not(.bg-gradient-success) p {
-  color: #6c757d !important;
+  color: var(--niebla) !important;
   font-size: 0.8rem;
   opacity: 0.8;
   margin-bottom: 1rem;
@@ -206,7 +206,7 @@
 
 /* ========== REPORTE EJECUTIVO ESPECIAL ========== */
 .report-card.bg-gradient-success {
-  background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+  background: var(--ok) !important;
   border: none !important;
   box-shadow: 0 10px 30px rgba(40, 167, 69, 0.3) !important;
   color: white !important;
@@ -253,7 +253,7 @@
 
 .report-card.bg-gradient-success .btn {
   background-color: white !important;
-  color: #28a745 !important;
+  color: var(--ok) !important;
   border: none !important;
   font-weight: 700 !important;
   padding: 0.6rem 1.2rem !important;
@@ -266,7 +266,7 @@
 }
 
 .report-card.bg-gradient-success .btn:hover {
-  background-color: #f8f9fa !important;
+  background-color: var(--lobby) !important;
   color: #1e7e34 !important;
   transform: translateY(-2px) !important;
   box-shadow: 0 6px 20px rgba(0,0,0,0.3) !important;
@@ -274,14 +274,14 @@
 
 .report-card.bg-gradient-success .btn:disabled {
   background-color: rgba(255,255,255,0.7) !important;
-  color: #28a745 !important;
+  color: var(--ok) !important;
   transform: none !important;
   opacity: 0.8;
   cursor: not-allowed;
 }
 
 .report-card.bg-gradient-success .btn i {
-  color: #28a745 !important;
+  color: var(--ok) !important;
   margin-right: 0.5rem;
 }
 
@@ -351,22 +351,22 @@
 }
 
 .alert-danger {
-  background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+  background: var(--bs-danger);
   color: white;
 }
 
 .alert-warning {
-  background: linear-gradient(135deg, #ffc107 0%, #e0a800 100%);
+  background: var(--marquesina);
   color: #856404;
 }
 
 .alert-info {
-  background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+  background: #17a2b8;
   color: white;
 }
 
 .alert-success {
-  background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+  background: var(--ok);
   color: white;
 }
 
@@ -381,11 +381,11 @@
 }
 
 .table th {
-  background-color: #f8f9fa;
+  background-color: var(--lobby);
   border-top: none;
   font-weight: 600;
   font-size: 0.85rem;
-  color: #495057;
+  color: var(--niebla);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -409,7 +409,7 @@
 /* ========== GRÁFICO DE GÉNEROS ========== */
 .genre-chart .progress {
   border-radius: 10px;
-  background-color: #e9ecef;
+  background-color: var(--lobby);
   height: 8px;
 }
 
@@ -422,12 +422,12 @@
 }
 
 /* Colores para géneros */
-.bg-primary { background-color: #007bff !important; }
-.bg-success { background-color: #28a745 !important; }
+.bg-primary { background-color: var(--butaca) !important; }
+.bg-success { background-color: var(--ok) !important; }
 .bg-info { background-color: #17a2b8 !important; }
-.bg-warning { background-color: #ffc107 !important; }
-.bg-danger { background-color: #dc3545 !important; }
-.bg-secondary { background-color: #6c757d !important; }
+.bg-warning { background-color: var(--marquesina) !important; }
+.bg-danger { background-color: var(--bs-danger) !important; }
+.bg-secondary { background-color: var(--niebla) !important; }
 
 /* ========== TIMELINE DE ACTIVIDAD ========== */
 .activity-timeline {
@@ -463,7 +463,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #f8f9fa;
+  background-color: var(--lobby);
   border-radius: 50%;
   font-size: 1.1rem;
 }
@@ -500,19 +500,19 @@
 }
 
 .btn-outline-primary:hover {
-  background-color: #007bff;
-  border-color: #007bff;
+  background-color: var(--butaca);
+  border-color: var(--butaca);
 }
 
 .btn-outline-success:hover {
-  background-color: #28a745;
-  border-color: #28a745;
+  background-color: var(--ok);
+  border-color: var(--ok);
 }
 
 .btn-outline-warning:hover {
-  background-color: #ffc107;
-  border-color: #ffc107;
-  color: #212529;
+  background-color: var(--marquesina);
+  border-color: var(--marquesina);
+  color: var(--tinta);
 }
 
 .btn-outline-info:hover {
@@ -521,8 +521,8 @@
 }
 
 .btn-outline-danger:hover {
-  background-color: #dc3545;
-  border-color: #dc3545;
+  background-color: var(--bs-danger);
+  border-color: var(--bs-danger);
 }
 
 /* ========== ESTADOS DE CARGA ========== */
@@ -710,11 +710,11 @@
 
 /* Colores personalizados para cada tipo de reporte */
 .report-card.ventas {
-  border-left: 4px solid #28a745;
+  border-left: 4px solid var(--ok);
 }
 
 .report-card.bar {
-  border-left: 4px solid #ffc107;
+  border-left: 4px solid var(--marquesina);
 }
 
 .report-card.usuarios {
@@ -722,11 +722,11 @@
 }
 
 .report-card.peliculas {
-  border-left: 4px solid #007bff;
+  border-left: 4px solid var(--butaca);
 }
 
 .report-card.combinado {
-  border-left: 4px solid #6f42c1;
+  border-left: 4px solid var(--tinta);
 }
 
 .report-card.ejecutivo {
@@ -735,9 +735,9 @@
 }
 
 /* Colores adicionales */
-.bg-purple { background-color: #6f42c1 !important; }
-.bg-orange { background-color: #fd7e14 !important; }
-.bg-indigo { background-color: #6610f2 !important; }
+.bg-purple { background-color: var(--tinta) !important; }
+.bg-orange { background-color: var(--marquesina) !important; }
+.bg-indigo { background-color: var(--tinta) !important; }
 
 /* Estados especiales para estadísticas */
 .stat-card.success-state {

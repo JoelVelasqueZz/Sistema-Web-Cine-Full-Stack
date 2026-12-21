@@ -22,7 +22,7 @@
 
 /* ========== CARDS Y COMPONENTES ========== */
 .welcome-card {
-  background: linear-gradient(135deg, #28a745 0%, #20c997 100%) !important;
+  background: var(--ok) !important;
   border: none;
   border-radius: 15px;
 }
@@ -57,8 +57,8 @@
 .table th {
   border-top: none;
   font-weight: 600;
-  color: #495057;
-  background-color: #f8f9fa;
+  color: var(--niebla);
+  background-color: var(--lobby);
   font-size: 0.875rem;
 }
 
@@ -72,14 +72,14 @@
 }
 
 .img-thumbnail {
-  border: 2px solid #e9ecef;
+  border: 2px solid var(--lobby);
   border-radius: 8px;
   transition: transform 0.2s ease;
 }
 
 .img-thumbnail:hover {
   transform: scale(1.05);
-  border-color: #007bff;
+  border-color: var(--butaca);
 }
 
 /* ========== BADGES Y ELEMENTOS ========== */
@@ -90,13 +90,13 @@
 }
 
 /* Colores personalizados para géneros */
-.bg-purple { background-color: #6f42c1 !important; }
-.bg-orange { background-color: #fd7e14 !important; }
-.bg-indigo { background-color: #6610f2 !important; }
+.bg-purple { background-color: var(--tinta) !important; }
+.bg-orange { background-color: var(--marquesina) !important; }
+.bg-indigo { background-color: var(--tinta) !important; }
 
 /* ========== FORMULARIO ========== */
 .form-label {
-  color: #495057;
+  color: var(--niebla);
   margin-bottom: 0.5rem;
 }
 
@@ -108,22 +108,22 @@
 }
 
 .form-control:focus, .form-select:focus {
-  border-color: #007bff;
+  border-color: var(--butaca);
   box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
 }
 
 .form-text {
   font-size: 0.8rem;
-  color: #6c757d;
+  color: var(--niebla);
   margin-top: 0.25rem;
 }
 
 /* ========== VISTA PREVIA ========== */
 .preview-info {
-  background: #f8f9fa;
+  background: var(--lobby);
   border-radius: 10px;
   padding: 1rem;
-  border: 1px solid #e9ecef;
+  border: 1px solid var(--lobby);
 }
 
 .preview-info h5 {
@@ -140,7 +140,7 @@
 }
 
 .progress {
-  background-color: #e9ecef;
+  background-color: var(--lobby);
   border-radius: 10px;
   overflow: hidden;
 }
@@ -156,8 +156,8 @@
 }
 
 .page-link {
-  color: #007bff;
-  border: 1px solid #dee2e6;
+  color: var(--butaca);
+  border: 1px solid var(--linea);
   border-radius: 6px !important;
   margin: 0 2px;
   padding: 0.5rem 0.75rem;
@@ -166,21 +166,21 @@
 
 .page-link:hover {
   background-color: #e3f2fd;
-  border-color: #007bff;
-  color: #0056b3;
+  border-color: var(--butaca);
+  color: var(--butaca-hover);
 }
 
 .page-item.active .page-link {
-  background-color: #007bff;
-  border-color: #007bff;
+  background-color: var(--butaca);
+  border-color: var(--butaca);
   color: white;
   font-weight: 600;
 }
 
 .page-item.disabled .page-link {
-  color: #6c757d;
+  color: var(--niebla);
   background-color: #fff;
-  border-color: #dee2e6;
+  border-color: var(--linea);
   cursor: not-allowed;
 }
 
@@ -207,24 +207,24 @@
 }
 
 .btn-primary {
-  background: linear-gradient(45deg, #007bff, #0056b3);
+  background: var(--butaca);
   border: none;
   box-shadow: 0 2px 4px rgba(0, 123, 255, 0.3);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(45deg, #0056b3, #004085);
+  background: var(--butaca-hover);
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(0, 123, 255, 0.4);
 }
 
 .btn-success {
-  background: linear-gradient(45deg, #28a745, #1e7e34);
+  background: var(--ok);
   border: none;
 }
 
 .btn-danger {
-  background: linear-gradient(45deg, #dc3545, #bd2130);
+  background: var(--bs-danger);
   border: none;
 }
 
@@ -249,7 +249,7 @@
 }
 
 .modal-footer {
-  border-top: 1px solid #e9ecef;
+  border-top: 1px solid var(--lobby);
   border-bottom-left-radius: 12px;
   border-bottom-right-radius: 12px;
 }
@@ -262,7 +262,7 @@
 }
 
 .alert-danger {
-  background: linear-gradient(45deg, #f8d7da, #f5c6cb);
+  background: #f8d7da;
   color: #721c24;
 }
 
@@ -272,10 +272,10 @@
 
 /* ========== INPUTS CON ICONOS ========== */
 .input-group-text {
-  background-color: #f8f9fa;
+  background-color: var(--lobby);
   border: 1px solid #e0e6ed;
   border-radius: 8px 0 0 8px;
-  color: #6c757d;
+  color: var(--niebla);
 }
 
 .input-group .form-control {
@@ -381,11 +381,11 @@
 }
 
 .form-control:invalid {
-  border-color: #dc3545;
+  border-color: var(--bs-danger);
 }
 
 .form-control:valid {
-  border-color: #28a745;
+  border-color: var(--ok);
 }
 
 /* ========== UTILIDADES ADICIONALES ========== */
@@ -432,7 +432,7 @@
 /* ========== MEJORAS VISUALES ========== */
 .card-header {
   border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-  background: linear-gradient(45deg, #f8f9fa, #e9ecef);
+  background: var(--lobby);
 }
 
 .list-group-item {
@@ -478,16 +478,16 @@
 /* ========== DARK MODE SUPPORT (OPCIONAL) ========== */
 @media (prefers-color-scheme: dark) {
   .bg-light {
-    background-color: #343a40 !important;
+    background-color: var(--tinta) !important;
     color: #fff;
   }
   
   .text-muted {
-    color: #adb5bd !important;
+    color: var(--niebla) !important;
   }
   
   .border {
-    border-color: #495057 !important;
+    border-color: var(--niebla) !important;
   }
 }
 
@@ -501,7 +501,7 @@
   }
   
   .card {
-    border: 1px solid #000 !important;
+    border: 1px solid var(--sala) !important;
     break-inside: avoid;
   }
   
@@ -512,7 +512,7 @@
 
 /* ========== 🎬 HEADER DEL FORMULARIO DE PELÍCULAS - AZUL ========== */
 .admin-movies .card.border-primary .card-header.bg-primary.text-white {
-  background: linear-gradient(135deg, #0d6efd 0%, #0b5ed7 100%) !important;
+  background: var(--butaca) !important;
   color: #ffffff !important;
   border: none !important;
   border-radius: 12px 12px 0 0 !important;

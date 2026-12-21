@@ -28,11 +28,11 @@
 
 /* Tabla */
 .table th {
-  background-color: #f8f9fa;
+  background-color: var(--lobby);
   border-top: none;
   font-weight: 600;
   font-size: 0.85rem;
-  color: #495057;
+  color: var(--niebla);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -153,13 +153,13 @@ tr:has(.text-warning) {
 
 /* Estados hover mejorados */
 .table tbody tr:hover .btn-outline-primary {
-  background-color: #007bff;
+  background-color: var(--butaca);
   color: white;
 }
 
 .table tbody tr:hover .btn-outline-warning {
-  background-color: #ffc107;
-  color: #212529;
+  background-color: var(--marquesina);
+  color: var(--tinta);
 }
 
 /* Iconos */

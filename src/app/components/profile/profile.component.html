@@ -1,42 +1,16 @@
 <!-- profile.component.html - ACTUALIZADO CON PESTAÑAS Y COMENTARIOS CORREGIDOS -->
-<div class="container mt-4">
-  <div class="row">
-    <div class="col-12">
-      <!-- Header del Perfil -->
-      <div class="card bg-primary text-white mb-4">
-        <div class="card-body p-4">
-          <div class="row align-items-center">
-            <div class="col-auto">
-              <img [src]="currentUser?.avatar" 
-                   class="rounded-circle border border-3 border-white" 
-                   style="width: 80px; height: 80px; object-fit: cover;"
-                   alt="Avatar">
-            </div>
-            <div class="col">
-              <h2 class="mb-1">{{ currentUser?.nombre }}</h2>
-              <p class="mb-1 opacity-75">{{ currentUser?.email }}</p>
-              <span class="badge" 
-                    [class.bg-danger]="isAdmin()" 
-                    [class.bg-light]="isCliente()"
-                    [class.text-dark]="isCliente()">
-                <i class="fas fa-crown me-1" *ngIf="isAdmin()"></i>
-                <i class="fas fa-user me-1" *ngIf="isCliente()"></i>
-                {{ currentUser?.role }}
-              </span>
-            </div>
-            <div class="col-auto">
-              <button class="btn btn-light" 
-                      (click)="toggleEditMode()"
-                      [disabled]="loading">
-                <i class="fas fa-edit me-2"></i>
-                {{ editMode ? 'Cancelar' : 'Editar Perfil' }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+<div class="container mt-4 pf">
+  <header class="perfil-cab">
+    <img [src]="currentUser?.avatar" class="perfil-avatar" alt="" (error)="$any($event.target).style.visibility = 'hidden'">
+    <div class="perfil-quien">
+      <h1 class="h2">{{ currentUser?.nombre }}</h1>
+      <p class="perfil-correo">{{ currentUser?.email }}</p>
+      <p class="perfil-rol" *ngIf="currentUser?.role">{{ isAdmin() ? 'Administrador' : 'Cliente' }}</p>
     </div>
-  </div>
+    <button class="btn btn-outline-secondary" (click)="toggleEditMode()" [disabled]="loading">
+      {{ editMode ? 'Cancelar' : 'Editar perfil' }}
+    </button>
+  </header>
 
   <!-- 🆕 PESTAÑAS DE NAVEGACIÓN -->
   <div class="row">
@@ -295,8 +269,7 @@
         <div class="col-12">
           <!-- SECCIÓN: SISTEMA DE PUNTOS -->
           <div class="card shadow-sm mb-4">
-            <div class="card-header bg-gradient text-white" 
-                 style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+            <div class="card-header">
               <h5 class="mb-0">
                 <i class="fas fa-coins me-2"></i>
                 Sistema de Puntos y Referidos
@@ -346,8 +319,7 @@
                   <span class="badge bg-warning text-dark fs-6">{{ getProgressToNextReward() }}%</span>
                 </div>
                 <div class="progress mb-2" style="height: 12px;">
-                  <div class="progress-bar bg-gradient" 
-                       style="background: linear-gradient(90deg, #28a745, #20c997);"
+                  <div class="progress-bar bg-gradient"
                        [style.width.%]="getProgressToNextReward()"
                        role="progressbar">
                   </div>
@@ -754,24 +726,24 @@
 
 .reaction-btn.btn-success {
   animation: likeAnimation 0.4s ease;
-  background: linear-gradient(45deg, #28a745, #20c997);
+  background: var(--ok);
   border: none;
 }
 
 .reaction-btn.btn-danger {
   animation: dislikeAnimation 0.4s ease;
-  background: linear-gradient(45deg, #dc3545, #fd7e14);
+  background: var(--butaca);
   border: none;
 }
 
 .reaction-btn.btn-outline-success:hover {
-  background: linear-gradient(45deg, #28a745, #20c997);
+  background: var(--ok);
   border-color: #28a745;
   color: white;
 }
 
 .reaction-btn.btn-outline-danger:hover {
-  background: linear-gradient(45deg, #dc3545, #fd7e14);
+  background: var(--butaca);
   border-color: #dc3545;
   color: white;
 }

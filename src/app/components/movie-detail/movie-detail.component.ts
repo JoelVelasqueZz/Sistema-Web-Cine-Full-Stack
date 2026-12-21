@@ -135,6 +135,13 @@ private validarAdmin(): boolean {
   
   // ==================== MÉTODOS EXISTENTES ====================
   
+  formatoEstreno(): string {
+    const f = this.pelicula?.fechaEstreno;
+    if (!f) return "Por confirmar";
+    const d = new Date(String(f).substring(0, 10) + "T12:00:00");
+    return isNaN(d.getTime()) ? String(f) : d.toLocaleDateString("es-EC", { day: "numeric", month: "long", year: "numeric" });
+  }
+
   tieneTrailer(): boolean {
     return this.pelicula && this.pelicula.trailer;
   }

@@ -1,443 +1,56 @@
-/* navbar.component.css - TEMA PARKY FILMS SUTIL Y LIMPIO - CORREGIDO Z-INDEX */
-
-/* ======================================
-   🎬 NAVBAR BASE - Estilo sutil CON Z-INDEX CORREGIDO
-   ====================================== */
-
-.navbar {
-  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%) !important;
-  border-bottom: 2px solid rgba(255, 193, 7, 0.3);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-  transition: all 0.3s ease;
-  z-index: 1060 !important; /* CORREGIDO: Z-index más alto que el sidebar */
-}
-
-/* CORREGIDO: Asegurar que el navbar tenga posición relativa */
-.navbar.sticky-top {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 1060 !important;
-}
-
-/* ======================================
-   🎭 NAVBAR BRAND
-   ====================================== */
-
-.navbar-brand {
-  font-size: 1.6rem !important;
-  font-weight: 700 !important;
-  color: white !important;
-  text-decoration: none !important;
-  transition: all 0.3s ease;
-}
-
-.navbar-brand:hover {
-  color: #ffc107 !important;
-  transform: scale(1.05);
-}
-
-.navbar-brand i {
-  color: #ffc107;
-  margin-right: 0.5rem;
-}
-
-/* ======================================
-   🔗 NAVBAR LINKS
-   ====================================== */
-
-.navbar-nav .nav-link {
-  color: rgba(255, 255, 255, 0.9) !important;
-  font-weight: 600;
-  padding: 0.75rem 1rem !important;
-  border-radius: 25px;
-  transition: all 0.3s ease;
-  margin: 0 0.25rem;
-}
-
-.navbar-nav .nav-link:hover {
-  color: #ffc107 !important;
-  background: rgba(255, 193, 7, 0.1);
-  transform: translateY(-2px);
-}
-
-.navbar-nav .nav-link.active {
-  color: #ffc107 !important;
-  background: rgba(255, 193, 7, 0.2);
-  border: 1px solid rgba(255, 193, 7, 0.3);
-}
-
-.navbar-nav .nav-link i {
-  margin-right: 0.5rem;
-}
-
-/* ======================================
-   🛒 BOTONES - Carrito y Puntos
-   ====================================== */
-
-.btn-outline-success,
-.btn-outline-warning {
-  border-width: 2px;
-  font-weight: 600;
-  border-radius: 25px;
-  padding: 0.5rem 1rem;
-  transition: all 0.3s ease;
-}
-
-.btn-outline-success {
-  border-color: #20c997;
-  color: #20c997;
-  background: rgba(32, 201, 151, 0.1);
-}
-
-.btn-outline-success:hover,
-.btn-success {
-  background: linear-gradient(45deg, #198754, #20c997);
-  border-color: #20c997;
-  color: white;
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(32, 201, 151, 0.3);
-}
-
-.btn-outline-warning {
-  border-color: #ffc107;
-  color: #ffc107;
-  background: rgba(255, 193, 7, 0.1);
-}
-
-.btn-outline-warning:hover {
-  background: linear-gradient(45deg, #ffc107, #ff8f00);
-  border-color: #ffc107;
-  color: #333;
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(255, 193, 7, 0.3);
-}
-
-/* Badge en botones */
-.badge {
-  border-radius: 50%;
-  font-size: 0.7rem;
-  font-weight: 700;
-  min-width: 20px;
-  height: 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* ======================================
-   🔍 BARRA DE BÚSQUEDA - Z-INDEX CORREGIDO
-   ====================================== */
-
-.search-container {
-  min-width: 280px;
-  position: relative; /* CORREGIDO: Posición relativa para z-index */
-}
-
-.search-container .form-control {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  color: white;
-  border-radius: 25px 0 0 25px;
-  padding: 0.6rem 1rem;
-  transition: all 0.3s ease;
-}
-
-.search-container .form-control::placeholder {
-  color: rgba(255, 255, 255, 0.7);
-}
-
-.search-container .form-control:focus {
-  background: rgba(255, 255, 255, 0.15);
-  border-color: #ffc107;
-  box-shadow: 0 4px 15px rgba(255, 193, 7, 0.2);
-  color: white;
-}
-
-.search-container .btn-outline-success {
-  border-radius: 0 25px 25px 0;
-  border-left: none;
-  padding: 0.6rem 1.2rem;
-}
-
-/* CORREGIDO: Dropdown de sugerencias con z-index más alto */
-.suggestions-dropdown {
-  z-index: 1070 !important; /* MÁS ALTO que el sidebar */
-}
-
-.suggestions-dropdown .card {
-  background: white;
-  border: 1px solid rgba(13, 110, 253, 0.2);
-  border-radius: 15px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-}
-
-.suggestions-dropdown .list-group-item {
-  background: transparent;
-  border: none;
-  transition: all 0.3s ease;
-  padding: 0.75rem 1rem;
-}
-
-.suggestions-dropdown .list-group-item:hover,
-.suggestions-dropdown .list-group-item.active {
-  background: rgba(13, 110, 253, 0.1);
-  color: #0d6efd;
-}
-
-.suggestions-dropdown img {
-  border: 1px solid rgba(13, 110, 253, 0.2);
-  transition: all 0.3s ease;
-}
-
-/* ======================================
-   👤 BOTONES DE USUARIO
-   ====================================== */
-
-.btn-outline-light {
-  border-color: rgba(255, 255, 255, 0.6);
-  color: white;
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 25px;
-  font-weight: 600;
-  transition: all 0.3s ease;
-  padding: 0.5rem 1rem;
-}
-
-.btn-outline-light:hover {
-  background: rgba(255, 255, 255, 0.2);
-  border-color: #ffc107;
-  color: #ffc107;
-  transform: translateY(-2px);
-}
-
-.btn-primary {
-  background: linear-gradient(45deg, #0d6efd, #6610f2);
-  border: none;
-  border-radius: 25px;
-  font-weight: 600;
-  padding: 0.5rem 1.5rem;
-  transition: all 0.3s ease;
-}
-
-.btn-primary:hover {
-  background: linear-gradient(45deg, #6610f2, #0d6efd);
-  transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(13, 110, 253, 0.3);
-}
-
-/* Avatar en dropdown */
-.dropdown-toggle img {
-  border: 1px solid rgba(255, 193, 7, 0.3);
-  transition: all 0.3s ease;
-}
-
-.dropdown-toggle:hover img {
-  border-color: #ffc107;
-}
-
-/* ======================================
-   📋 DROPDOWN MENU - Z-INDEX CORREGIDO
-   ====================================== */
-
-.dropdown {
-  position: relative; /* CORREGIDO */
-}
-
-.dropdown-menu {
-  background: white;
-  border: 1px solid rgba(13, 110, 253, 0.2);
-  border-radius: 15px;
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-  padding: 0.5rem;
-  min-width: 250px;
-  max-height: 70vh;
-  overflow-y: auto;
-  overflow-x: hidden;
-  z-index: 1070 !important; /* CORREGIDO: Z-index más alto que el sidebar */
-  position: absolute !important; /* CORREGIDO */
-}
-
-/* Estilo de la barra de scroll */
-.dropdown-menu::-webkit-scrollbar {
-  width: 6px;
-}
-
-.dropdown-menu::-webkit-scrollbar-track {
-  background: rgba(13, 110, 253, 0.1);
-  border-radius: 10px;
-}
-
-.dropdown-menu::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, #0d6efd, #ffc107);
-  border-radius: 10px;
-  transition: all 0.3s ease;
-}
-
-.dropdown-menu::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(135deg, #ffc107, #0d6efd);
-}
-
-.dropdown-header {
-  color: #0d6efd !important;
-  font-weight: 700;
-  border-bottom: 1px solid rgba(13, 110, 253, 0.2);
-  padding-bottom: 0.5rem;
-  margin-bottom: 0.5rem;
-}
-
-.dropdown-item {
-  color: #495057;
-  font-weight: 500;
-  padding: 0.6rem 1rem;
-  border-radius: 8px;
-  margin: 0.15rem 0;
-  transition: all 0.3s ease;
-}
-
-.dropdown-item:hover {
-  background: rgba(13, 110, 253, 0.1);
-  color: #0d6efd;
-}
-
-.dropdown-item.text-danger:hover {
-  background: rgba(220, 53, 69, 0.1);
-  color: #dc3545;
-}
-
-.dropdown-item i {
-  width: 20px;
-  text-align: center;
-}
-
-.dropdown-divider {
-  border-color: rgba(13, 110, 253, 0.2);
-  margin: 0.5rem 0;
-}
-
-/* ======================================
-   📱 RESPONSIVE DESIGN
-   ====================================== */
-
-@media (max-width: 992px) {
-  .search-container {
-    min-width: 200px;
-    margin-bottom: 1rem;
-  }
-  
-  .navbar-brand {
-    font-size: 1.4rem !important;
-  }
-}
-
-@media (max-width: 768px) {
-  .search-container {
-    min-width: 100%;
-    margin: 1rem 0;
-  }
-  
-  .navbar-collapse {
-    background: rgba(26, 26, 26, 0.95);
-    border-radius: 15px;
-    padding: 1rem;
-    margin-top: 1rem;
-    border: 1px solid rgba(255, 193, 7, 0.2);
-    z-index: 1060 !important; /* CORREGIDO */
-  }
-  
-  .navbar-nav {
-    text-align: center;
-  }
-  
-  .navbar-nav .nav-link {
-    margin: 0.25rem auto;
-    max-width: 200px;
-  }
-  
-  .btn-outline-light,
-  .btn-primary,
-  .btn-outline-success,
-  .btn-outline-warning {
-    width: 100%;
-    margin: 0.5rem 0;
-  }
-  
-  .dropdown-menu {
-    position: static !important;
-    transform: none !important;
-    width: 100%;
-    margin-top: 1rem;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-    z-index: 1070 !important; /* CORREGIDO */
-  }
-}
-
-@media (max-width: 576px) {
-  .navbar-brand {
-    font-size: 1.2rem !important;
-  }
-  
-  .badge {
-    font-size: 0.6rem;
-    min-width: 18px;
-    height: 18px;
-  }
-}
-
-/* ======================================
-   🎪 NAVBAR TOGGLER Y COLAPSO ANIMADO
-   ====================================== */
-
-.navbar-toggler {
-  border: 1px solid rgba(255, 193, 7, 0.5);
-  border-radius: 8px;
-  padding: 0.4rem 0.6rem;
-  transition: all 0.3s ease;
-  z-index: 1061 !important; /* CORREGIDO */
-}
-
-.badge.bg-success {
-  background: linear-gradient(45deg, #198754, #20c997) !important;
-}
-
-/* Estado de carga en botones */
-.btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-  transform: none !important;
-}
-
-/* CORREGIDO: Overlay para cerrar sugerencias con z-index correcto */
-.search-overlay {
-  background: rgba(0, 0, 0, 0.05);
-  z-index: 1065 !important; /* Entre el sidebar y el dropdown */
-}
-
-/* ======================================
-   🎨 ACCESIBILIDAD
-   ====================================== */
-
-.nav-link:focus,
-.btn:focus,
-.form-control:focus,
-.dropdown-item:focus {
-  outline: 2px solid #ffc107;
-  outline-offset: 2px;
-}
-
-/* ======================================
-   🚨 FIXES ADICIONALES PARA Z-INDEX
-   ====================================== */
-
-/* CORREGIDO: Toast debe estar por encima de todo */
-.toast {
-  z-index: 1080 !important;
-}
-
-/* CORREGIDO: Modal debe estar por encima de todo */
-.modal {
-  z-index: 1075 !important;
-}
-
-.modal-backdrop {
-  z-index: 1074 !important;
+:host { display: block; position: sticky; top: 0; z-index: 1030; }
+.barra { border-bottom: 1px solid var(--linea-sala); }
+.barra-in { max-width: 1180px; margin: 0 auto; padding: 0 var(--s-3); min-height: 64px; display: flex; align-items: center; flex-wrap: wrap; gap: var(--s-3); }
+
+.marca { display: inline-flex; align-items: center; gap: .6rem; color: #fff; text-decoration: none; font-family: var(--f-titulo); font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; }
+.marca i { color: var(--butaca); font-size: 1.1rem; }
+
+.barra-toggle { margin-left: auto; background: none; border: 1px solid var(--linea-sala); color: #fff; width: 42px; height: 42px; border-radius: var(--r-control); display: none; }
+.barra-colapso { flex: 1 1 auto; display: flex; align-items: center; gap: var(--s-4); }
+.barra-links { display: flex; gap: var(--s-1); list-style: none; margin: 0; padding: 0; }
+.barra-links a { display: block; color: #c9c6e6; text-decoration: none; font-weight: 500; padding: .5rem .8rem; border-radius: var(--r-control); transition: color .15s, background-color .15s; }
+.barra-links a:hover { color: #fff; background: var(--sala-2); }
+.barra-links a.activo { color: #fff; box-shadow: inset 0 -2px 0 var(--butaca); border-radius: 0; }
+
+.barra-acciones { margin-left: auto; display: flex; align-items: center; gap: var(--s-2); }
+
+/* Buscador */
+.buscador form { display: flex; align-items: center; background: var(--sala-2); border: 1px solid var(--linea-sala); border-radius: var(--r-control); }
+.buscador form:focus-within { border-color: #fff; }
+.buscador input { background: none; border: 0; color: #fff; padding: .45rem .75rem; width: 180px; outline: none; }
+.buscador input::placeholder { color: #9d9acb; }
+.buscador form button { background: none; border: 0; color: #c9c6e6; padding: .45rem .7rem; }
+.sugerencias { position: absolute; right: 0; top: calc(100% + 6px); width: 320px; background: var(--papel); color: var(--tinta); border: 1px solid var(--linea); border-radius: var(--r-panel); box-shadow: 0 16px 36px rgba(28, 26, 61, .22); padding: 6px; z-index: 1050; }
+.sugerencias button { display: flex; align-items: center; gap: var(--s-3); width: 100%; text-align: left; background: none; border: 0; border-radius: 8px; padding: 6px; color: inherit; }
+.sugerencias button:hover, .sugerencias button.activa { background: var(--lobby); }
+.sugerencias img { width: 36px; height: 54px; object-fit: cover; border-radius: 3px; }
+.sugerencias b { display: block; font-size: .95rem; line-height: 1.2; }
+.sugerencias small { color: var(--niebla); }
+
+/* Puntos, carrito */
+.chip-puntos { display: inline-flex; align-items: center; gap: .4rem; background: none; border: 1px solid rgba(242, 169, 0, .6); color: var(--marquesina); padding: .35rem .7rem; border-radius: 999px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.chip-puntos:hover { background: rgba(242, 169, 0, .14); }
+.chip-vip { background: var(--marquesina); color: var(--tinta); border-radius: 4px; padding: 0 5px; font-size: .7rem; }
+.icono-btn { position: relative; background: none; border: 1px solid var(--linea-sala); color: #fff; width: 40px; height: 40px; border-radius: var(--r-control); }
+.icono-btn:hover { background: var(--sala-2); }
+.cuenta { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: var(--butaca); color: #fff; font-size: .72rem; font-weight: 700; display: grid; place-items: center; }
+
+.usuario-btn { display: flex; align-items: center; gap: .55rem; background: none; border: 1px solid var(--linea-sala); color: #fff; padding: .25rem .7rem .25rem .3rem; border-radius: 999px; max-width: 200px; }
+.usuario-btn:hover { background: var(--sala-2); }
+.usuario-btn img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+.usuario-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.menu-cabecera { padding: .5rem .75rem .6rem; display: grid; }
+.menu-cabecera small { color: #8a5f00; font-weight: 600; }
+.menu-seccion { padding: .35rem .75rem 0; color: var(--niebla); font-size: .8rem; font-weight: 600; }
+
+@media (max-width: 991.98px) {
+  .barra-toggle { display: grid; place-items: center; }
+  .barra-colapso { flex-basis: 100%; flex-direction: column; align-items: stretch; gap: var(--s-3); padding-bottom: var(--s-3); }
+  .barra-colapso:not(.show):not(.collapsing) { display: none; }
+  .barra-links { flex-direction: column; }
+  .barra-links a.activo { box-shadow: inset 3px 0 0 var(--butaca); }
+  .barra-acciones { margin-left: 0; flex-wrap: wrap; }
+  .buscador { flex: 1 1 100%; }
+  .buscador input { width: 100%; }
+  .sugerencias { width: 100%; }
 }

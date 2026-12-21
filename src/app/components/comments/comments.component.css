@@ -8,7 +8,7 @@
 
 /* ==================== ESTADÍSTICAS DE RATING ==================== */
 .comments-stats {
-  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  background: #ffffff;
   padding: 25px;
   border-radius: 16px;
   border: 2px solid #e3f2fd;
@@ -37,14 +37,14 @@
 }
 
 .rating-breakdown .progress {
-  background-color: #e9ecef;
+  background-color: var(--lobby);
   border-radius: 8px;
   height: 12px;
   box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
 }
 
 .rating-breakdown .progress-bar {
-  background: linear-gradient(90deg, #ffc107 0%, #ff8f00 100%) !important;
+  background: var(--marquesina) !important;
   border-radius: 8px;
 }
 
@@ -62,7 +62,7 @@
 }
 
 .comments-header .badge {
-  background: linear-gradient(45deg, #0d6efd, #6610f2) !important;
+  background: var(--butaca) !important;
   color: white;
   font-size: 0.9rem;
   padding: 0.5rem 0.8rem;
@@ -72,7 +72,7 @@
 
 /* ==================== FORMULARIO DE COMENTARIO ==================== */
 .new-comment-form {
-  border: 2px solid #0d6efd;
+  border: 2px solid var(--butaca);
   box-shadow: 0 12px 48px rgba(13, 110, 253, 0.15);
   border-radius: 16px;
   overflow: hidden;
@@ -80,7 +80,7 @@
 }
 
 .new-comment-form .card-header {
-  background: linear-gradient(135deg, #0d6efd 0%, #6610f2 100%);
+  background: var(--butaca);
   color: white;
   border-bottom: none;
   padding: 1.25rem 1.5rem;
@@ -94,7 +94,7 @@
 
 .new-comment-form .card-body {
   padding: 2rem;
-  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  background: #ffffff;
 }
 
 /* ==================== RATING INPUT ==================== */
@@ -105,12 +105,12 @@
   padding: 1rem;
   background: white;
   border-radius: 12px;
-  border: 2px solid #e9ecef;
+  border: 2px solid var(--lobby);
   transition: all 0.3s ease;
 }
 
 .rating-input:hover {
-  border-color: #ffc107;
+  border-color: var(--marquesina);
   box-shadow: 0 4px 16px rgba(255, 193, 7, 0.2);
 }
 
@@ -124,12 +124,12 @@
 }
 
 .rating-star:hover {
-  color: #ffc107;
+  color: var(--marquesina);
   transform: scale(1.2);
 }
 
 .rating-star.active {
-  color: #ffc107;
+  color: var(--marquesina);
   animation: starGlow 0.5s ease;
 }
 
@@ -141,7 +141,7 @@
 
 /* ==================== FORMS MEJORADOS ==================== */
 .form-control {
-  border: 2px solid #e9ecef;
+  border: 2px solid var(--lobby);
   border-radius: 12px;
   padding: 12px 16px;
   font-size: 1rem;
@@ -150,7 +150,7 @@
 }
 
 .form-control:focus {
-  border-color: #0d6efd;
+  border-color: var(--butaca);
   box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
   background: white;
 }
@@ -162,7 +162,7 @@
 }
 
 .form-text {
-  color: #6c757d;
+  color: var(--niebla);
   font-size: 0.875rem;
   text-align: right;
   margin-top: 0.5rem;
@@ -176,7 +176,7 @@
 
 .comment-item .card {
   /* 🔥 FONDO CLARO CORREGIDO */
-  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  background: #ffffff;
   border: 2px solid #e3f2fd;
   border-radius: 16px;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
@@ -187,7 +187,7 @@
 .comment-item .card:hover {
   transform: translateY(-8px);
   box-shadow: 0 16px 48px rgba(13, 110, 253, 0.15);
-  border-color: #0d6efd;
+  border-color: var(--butaca);
 }
 
 .comment-item .card-body {
@@ -200,7 +200,7 @@
 .comment-header {
   margin-bottom: 1.5rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid #e9ecef;
+  border-bottom: 1px solid var(--lobby);
 }
 
 .comment-header .user-info img {
@@ -219,16 +219,16 @@
 }
 
 .comment-header small {
-  color: #6c757d;
+  color: var(--niebla);
   font-weight: 500;
 }
 
 .rating-display {
   text-align: right;
-  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  background: var(--lobby);
   padding: 0.75rem 1rem;
   border-radius: 12px;
-  border: 1px solid #e9ecef;
+  border: 1px solid var(--lobby);
 }
 
 .stars-small {
@@ -262,8 +262,8 @@
 
 .movie-reference {
   padding: 12px 16px;
-  background: linear-gradient(135deg, #e3f2fd, #bbdefb);
-  border-left: 4px solid #0d6efd;
+  background: #e3f2fd;
+  border-left: 4px solid var(--butaca);
   border-radius: 0 12px 12px 0;
   margin-top: 1rem;
 }
@@ -274,7 +274,7 @@
   padding-top: 1.5rem;
   margin-top: 1.5rem;
   /* 🔥 FONDO MÁS CLARO */
-  background: linear-gradient(135deg, #ffffff, #f8f9fa);
+  background: #ffffff;
   margin: 1.5rem -2rem -2rem -2rem;
   padding: 1.5rem 2rem 2rem 2rem;
   border-radius: 0 0 16px 16px;
@@ -296,9 +296,9 @@
   font-weight: 600;
   position: relative;
   overflow: hidden;
-  border: 2px solid #e9ecef;
+  border: 2px solid var(--lobby);
   background: white;
-  color: #6c757d;
+  color: var(--niebla);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -316,16 +316,16 @@
 
 /* 🔥 ESTADOS DE REACCIONES ACTIVAS CORREGIDOS */
 .reaction-btn.btn-success {
-  background: linear-gradient(45deg, #28a745, #20c997) !important;
-  border-color: #28a745 !important;
+  background: var(--ok) !important;
+  border-color: var(--ok) !important;
   color: white !important;
   animation: likeAnimation 0.6s ease;
   box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
 }
 
 .reaction-btn.btn-danger {
-  background: linear-gradient(45deg, #dc3545, #fd7e14) !important;
-  border-color: #dc3545 !important;
+  background: var(--bs-danger) !important;
+  border-color: var(--bs-danger) !important;
   color: white !important;
   animation: dislikeAnimation 0.6s ease;
   box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
@@ -333,31 +333,31 @@
 
 /* Hover mejorado */
 .reaction-btn.btn-outline-success:hover {
-  background: linear-gradient(45deg, #28a745, #20c997) !important;
-  border-color: #28a745 !important;
+  background: var(--ok) !important;
+  border-color: var(--ok) !important;
   color: white !important;
 }
 
 .reaction-btn.btn-outline-danger:hover {
-  background: linear-gradient(45deg, #dc3545, #fd7e14) !important;
-  border-color: #dc3545 !important;
+  background: var(--bs-danger) !important;
+  border-color: var(--bs-danger) !important;
   color: white !important;
 }
 
 .reaction-btn.btn-outline-primary {
-  border-color: #0d6efd;
-  color: #0d6efd;
+  border-color: var(--butaca);
+  color: var(--butaca);
 }
 
 .reaction-btn.btn-outline-primary:hover {
-  background: linear-gradient(45deg, #0d6efd, #6610f2) !important;
-  border-color: #0d6efd !important;
+  background: var(--butaca) !important;
+  border-color: var(--butaca) !important;
   color: white !important;
 }
 
 .reaction-btn.btn-outline-secondary:hover {
-  background: linear-gradient(45deg, #6c757d, #495057) !important;
-  border-color: #6c757d !important;
+  background: var(--niebla) !important;
+  border-color: var(--niebla) !important;
   color: white !important;
 }
 
@@ -366,28 +366,28 @@
   opacity: 0.5;
   cursor: not-allowed;
   transform: none !important;
-  background: #f8f9fa;
-  color: #adb5bd;
+  background: var(--lobby);
+  color: var(--niebla);
 }
 
 /* Separador mejorado */
 .comment-reactions .text-muted {
   font-weight: 700;
   opacity: 0.4;
-  color: #0d6efd;
+  color: var(--butaca);
   font-size: 1.2rem;
 }
 
 /* Enlaces informativos */
 .comment-reactions a {
-  color: #0d6efd;
+  color: var(--butaca);
   font-weight: 600;
   text-decoration: none;
   transition: all 0.3s ease;
 }
 
 .comment-reactions a:hover {
-  color: #6610f2;
+  color: var(--tinta);
   text-decoration: underline;
 }
 
@@ -396,7 +396,7 @@
   font-size: 0.9rem;
   opacity: 0.9;
   /* 🔥 COLOR OSCURO PARA MEJOR LEGIBILIDAD */
-  color: #495057;
+  color: var(--niebla);
   margin-top: 0.5rem;
   padding: 0.75rem 1rem;
   background: rgba(255, 255, 255, 0.8);
@@ -406,18 +406,18 @@
 
 .reaction-stats .text-success {
   font-weight: 600;
-  color: #28a745 !important;
+  color: var(--ok) !important;
 }
 
 .reaction-stats .text-danger {
   font-weight: 600;
-  color: #dc3545 !important;
+  color: var(--bs-danger) !important;
 }
 
 /* ==================== FORMULARIOS DE RESPUESTA - CORREGIDOS ==================== */
 .reply-form {
   /* 🔥 FONDO MÁS CLARO */
-  background: linear-gradient(135deg, #ffffff, #f8f9fa);
+  background: #ffffff;
   border: 2px solid #e3f2fd;
   border-radius: 12px;
   padding: 1.5rem;
@@ -425,7 +425,7 @@
 }
 
 .reply-form h6 {
-  color: #0d6efd;
+  color: var(--butaca);
   font-weight: 700;
   margin-bottom: 1rem;
 }
@@ -434,11 +434,11 @@
 .replies-section {
   margin-top: 1.5rem;
   padding-top: 1.5rem;
-  border-top: 1px solid #e9ecef;
+  border-top: 1px solid var(--lobby);
 }
 
 .replies-list {
-  border-left: 4px solid #0d6efd;
+  border-left: 4px solid var(--butaca);
   padding-left: 2rem;
   margin-left: 1rem;
   position: relative;
@@ -451,7 +451,7 @@
   top: 0;
   bottom: 0;
   width: 4px;
-  background: linear-gradient(180deg, #0d6efd, #6610f2);
+  background: var(--butaca);
   border-radius: 2px;
 }
 
@@ -461,8 +461,8 @@
 
 .reply-item .card {
   /* 🔥 FONDO CLARO PARA RESPUESTAS */
-  background: linear-gradient(135deg, #ffffff, #f8f9fa);
-  border: 1px solid #e9ecef;
+  background: #ffffff;
+  border: 1px solid var(--lobby);
   border-radius: 12px;
   transition: all 0.3s ease;
 }
@@ -470,7 +470,7 @@
 .reply-item .card:hover {
   transform: translateX(8px);
   box-shadow: 0 8px 24px rgba(13, 110, 253, 0.1);
-  border-color: #0d6efd;
+  border-color: var(--butaca);
 }
 
 .reply-header .user-info img {
@@ -502,7 +502,7 @@
   display: flex;
   gap: 12px;
   /* 🔥 FONDO MÁS CLARO */
-  background: linear-gradient(135deg, #ffffff, #f8f9fa);
+  background: #ffffff;
   margin: 1.5rem -2rem -2rem -2rem;
   padding: 1rem 2rem 2rem 2rem;
   border-radius: 0 0 16px 16px;
@@ -524,12 +524,12 @@
 /* ==================== FORMULARIO DE EDICIÓN ==================== */
 .card.border-warning {
   border-width: 3px !important;
-  border-color: #ffc107 !important;
+  border-color: var(--marquesina) !important;
   box-shadow: 0 12px 48px rgba(255, 193, 7, 0.2) !important;
 }
 
 .bg-warning.bg-opacity-10 {
-  background: linear-gradient(135deg, rgba(255, 193, 7, 0.1), rgba(255, 193, 7, 0.05)) !important;
+  background: rgba(255, 193, 7, 0.1) !important;
   border-bottom: 1px solid rgba(255, 193, 7, 0.3);
 }
 
@@ -541,8 +541,8 @@
 }
 
 .pagination .page-link {
-  color: #0d6efd;
-  border: 2px solid #e9ecef;
+  color: var(--butaca);
+  border: 2px solid var(--lobby);
   padding: 12px 16px;
   margin: 0 4px;
   border-radius: 12px;
@@ -552,24 +552,24 @@
 }
 
 .pagination .page-link:hover {
-  background: linear-gradient(45deg, #0d6efd, #6610f2);
-  border-color: #0d6efd;
+  background: var(--butaca);
+  border-color: var(--butaca);
   color: white;
   transform: translateY(-3px);
   box-shadow: 0 8px 24px rgba(13, 110, 253, 0.3);
 }
 
 .pagination .page-item.active .page-link {
-  background: linear-gradient(45deg, #0d6efd, #6610f2);
-  border-color: #0d6efd;
+  background: var(--butaca);
+  border-color: var(--butaca);
   color: white;
   box-shadow: 0 8px 24px rgba(13, 110, 253, 0.4);
 }
 
 .pagination .page-item.disabled .page-link {
-  color: #adb5bd;
-  background-color: #f8f9fa;
-  border-color: #dee2e6;
+  color: var(--niebla);
+  background-color: var(--lobby);
+  border-color: var(--linea);
   cursor: not-allowed;
 }
 
@@ -614,7 +614,7 @@
 .spinner-border {
   width: 1.25rem;
   height: 1.25rem;
-  color: #0d6efd;
+  color: var(--butaca);
 }
 
 .btn .spinner-border-sm {
@@ -625,26 +625,26 @@
 /* Estados vacíos mejorados */
 .text-center.py-4 {
   padding: 3rem 1rem !important;
-  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  background: var(--lobby);
   border-radius: 16px;
-  border: 2px dashed #dee2e6;
+  border: 2px dashed var(--linea);
   margin: 2rem 0;
 }
 
 .text-center.py-4 i {
-  color: #6c757d;
+  color: var(--niebla);
   margin-bottom: 1rem;
   opacity: 0.7;
 }
 
 .text-center.py-4 h6 {
-  color: #495057;
+  color: var(--niebla);
   font-weight: 700;
   margin-bottom: 0.5rem;
 }
 
 .text-center.py-4 p {
-  color: #6c757d;
+  color: var(--niebla);
   margin: 0;
 }
 
@@ -751,7 +751,7 @@
 /* ==================== MODO OSCURO OPCIONAL ==================== */
 @media (prefers-color-scheme: dark) {
   .comment-item .card {
-    background: linear-gradient(135deg, #2d3748, #4a5568) !important;
+    background: #2d3748 !important;
     border-color: #4a5568;
     color: #e2e8f0;
   }
@@ -782,7 +782,7 @@
 }
 /* 🔥 FIX TEMPORAL URGENTE - FONDO CLARO FORZADO */
 .comment-item .card {
-  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%) !important;
+  background: #ffffff !important;
   color: #333333 !important;
 }
 
@@ -799,7 +799,7 @@
 }
 
 .comment-header small {
-  color: #6c757d !important;
+  color: var(--niebla) !important;
 }
 
 .reply-content p {
