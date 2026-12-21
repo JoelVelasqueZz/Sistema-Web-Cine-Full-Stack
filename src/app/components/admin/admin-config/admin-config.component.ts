@@ -3,6 +3,8 @@ import { Component, OnInit } from '@angular/core';
 import { AuthService } from '../../../services/auth.service';
 import { ToastService } from '../../../services/toast.service';
 import { Router } from '@angular/router';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
 import jsPDF from 'jspdf';
 
 export interface ConfiguracionSistema {
@@ -14,6 +16,50 @@ export interface ConfiguracionSistema {
   fechaActualizacion?: string;
 }
 
+export interface AjusteMeta {
+  grupo: 'puntos' | 'precios' | 'alertas';
+  etiqueta: string;
+  ayuda: string;
+  unidad: string;
+  min?: number;
+  max?: number;
+  paso?: number;
+  defecto?: string;
+  critica?: boolean;
+}
+
+export const GRUPOS = [
+  { id: 'precios', titulo: 'Precios e impuestos', texto: 'Se aplican a todo lo que se cobra: carrito, pago, asientos y funciones nuevas.', icono: 'fa-ticket' },
+  { id: 'puntos', titulo: 'Puntos y recompensas', texto: 'Cuánto ganan los clientes y cuándo se les otorga.', icono: 'fa-star' },
+  { id: 'alertas', titulo: 'Alertas del Resumen', texto: 'Desde qué montos el sistema te avisa en el Resumen del panel.', icono: 'fa-bell' },
+  { id: 'otros', titulo: 'Otros ajustes', texto: '', icono: 'fa-sliders' }
+];
+
+export const META: { [clave: string]: AjusteMeta } = {
+  precio_entrada_base: { grupo: 'precios', etiqueta: 'Precio base de una entrada', unidad: 'US$', min: 0, paso: 0.5, defecto: '8.50', critica: true,
+    ayuda: 'Precio que aparece sugerido al crear una función nueva. Cada función guarda su propio precio y puedes cambiarlo.' },
+  precio_vip_multiplicador: { grupo: 'precios', etiqueta: 'Recargo de asientos VIP', unidad: '× precio', min: 1, max: 5, paso: 0.1, defecto: '1.5', critica: true,
+    ayuda: 'Un asiento VIP cuesta el precio de la función por este número. Al guardar se actualizan los VIP libres de funciones futuras; los ya vendidos no cambian.' },
+  cargo_servicio_porcentaje: { grupo: 'precios', etiqueta: 'Cargo por servicio', unidad: '%', min: 0, max: 50, paso: 0.5, defecto: '5', critica: true,
+    ayuda: 'Se suma al subtotal de cada compra. Lo ve el cliente en el carrito y en el pago.' },
+  impuesto_porcentaje: { grupo: 'precios', etiqueta: 'Impuestos', unidad: '%', min: 0, max: 50, paso: 0.5, defecto: '8', critica: true,
+    ayuda: 'Se calcula sobre el subtotal más el cargo por servicio.' },
+  puntos_por_dolar: { grupo: 'puntos', etiqueta: 'Puntos por cada dólar gastado', unidad: 'pts', min: 0, max: 1000, paso: 1, defecto: '1',
+    ayuda: 'Se otorgan al completar una compra. Para canjear, 100 puntos equivalen a US$1.' },
+  puntos_bienvenida: { grupo: 'puntos', etiqueta: 'Puntos al crear la cuenta', unidad: 'pts', min: 0, max: 100000, paso: 1, defecto: '50',
+    ayuda: 'Se dan una sola vez, cuando el cliente se registra.' },
+  puntos_referido: { grupo: 'puntos', etiqueta: 'Puntos para quien invita', unidad: 'pts', min: 0, max: 100000, paso: 1, defecto: '100',
+    ayuda: 'Los gana el cliente cuyo código de invitación usa un nuevo registro.' },
+  puntos_nuevo_usuario: { grupo: 'puntos', etiqueta: 'Puntos para quien usa un código', unidad: 'pts', min: 0, max: 100000, paso: 1, defecto: '25',
+    ayuda: 'Los gana la persona que se registra con un código de invitación.' },
+  alerta_orden_monto: { grupo: 'alertas', etiqueta: 'Orden de alto valor', unidad: 'US$', min: 1, paso: 5, defecto: '100',
+    ayuda: 'Una sola orden igual o mayor a este monto crea una alerta.' },
+  alerta_cliente_monto: { grupo: 'alertas', etiqueta: 'Compras acumuladas de un cliente', unidad: 'US$', min: 1, paso: 5, defecto: '100',
+    ayuda: 'Cuando un cliente suma este monto en compras completadas, aparece una alerta (una sola vez al cruzarlo).' },
+  alerta_cliente_dias: { grupo: 'alertas', etiqueta: 'Periodo para sumar sus compras', unidad: 'días', min: 1, max: 365, paso: 1, defecto: '30',
+    ayuda: 'Cuántos días hacia atrás se suman las compras de cada cliente.' }
+};
+
 @Component({
   selector: 'app-admin-config',
   standalone: false,
@@ -24,19 +70,19 @@ export class AdminConfigComponent implements OnInit {
 
   // Datos de configuración
   configuraciones: ConfiguracionSistema[] = [];
-  configuracionesFiltradas: ConfiguracionSistema[] = [];
   
   // Estados
   cargando = true;
   procesando = false;
   
-  // Filtros
-  filtroTipo = '';
-  terminoBusqueda = '';
-  
-  // Edición
-  configuracionEditando: ConfiguracionSistema | null = null;
-  valorTemporal = '';
+  // Valores que el administrador está editando (aún sin guardar), por clave
+  borrador: { [clave: string]: string } = {};
+  guardando: { [clave: string]: boolean } = {};
+
+  // Simulador de compra
+  simSubtotal = 20;
+
+  readonly grupos = GRUPOS;
   
   // Estadísticas
   estadisticas = {
@@ -48,8 +94,24 @@ export class AdminConfigComponent implements OnInit {
   constructor(
     private authService: AuthService,
     private toastService: ToastService,
-    private router: Router
+    private router: Router,
+    private http: HttpClient
   ) {}
+
+  private get headers(): HttpHeaders {
+    return new HttpHeaders({ Authorization: `Bearer ${this.authService.getToken()}` });
+  }
+
+  private aConfig(fila: any): ConfiguracionSistema {
+    return {
+      id: fila.id,
+      clave: fila.clave,
+      valor: String(fila.valor),
+      descripcion: fila.descripcion || fila.clave,
+      tipo: fila.tipo,
+      fechaActualizacion: fila.fecha_actualizacion
+    };
+  }
 
   ngOnInit(): void {
     if (!this.authService.isAdmin()) {
@@ -65,223 +127,153 @@ export class AdminConfigComponent implements OnInit {
 
   cargarConfiguraciones(): void {
     this.cargando = true;
-    
-    // Simular carga desde API
-    setTimeout(() => {
-      // Datos basados en tu tabla configuracion_sistema
-      this.configuraciones = [
-        {
-          id: 1,
-          clave: 'puntos_por_dolar',
-          valor: '1',
-          descripcion: 'Puntos ganados por cada dólar gastado',
-          tipo: 'number',
-          fechaActualizacion: new Date().toISOString()
-        },
-        {
-          id: 2,
-          clave: 'puntos_bienvenida',
-          valor: '50',
-          descripcion: 'Puntos de bienvenida para nuevos usuarios',
-          tipo: 'number',
-          fechaActualizacion: new Date().toISOString()
-        },
-        {
-          id: 3,
-          clave: 'precio_entrada_base',
-          valor: '8.50',
-          descripcion: 'Precio base de entrada estándar',
-          tipo: 'number',
-          fechaActualizacion: new Date().toISOString()
-        },
-        {
-          id: 4,
-          clave: 'precio_vip_multiplicador',
-          valor: '1.5',
-          descripcion: 'Multiplicador para asientos VIP',
-          tipo: 'number',
-          fechaActualizacion: new Date().toISOString()
-        },
-        {
-          id: 5,
-          clave: 'impuesto_porcentaje',
-          valor: '8',
-          descripcion: 'Porcentaje de impuestos',
-          tipo: 'number',
-          fechaActualizacion: new Date().toISOString()
-        },
-        {
-          id: 6,
-          clave: 'cargo_servicio_porcentaje',
-          valor: '5',
-          descripcion: 'Porcentaje de cargo por servicio',
-          tipo: 'number',
-          fechaActualizacion: new Date().toISOString()
-        },
-        {
-          id: 7,
-          clave: 'nombre_sistema',
-          valor: 'ParkyFilms',
-          descripcion: 'Nombre del sistema de cine',
-          tipo: 'string',
-          fechaActualizacion: new Date().toISOString()
-        },
-        {
-          id: 8,
-          clave: 'sistema_activo',
-          valor: 'true',
-          descripcion: 'Estado general del sistema',
-          tipo: 'boolean',
-          fechaActualizacion: new Date().toISOString()
-        }
-      ];
-
-      this.aplicarFiltros();
-      this.calcularEstadisticas();
-      this.cargando = false;
-      
-      this.toastService.showSuccess('Configuraciones cargadas desde la base de datos');
-    }, 1000);
-  }
-
-  // ==================== FILTROS ====================
-
-  aplicarFiltros(): void {
-    this.configuracionesFiltradas = this.configuraciones.filter(config => {
-      const cumpleBusqueda = this.cumpleFiltroTexto(config);
-      const cumpleTipo = !this.filtroTipo || config.tipo === this.filtroTipo;
-      
-      return cumpleBusqueda && cumpleTipo;
+    this.http.get<any>(`${environment.apiUrl}/admin/config`, { headers: this.headers }).subscribe({
+      next: (resp) => {
+        this.configuraciones = (resp.data || []).map((f: any) => this.aConfig(f));
+        this.calcularEstadisticas();
+        this.cargando = false;
+      },
+      error: () => {
+        this.cargando = false;
+        this.toastService.showError('No se pudo cargar la configuración. Revisa que el servidor esté activo.');
+      }
     });
-  }
-
-  private cumpleFiltroTexto(config: ConfiguracionSistema): boolean {
-    if (!this.terminoBusqueda.trim()) return true;
-    
-    const termino = this.terminoBusqueda.toLowerCase();
-    return [config.clave, config.descripcion, config.valor]
-      .some(campo => campo.toLowerCase().includes(termino));
-  }
-
-  limpiarFiltros(): void {
-    this.terminoBusqueda = '';
-    this.filtroTipo = '';
-    this.aplicarFiltros();
-    this.toastService.showInfo('Filtros limpiados');
   }
 
   // ==================== EDICIÓN ====================
 
-  iniciarEdicion(config: ConfiguracionSistema): void {
-    this.configuracionEditando = { ...config };
-    this.valorTemporal = config.valor;
+  meta(clave: string): AjusteMeta | undefined {
+    return META[clave];
   }
 
-  cancelarEdicion(): void {
-    this.configuracionEditando = null;
-    this.valorTemporal = '';
+  filasDeGrupo(grupo: string): ConfiguracionSistema[] {
+    return this.configuraciones.filter(c => (META[c.clave]?.grupo || 'otros') === grupo);
   }
 
-  guardarConfiguracion(): void {
-    if (!this.configuracionEditando) return;
+  valorEditado(c: ConfiguracionSistema): string {
+    return this.borrador[c.clave] ?? c.valor;
+  }
 
-    // Validar el valor según el tipo
-    const validacion = this.validarValor(this.valorTemporal, this.configuracionEditando.tipo);
-    
-    if (!validacion.valido) {
-      this.toastService.showError(validacion.error || 'Valor inválido');
-      return;
+  modificada(c: ConfiguracionSistema): boolean {
+    return this.borrador[c.clave] !== undefined && this.borrador[c.clave].trim() !== c.valor;
+  }
+
+  get cantidadModificadas(): number {
+    return this.configuraciones.filter(c => this.modificada(c)).length;
+  }
+
+  cambiar(c: ConfiguracionSistema, valor: string): void {
+    this.borrador[c.clave] = valor;
+  }
+
+  descartar(c: ConfiguracionSistema): void {
+    delete this.borrador[c.clave];
+  }
+
+  errorDe(c: ConfiguracionSistema): string {
+    if (!this.modificada(c)) return '';
+    const v = this.borrador[c.clave].trim();
+    const validacion = this.validarValor(v, c.tipo);
+    if (!validacion.valido) return validacion.error || 'Valor inválido';
+    const m = META[c.clave];
+    if (m && c.tipo === 'number') {
+      const n = parseFloat(v);
+      if (m.min !== undefined && n < m.min) return `El mínimo es ${m.min}`;
+      if (m.max !== undefined && n > m.max) return `El máximo es ${m.max}`;
     }
+    return '';
+  }
 
-    this.procesando = true;
-    
-    // Simular guardado en API
-    setTimeout(() => {
-      const index = this.configuraciones.findIndex(c => c.id === this.configuracionEditando!.id);
-      
-      if (index !== -1) {
-        this.configuraciones[index].valor = this.valorTemporal;
-        this.configuraciones[index].fechaActualizacion = new Date().toISOString();
-        
-        this.toastService.showSuccess(`Configuración "${this.configuracionEditando!.descripcion}" actualizada`);
-        
-        this.aplicarFiltros();
+  hayErrores(): boolean {
+    return this.configuraciones.some(c => this.modificada(c) && !!this.errorDe(c));
+  }
+
+  guardar(c: ConfiguracionSistema): void {
+    if (!this.modificada(c) || this.errorDe(c)) return;
+    const valor = this.borrador[c.clave].trim();
+    this.guardando[c.clave] = true;
+    this.http.put<any>(`${environment.apiUrl}/admin/config/${c.clave}`, { valor }, { headers: this.headers }).subscribe({
+      next: (resp) => {
+        const i = this.configuraciones.findIndex(x => x.clave === c.clave);
+        if (i !== -1) this.configuraciones[i] = this.aConfig(resp.data);
+        delete this.borrador[c.clave];
+        this.guardando[c.clave] = false;
         this.calcularEstadisticas();
-        this.cancelarEdicion();
+        const etiqueta = META[c.clave]?.etiqueta || c.clave;
+        const extra = resp.asientosActualizados ? ` Se actualizaron ${resp.asientosActualizados} asientos VIP libres.` : '';
+        this.toastService.showSuccess(`${etiqueta} guardado.${extra}`);
+      },
+      error: (err) => {
+        this.guardando[c.clave] = false;
+        this.toastService.showError(err?.error?.message || 'No se pudo guardar el cambio');
       }
-      
-      this.procesando = false;
-    }, 1000);
+    });
+  }
+
+  guardarTodo(): void {
+    this.configuraciones.filter(c => this.modificada(c) && !this.errorDe(c)).forEach(c => this.guardar(c));
+  }
+
+  descartarTodo(): void {
+    this.borrador = {};
   }
 
   private validarValor(valor: string, tipo: string): { valido: boolean; error?: string } {
     switch (tipo) {
-      case 'number':
-        const num = parseFloat(valor);
-        if (isNaN(num)) {
-          return { valido: false, error: 'Debe ser un número válido' };
-        }
-        if (num < 0) {
-          return { valido: false, error: 'No puede ser negativo' };
-        }
+      case 'number': {
+        const num = Number(valor);
+        if (valor === '' || isNaN(num)) return { valido: false, error: 'Escribe un número' };
+        if (num < 0) return { valido: false, error: 'No puede ser negativo' };
         return { valido: true };
-        
+      }
       case 'boolean':
-        if (!['true', 'false'].includes(valor.toLowerCase())) {
-          return { valido: false, error: 'Debe ser "true" o "false"' };
-        }
-        return { valido: true };
-        
+        return ['true', 'false'].includes(valor.toLowerCase()) ? { valido: true } : { valido: false, error: 'Debe ser true o false' };
       case 'string':
-        if (!valor.trim()) {
-          return { valido: false, error: 'No puede estar vacío' };
-        }
-        return { valido: true };
-        
+        return valor.trim() ? { valido: true } : { valido: false, error: 'No puede estar vacío' };
       default:
         return { valido: true };
     }
   }
 
-  // ==================== ACCIONES ESPECIALES ====================
-
-  resetearConfiguracion(config: ConfiguracionSistema): void {
-    const confirmar = confirm(
-      `¿Estás seguro de resetear "${config.descripcion}" a su valor por defecto?`
-    );
-
-    if (confirmar) {
-      this.procesando = true;
-      
-      // Valores por defecto
-      const valoresPorDefecto: { [key: string]: string } = {
-        'puntos_por_dolar': '1',
-        'puntos_bienvenida': '50',
-        'precio_entrada_base': '8.50',
-        'precio_vip_multiplicador': '1.5',
-        'impuesto_porcentaje': '8',
-        'cargo_servicio_porcentaje': '5',
-        'nombre_sistema': 'ParkyFilms',
-        'sistema_activo': 'true'
-      };
-
-      setTimeout(() => {
-        const valorDefecto = valoresPorDefecto[config.clave] || config.valor;
-        
-        const index = this.configuraciones.findIndex(c => c.id === config.id);
-        if (index !== -1) {
-          this.configuraciones[index].valor = valorDefecto;
-          this.configuraciones[index].fechaActualizacion = new Date().toISOString();
-        }
-
-        this.aplicarFiltros();
-        this.calcularEstadisticas();
-        this.procesando = false;
-        
-        this.toastService.showSuccess(`"${config.descripcion}" reseteada al valor por defecto`);
-      }, 800);
-    }
+  restablecer(c: ConfiguracionSistema): void {
+    const m = META[c.clave];
+    if (!m || m.defecto === undefined) return;
+    this.borrador[c.clave] = m.defecto;
   }
+
+  esDistintoDelDefecto(c: ConfiguracionSistema): boolean {
+    const m = META[c.clave];
+    return !!m && m.defecto !== undefined && Number(this.valorEditado(c)) !== Number(m.defecto);
+  }
+
+  // ==================== SIMULADOR ====================
+
+  private num(clave: string, defecto: number): number {
+    const c = this.configuraciones.find(x => x.clave === clave);
+    const n = c ? Number(this.valorEditado(c)) : NaN;
+    return isFinite(n) && n >= 0 ? n : defecto;
+  }
+
+  get simulacion() {
+    const subtotal = Math.max(Number(this.simSubtotal) || 0, 0);
+    const cargo = subtotal * this.num('cargo_servicio_porcentaje', 5) / 100;
+    const impuestos = (subtotal + cargo) * this.num('impuesto_porcentaje', 8) / 100;
+    const total = subtotal + cargo + impuestos;
+    return {
+      subtotal, cargo, impuestos, total,
+      puntos: Math.floor(total * this.num('puntos_por_dolar', 1)),
+      entradaVip: this.num('precio_entrada_base', 8.5) * this.num('precio_vip_multiplicador', 1.5),
+      entrada: this.num('precio_entrada_base', 8.5)
+    };
+  }
+
+  // ==================== COMPATIBILIDAD CON LA EXPORTACIÓN ====================
+
+  get configuracionesFiltradas(): ConfiguracionSistema[] {
+    return this.configuraciones;
+  }
+
+  // ==================== EXPORTAR ====================
 
   exportarConfiguraciones(): void {
   try {
@@ -586,12 +578,11 @@ private formatearValorParaPDF(valor: string, tipo: string): string {
   }
 
   isConfiguracionCritica(clave: string): boolean {
-    const criticas = ['precio_entrada_base', 'impuesto_porcentaje', 'sistema_activo'];
-    return criticas.includes(clave);
+    return !!META[clave]?.critica;
   }
 trackConfig(index: number, config: ConfiguracionSistema): any {
-  return config.id || index;
-}
+    return config.clave;
+  }
   refreshConfiguraciones(): void {
     this.cargarConfiguraciones();
   }

@@ -1,5 +1,6 @@
 // src/controllers/admin/systemController.js - NUEVO ARCHIVO
 const { query } = require('../../config/database');
+const { invalidarAjustes } = require('../../config/ajustes');
 
 class SystemController {
   
@@ -371,6 +372,69 @@ class SystemController {
         success: false,
         message: 'Error probando el sistema de triggers'
       });
+    }
+  }
+  // ==================== CONFIGURACIÓN DEL SISTEMA ====================
+
+  async getConfig(req, res) {
+    try {
+      const result = await query(
+        'SELECT id, clave, valor, descripcion, tipo, fecha_actualizacion FROM configuracion_sistema ORDER BY id'
+      );
+      res.json({ success: true, data: result.rows });
+    } catch (error) {
+      console.error('❌ Error obteniendo configuración:', error);
+      res.status(500).json({ success: false, message: 'Error obteniendo la configuración del sistema' });
+    }
+  }
+
+  async updateConfig(req, res) {
+    try {
+      const { clave } = req.params;
+      const valor = req.body && req.body.valor !== undefined ? String(req.body.valor).trim() : '';
+
+      const actual = await query('SELECT tipo FROM configuracion_sistema WHERE clave = $1', [clave]);
+      if (actual.rows.length === 0) {
+        return res.status(404).json({ success: false, message: 'Esa configuración no existe' });
+      }
+
+      const tipo = actual.rows[0].tipo;
+      let error = null;
+      if (tipo === 'number' && (valor === '' || isNaN(Number(valor)) || Number(valor) < 0)) {
+        error = 'El valor debe ser un número mayor o igual a 0';
+      } else if (tipo === 'boolean' && !['true', 'false'].includes(valor.toLowerCase())) {
+        error = 'El valor debe ser true o false';
+      } else if (tipo === 'json') {
+        try { JSON.parse(valor); } catch (e) { error = 'El valor no es un JSON válido'; }
+      } else if (tipo === 'string' && valor === '') {
+        error = 'El valor no puede estar vacío';
+      }
+      if (error) return res.status(400).json({ success: false, message: error });
+
+      const result = await query(
+        'UPDATE configuracion_sistema SET valor = $1, fecha_actualizacion = CURRENT_TIMESTAMP WHERE clave = $2 RETURNING id, clave, valor, descripcion, tipo, fecha_actualizacion',
+        [tipo === 'boolean' ? valor.toLowerCase() : valor, clave]
+      );
+      invalidarAjustes();
+
+      // El multiplicador VIP se guarda en el precio de cada asiento al generarlo: se actualizan los asientos VIP
+      // libres de funciones que aún no pasaron. Los ya vendidos conservan el precio que pagó el cliente.
+      let asientosActualizados = null;
+      if (clave === 'precio_vip_multiplicador') {
+        const r = await query(
+          `UPDATE asientos a
+              SET precio = ROUND(f.precio * $1::numeric, 2)
+             FROM funciones_cine f
+            WHERE a.funcion_id = f.id AND a.es_vip = true AND a.esta_ocupado = false AND f.fecha >= CURRENT_DATE`,
+          [valor]
+        );
+        asientosActualizados = r.rowCount;
+      }
+
+      res.json({ success: true, message: 'Configuración actualizada', data: result.rows[0], asientosActualizados });
+    } catch (error) {
+      console.error('❌ Error actualizando configuración:', error);
+      res.status(500).json({ success: false, message: 'Error actualizando la configuración' });
     }
   }
 }

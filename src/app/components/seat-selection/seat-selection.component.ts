@@ -1,3 +1,4 @@
+import { TarifasService } from '../../services/tarifas.service';
 // seat-selection.component.ts - CORRECCIÓN DE PRECIOS VIP
 
 import { Component, OnInit } from '@angular/core';
@@ -53,7 +54,8 @@ export class SeatSelectionComponent implements OnInit {
     private cartService: CartService,
     private toastService: ToastService,
     public authService: AuthService,
-    private userService: UserService
+    private userService: UserService,
+    private tarifasService: TarifasService
   ) {}
 
   ngOnInit(): void {
@@ -241,9 +243,9 @@ export class SeatSelectionComponent implements OnInit {
     return this.getNormalSeats().reduce((total, seat) => total + parseFloat(seat.precio), 0);
   }
 
-  // 🔧 CORREGIDO: Precio VIP base (función x 1.5) - solo para mostrar
+  // Precio VIP base (función x multiplicador de la configuración) - solo para mostrar
   getVipPrice(): number {
-    return this.funcion ? this.funcion.precio * 1.5 : 0;
+    return this.funcion ? this.tarifasService.precioVip(this.funcion.precio) : 0;
   }
 
   // 🔧 CORREGIDO: Calcular precio real de asientos VIP seleccionados

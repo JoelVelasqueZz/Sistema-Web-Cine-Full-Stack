@@ -1,3 +1,4 @@
+import { TarifasService } from '../../services/tarifas.service';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -20,10 +21,12 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
   constructor(
     private cartService: CartService,
     private router: Router,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private tarifasService: TarifasService
   ) {}
 
   ngOnInit(): void {
+    this.tarifasService.refrescar();
     this.cargarCarrito();
   }
 
@@ -111,13 +114,13 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
   }
 
   getServiceFee(): number {
-    // Cargo por servicio del 5%
-    return this.getTotal() * 0.05;
+    // Cargo por servicio según la configuración del sistema
+    return this.tarifasService.cargoServicio(this.getTotal());
   }
 
   getTaxes(): number {
-    // Impuestos del 8%
-    return (this.getTotal() + this.getServiceFee()) * 0.08;
+    // Impuestos según la configuración del sistema
+    return this.tarifasService.impuestos(this.getTotal());
   }
 
   getFinalTotal(): number {

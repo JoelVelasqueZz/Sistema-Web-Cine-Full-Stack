@@ -63,11 +63,8 @@ export class ResetPasswordComponent implements OnInit {
           this.tokenValido = true;
           this.userData.email = response.data.email;
           this.userData.nombre = response.data.nombre;
-          this.toastService.showSuccess('Token válido. Puedes restablecer tu contraseña.');
         } else {
           this.tokenValido = false;
-          this.toastService.showError(response.message);
-          this.mensajeError = response.message;
         }
         
         this.verificandoToken = false;
@@ -75,8 +72,6 @@ export class ResetPasswordComponent implements OnInit {
       error: (error) => {
         console.error('❌ Error validando token:', error);
         this.tokenValido = false;
-        this.toastService.showError('Token inválido o expirado');
-        this.mensajeError = 'Token inválido o expirado';
         this.verificandoToken = false;
       }
     });
@@ -92,20 +87,20 @@ export class ResetPasswordComponent implements OnInit {
     
     // Validaciones
     if (!this.newPassword || !this.confirmPassword) {
-      this.toastService.showWarning('Todos los campos son obligatorios');
+      this.mensajeError = 'Escribe y repite la contraseña.';
       this.cargando = false;
       return;
     }
 
     if (this.newPassword !== this.confirmPassword) {
-      this.toastService.showWarning('Las contraseñas no coinciden');
+      this.mensajeError = 'Las contraseñas no coinciden.';
       this.cargando = false;
       return;
     }
 
     const passwordStrength = this.getPasswordStrength(this.newPassword);
     if (!passwordStrength.valid) {
-      this.toastService.showWarning('La contraseña no cumple los requisitos mínimos de seguridad');
+      this.mensajeError = 'La contraseña es muy débil: combina al menos 3 tipos de caracteres.';
       this.cargando = false;
       return;
     }
@@ -116,7 +111,6 @@ export class ResetPasswordComponent implements OnInit {
         console.log('🔍 Respuesta de reset password:', response);
         
         if (response.success) {
-          this.toastService.showSuccess(response.message);
           this.mensajeExito = response.message;
           
           // Redirigir al login después de 3 segundos
@@ -124,7 +118,6 @@ export class ResetPasswordComponent implements OnInit {
             this.router.navigate(['/login']);
           }, 3000);
         } else {
-          this.toastService.showError(response.message);
           this.mensajeError = response.message;
         }
         
@@ -132,8 +125,7 @@ export class ResetPasswordComponent implements OnInit {
       },
       error: (error) => {
         console.error('❌ Error en reset password:', error);
-        this.toastService.showError('Error de conexión. Intenta de nuevo.');
-        this.mensajeError = 'Error de conexión. Intenta de nuevo.';
+        this.mensajeError = 'No pudimos conectar con el servidor. Inténtalo de nuevo.';
         this.cargando = false;
       }
     });

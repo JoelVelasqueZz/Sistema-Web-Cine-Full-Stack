@@ -55,22 +55,22 @@
 
 /* Tipos de toast */
 .toast-success {
-  background: linear-gradient(135deg, #10b981, #059669);
+  background: #10b981;
   border-left: 4px solid #065f46;
 }
 
 .toast-error {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
+  background: #ef4444;
   border-left: 4px solid #991b1b;
 }
 
 .toast-warning {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
+  background: #f59e0b;
   border-left: 4px solid #92400e;
 }
 
 .toast-info {
-  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  background: #3b82f6;
   border-left: 4px solid #1e40af;
 }
 

@@ -287,6 +287,17 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
     return this.orderService.getStatusBadgeClass(status);
   }
 
+  // Clase del sello de estado (sistema de diseño)
+  getSelloClase(status: string): string {
+    switch (status) {
+      case 'completada': return 'ok';
+      case 'pendiente': return 'alerta';
+      case 'cancelada':
+      case 'reembolsada': return 'mal';
+      default: return '';
+    }
+  }
+
   getStatusText(status: string): string {
     return this.orderService.getStatusText(status);
   }

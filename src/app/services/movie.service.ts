@@ -1,3 +1,4 @@
+import { TarifasService } from './tarifas.service';
 // movie.service.ts - VERSIÓN COMPLETA CON RECOMENDACIONES
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -115,7 +116,7 @@ export class MovieService {
     }
   };
 
-  constructor(private http: HttpClient) {
+  constructor(private http: HttpClient, private tarifasService: TarifasService) {
     console.log('🎬 MovieService conectado a API:', this.API_URL);
   }
 
@@ -634,7 +635,7 @@ export class MovieService {
           isDisabled: isDisabled,
           isOccupied: isOccupied,
           isSelected: false,
-          price: isVip ? funcion.precio * 1.5 : funcion.precio
+          price: isVip ? this.tarifasService.precioVip(funcion.precio) : funcion.precio
         });
       }
     });

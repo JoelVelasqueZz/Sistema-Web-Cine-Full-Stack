@@ -1,5 +1,6 @@
 // backend/src/controllers/functions/seatController.js - VERSIÓN FINAL CORREGIDA
 const { query } = require('../../config/database');
+const { obtenerAjustes } = require('../../config/ajustes');
 
 // 🔧 FUNCIÓN PURA para generar asientos (sin req/res) - LA QUE FALTABA
 const generateSeatsData = async (funcionId) => {
@@ -32,6 +33,7 @@ const generateSeatsData = async (funcionId) => {
     const salaConfig = getSalaConfiguration(funcion.sala, funcion.asientos_disponibles);
     
     const asientosGenerados = [];
+    const { precio_vip_multiplicador } = await obtenerAjustes();
     const totalMatriz = salaConfig.filas * salaConfig.asientosPorFila;
     let asientoCount = 0;
     
@@ -45,7 +47,7 @@ const generateSeatsData = async (funcionId) => {
       
       for (let seatNum = 1; seatNum <= salaConfig.asientosPorFila; seatNum++) {
         const esVip = salaConfig.filasVip.includes(fila);
-        const precio = esVip ? funcion.precio * 1.5 : funcion.precio;
+        const precio = esVip ? Math.round(funcion.precio * precio_vip_multiplicador * 100) / 100 : funcion.precio;
         
         // Lógica: Marcar como no disponible si excede el límite
         const estaDisponible = asientoCount < funcion.asientos_disponibles;

@@ -315,7 +315,11 @@ export class PointsHistoryComponent implements OnInit {
 
   getMetadataKeys(metadata: any): string[] {
     if (!metadata || typeof metadata !== 'object') return [];
-    return Object.keys(metadata).slice(0, 3); // Máximo 3 keys para no saturar
+    // Solo datos simples y legibles (sin objetos, ids largos ni listas)
+    const ocultas = ['order_id', 'orden_id', 'items'];
+    return Object.keys(metadata)
+      .filter(k => !ocultas.includes(k) && ['string', 'number'].includes(typeof metadata[k]))
+      .slice(0, 3);
   }
 
   // ==================== TRACKBY FUNCTIONS ====================

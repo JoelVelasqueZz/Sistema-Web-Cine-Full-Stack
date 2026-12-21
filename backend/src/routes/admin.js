@@ -198,7 +198,7 @@ router.get('/stats', async (req, res) => {
       totalPeliculas: parseInt(peliculasData.total_peliculas) || 0,
       totalUsuarios: parseInt(usuariosData.total_usuarios) || 0,
       usuariosActivos: parseInt(usuariosData.usuarios_activos) || 0,
-      totalVentas: parseInt(ordenesData.total_ordenes) || 0,
+      totalVentas: parseInt(ordenesData.ordenes_completadas) || 0,
       ingresosMes: parseFloat(ordenesData.ingresos_mes) || 0,
       
       // Datos adicionales REALES
@@ -604,5 +604,12 @@ router.get('/system/stats', systemController.getSystemStats);
  * @desc Probar que los triggers del sistema funcionan
  */
 router.get('/system/test-triggers', systemController.testTriggers);
+
+/**
+ * @route GET/PUT /api/admin/config
+ * @desc Leer y editar la configuración del sistema (tabla configuracion_sistema)
+ */
+router.get('/config', systemController.getConfig);
+router.put('/config/:clave', systemController.updateConfig);
 
 module.exports = router;

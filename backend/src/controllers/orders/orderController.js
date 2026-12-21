@@ -2,6 +2,7 @@
 
 const Order = require('../../models/Order');
 const Points = require('../../models/Points');
+const { obtenerAjustes, calcularTotales } = require('../../config/ajustes');
 const User = require('../../models/User');
 
 class OrderController {
@@ -282,7 +283,8 @@ class OrderController {
             
             // Obtener precio base de la función y aplicar multiplicador VIP
             const precioBase = parseFloat(item.precio_unitario);
-            const precioVip = precioBase * 1.5;
+            const { precio_vip_multiplicador } = await obtenerAjustes();
+            const precioVip = precioBase * precio_vip_multiplicador;
             
             orderData.items_peliculas[i].precio_unitario = precioVip;
             orderData.items_peliculas[i].subtotal = precioVip * item.cantidad;
@@ -316,7 +318,7 @@ class OrderController {
       }
       
       // 🔧 RECALCULAR TOTALES CON PRECIOS CORREGIDOS
-      const nuevosCalculos = this.recalculateTotals(orderData);
+      const nuevosCalculos = await this.recalculateTotals(orderData);
       
       console.log('💰 Totales recalculados:', nuevosCalculos);
       
@@ -333,7 +335,7 @@ class OrderController {
 
   // ==================== RECALCULAR TOTALES CON PRECIOS CORREGIDOS ====================
 
-  recalculateTotals(orderData) {
+  async recalculateTotals(orderData) {
     try {
       let subtotal = 0;
       
@@ -348,15 +350,12 @@ class OrderController {
       }
       
       // Calcular cargos e impuestos
-      const cargo_servicio = subtotal * 0.05; // 5%
-      const impuestos = (subtotal + cargo_servicio) * 0.08; // 8%
-      const total = subtotal + cargo_servicio + impuestos;
-      
+      const t = await calcularTotales(subtotal); // porcentajes desde la configuración del sistema
       const totales = {
-        subtotal: Math.round(subtotal * 100) / 100,
-        cargo_servicio: Math.round(cargo_servicio * 100) / 100,
-        impuestos: Math.round(impuestos * 100) / 100,
-        total: Math.round(total * 100) / 100
+        subtotal: t.subtotal,
+        cargo_servicio: t.cargoServicio,
+        impuestos: t.impuestos,
+        total: t.total
       };
       
       console.log('💰 Totales calculados:', totales);
@@ -615,23 +614,15 @@ class OrderController {
     return { valid: true };
   }
 
-  calculateTotals(items) {
+  async calculateTotals(items) {
     let subtotal = 0;
     
     for (const item of items) {
       subtotal += item.precio * item.cantidad;
     }
     
-    const serviceFee = subtotal * 0.05; // 5% cargo por servicio
-    const taxes = (subtotal + serviceFee) * 0.08; // 8% impuestos
-    const total = subtotal + serviceFee + taxes;
-    
-    return {
-      subtotal: Math.round(subtotal * 100) / 100,
-      serviceFee: Math.round(serviceFee * 100) / 100,
-      taxes: Math.round(taxes * 100) / 100,
-      total: Math.round(total * 100) / 100
-    };
+    const t = await calcularTotales(subtotal);
+    return { subtotal: t.subtotal, serviceFee: t.cargoServicio, taxes: t.impuestos, total: t.total };
   }
 
   // ==================== NUEVO MÉTODO: VALIDAR PRECIOS VIP ====================

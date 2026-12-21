@@ -1,4 +1,5 @@
 const { query } = require('../config/database'); // 🔧 IMPORTAR query CORRECTAMENTE
+const { obtenerAjustes } = require('../config/ajustes');
 
 class Points {
   constructor() {
@@ -197,6 +198,7 @@ class Points {
     }
     
     const referidorId = codeCheck.rows[0].usuario_id;
+    const { puntos_referido, puntos_nuevo_usuario } = await obtenerAjustes();
     
     // 2. Verificar que no se auto-refiera
     if (referidorId === newUserId) {
@@ -224,7 +226,7 @@ class Points {
       referidorId, 
       newUserId, 
       referralCode, 
-      this.PUNTOS_REFERIDO + this.PUNTOS_NUEVO_USUARIO
+      puntos_referido + puntos_nuevo_usuario
     ]);
     
     // 5. Actualizar contador de usos del código
@@ -236,7 +238,7 @@ class Points {
     // 6. Otorgar puntos al referidor
     await this.addPoints(
       referidorId,
-      this.PUNTOS_REFERIDO,
+      puntos_referido,
       `Referido exitoso: usuario ${newUserId}`,
       { 
         tipo: 'referido',
@@ -248,7 +250,7 @@ class Points {
     // 7. Otorgar puntos al nuevo usuario
     await this.addPoints(
       newUserId,
-      this.PUNTOS_NUEVO_USUARIO,
+      puntos_nuevo_usuario,
       `Bienvenida por referido de usuario ${referidorId}`,
       { 
         tipo: 'referido_bienvenida',
@@ -257,12 +259,12 @@ class Points {
       }
     );
     
-    console.log(`✅ Referido procesado: ${this.PUNTOS_REFERIDO} puntos para referidor, ${this.PUNTOS_NUEVO_USUARIO} para nuevo usuario`);
+    console.log(`✅ Referido procesado: ${puntos_referido} puntos para referidor, ${puntos_nuevo_usuario} para nuevo usuario`);
     
     return {
       success: true,
-      puntos_referidor: this.PUNTOS_REFERIDO,
-      puntos_nuevo_usuario: this.PUNTOS_NUEVO_USUARIO,
+      puntos_referidor: puntos_referido,
+      puntos_nuevo_usuario: puntos_nuevo_usuario,
       message: 'Código de referido aplicado exitosamente'
     };
     
@@ -308,13 +310,29 @@ class Points {
   }
 }
 
+  // Otorga los puntos de bienvenida configurados, una sola vez por usuario
   async giveWelcomePoints(userId) {
     try {
-      // Verificar si ya recibió puntos de bienvenida (simulado)
+      const yaRecibio = await query(
+        "SELECT 1 FROM transacciones_puntos WHERE usuario_id = $1 AND metadata->>'tipo' = 'bienvenida' LIMIT 1",
+        [userId]
+      );
+      if (yaRecibio.rows.length > 0) {
+        const actuales = await this.getUserPoints(userId);
+        return { success: true, puntos_agregados: 0, puntos_nuevos: actuales.puntos_actuales || 0, message: 'Los puntos de bienvenida ya fueron otorgados' };
+      }
+
+      const { puntos_bienvenida } = await obtenerAjustes();
+      if (puntos_bienvenida <= 0) {
+        const actuales = await this.getUserPoints(userId);
+        return { success: true, puntos_agregados: 0, puntos_nuevos: actuales.puntos_actuales || 0, message: 'Sin puntos de bienvenida configurados' };
+      }
+
+      const resultado = await this.addPoints(userId, puntos_bienvenida, 'Puntos de bienvenida', { tipo: 'bienvenida' });
       return {
         success: true,
-        puntos_agregados: this.PUNTOS_BIENVENIDA,
-        puntos_nuevos: this.PUNTOS_BIENVENIDA,
+        puntos_agregados: puntos_bienvenida,
+        puntos_nuevos: resultado && resultado.puntos_nuevos !== undefined ? resultado.puntos_nuevos : puntos_bienvenida,
         message: 'Puntos de bienvenida otorgados'
       };
     } catch (error) {
@@ -323,7 +341,6 @@ class Points {
     }
   }
 
-  // 🔧 ARREGLADO: Método addPoints implementado correctamente
   async addPoints(userId, puntos, concepto, metadata = null) {
   try {
     console.log(`➕ Agregando ${puntos} puntos al usuario ${userId}: ${concepto}`);
@@ -500,38 +517,13 @@ class Points {
   }
 
   async getSystemConfig() {
-    try {
-      // 🔧 CONSULTAR BD PARA OBTENER CONFIGURACIÓN ACTUALIZADA
-      const sql = `
-        SELECT clave, valor 
-        FROM configuracion_sistema 
-        WHERE clave IN ('puntos_por_dolar', 'puntos_bienvenida', 'puntos_referido', 'puntos_nuevo_usuario')
-      `;
-      
-      const result = await query(sql, []);
-      
-      // Convertir resultado a objeto
-      const config = {};
-      result.rows.forEach(row => {
-        config[row.clave] = parseInt(row.valor) || 0;
-      });
-      
-      // Usar valores de BD o fallback a constantes de clase
-      return {
-        puntos_por_dolar: config.puntos_por_dolar || this.PUNTOS_POR_DOLAR,
-        puntos_bienvenida: config.puntos_bienvenida || this.PUNTOS_BIENVENIDA,
-        puntos_referido: config.puntos_referido || this.PUNTOS_REFERIDO,
-        puntos_nuevo_usuario: config.puntos_nuevo_usuario || this.PUNTOS_NUEVO_USUARIO
-      };
-    } catch (error) {
-      console.error('Error al obtener configuración, usando valores por defecto:', error);
-      return {
-        puntos_por_dolar: this.PUNTOS_POR_DOLAR,
-        puntos_bienvenida: this.PUNTOS_BIENVENIDA,
-        puntos_referido: this.PUNTOS_REFERIDO,
-        puntos_nuevo_usuario: this.PUNTOS_NUEVO_USUARIO
-      };
-    }
+    const ajustes = await obtenerAjustes();
+    return {
+      puntos_por_dolar: ajustes.puntos_por_dolar,
+      puntos_bienvenida: ajustes.puntos_bienvenida,
+      puntos_referido: ajustes.puntos_referido,
+      puntos_nuevo_usuario: ajustes.puntos_nuevo_usuario
+    };
   }
 
   // 🔧 CORREGIDO: Método processPointsForPurchase con conversión correcta

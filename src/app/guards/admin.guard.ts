@@ -20,6 +20,8 @@ export class AdminGuard implements CanActivate {
     state: RouterStateSnapshot
   ): boolean {
     
+    this.authService.restoreSessionIfNeeded();
+
     // Primero verificar si está logueado
     if (!this.authService.isLoggedIn()) {
       this.toastService.showWarning('Debes iniciar sesión para acceder a esta sección.');

@@ -1,8 +1,9 @@
-// home.component.ts - ESTILO HBO MAX
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
-import { Subscription } from 'rxjs';
-import { Pelicula, MovieService } from '../../services/movie.service';
+import { Subscription, forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
+import { Pelicula, ProximoEstreno, MovieService } from '../../services/movie.service';
+import { FunctionService, FuncionCine } from '../../services/function.service';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
@@ -12,279 +13,113 @@ import { AuthService } from '../../services/auth.service';
   styleUrl: './home.component.css'
 })
 export class HomeComponent implements OnInit, OnDestroy {
-  // Propiedades para recomendaciones
-  recommendations: Pelicula[] = [];
-  isLoadingRecommendations = true;
-  showRecommendations = false;
-  
-  // Propiedades para películas destacadas
-  featuredMovies: any[] = [
-    {
-      id: 1,
-      titulo: "Avatar: El Camino del Agua",
-      poster: "assets/movies/avatar.png",
-      rating: 8.1,
-      genero: "Aventura",
-      anio: 2022,
-      duracion: "3h 12min"
-    },
-    {
-      id: 2,
-      titulo: "Top Gun: Maverick",
-      poster: "assets/movies/topgun.png", 
-      rating: 8.3,
-      genero: "Acción",
-      anio: 2022,
-      duracion: "2h 11min"
-    },
-    {
-      id: 3,
-      titulo: "Black Panther: Wakanda Forever",
-      poster: "assets/movies/blackpanter2.png",
-      rating: 7.8,
-      genero: "Acción", 
-      anio: 2022,
-      duracion: "2h 41min"
-    },
-    {
-      id: 4,
-      titulo: "The Batman",
-      poster: "assets/movies/batman.png",
-      rating: 7.9,
-      genero: "Acción",
-      anio: 2022,
-      duracion: "2h 56min"
-    }
-  ];
+  peliculas: Pelicula[] = [];
+  destacadas: Pelicula[] = [];
+  destacada: Pelicula | null = null;
+  funcionesDestacada: FuncionCine[] = [];
+  funciones: FuncionCine[] = [];
+  proximos: ProximoEstreno[] = [];
+  recomendadas: Pelicula[] = [];
+  generos: string[] = [];
+  cargando = true;
+  error = false;
 
-  // Géneros para la sección inferior
-  genres = [
-    {
-      name: 'Acción',
-      icon: 'fas fa-rocket fa-3x text-primary',
-      description: 'Aventuras llenas de adrenalina'
-    },
-    {
-      name: 'Romance',
-      icon: 'fas fa-heart fa-3x text-danger',
-      description: 'Historias de amor eternas'
-    },
-    {
-      name: 'Comedia',
-      icon: 'fas fa-laugh fa-3x text-warning',
-      description: 'Diversión garantizada'
-    },
-    {
-      name: 'Terror',
-      icon: 'fas fa-ghost fa-3x text-secondary',
-      description: 'Suspenso y emociones fuertes'
-    },
-    {
-      name: 'Fantasía',
-      icon: 'fas fa-magic fa-3x text-info',
-      description: 'Mundos mágicos e imaginarios'
-    },
-    {
-      name: 'Misterio',
-      icon: 'fas fa-search fa-3x text-success',
-      description: 'Enigmas por resolver'
-    }
-  ];
-  
-  private subscriptions: Subscription[] = [];
-  
+  private subs: Subscription[] = [];
+
   constructor(
-    private router: Router, 
+    private router: Router,
     private movieService: MovieService,
-    public authService: AuthService // 🔧 Hacer público para usar en template
-  ) {
-    console.log('🏠 Home component inicializado - Estilo HBO Max');
+    private functionService: FunctionService,
+    public authService: AuthService
+  ) {}
+
+  ngOnInit(): void {
+    this.cargar();
   }
-  
-  ngOnInit() {
-    this.loadRecommendations();
-    this.preloadImages();
+
+  ngOnDestroy(): void {
+    this.subs.forEach(s => s.unsubscribe());
   }
-  
-  ngOnDestroy() {
-    this.subscriptions.forEach(sub => sub.unsubscribe());
+
+  cargar(): void {
+    this.cargando = true;
+    this.error = false;
+    const s = forkJoin({
+      peliculas: this.movieService.getPeliculas().pipe(catchError(() => of(null))),
+      funciones: this.functionService.getAllFunctions().pipe(catchError(() => of([] as FuncionCine[]))),
+      proximos: this.movieService.getProximosEstrenosHybrid().pipe(catchError(() => of([] as ProximoEstreno[])))
+    }).subscribe(({ peliculas, funciones, proximos }) => {
+      if (!peliculas) {
+        this.error = true;
+        this.cargando = false;
+        return;
+      }
+      this.peliculas = peliculas;
+      this.funciones = funciones;
+      this.proximos = proximos.slice(0, 6);
+      this.generos = [...new Set(peliculas.map(p => p.genero).filter(Boolean))].sort();
+
+      const conFunciones = new Set(funciones.map(f => f.peliculaId));
+      this.destacadas = [...peliculas]
+        .sort((a, b) => Number(conFunciones.has(b.id!)) - Number(conFunciones.has(a.id!)) || b.rating - a.rating)
+        .slice(0, 5);
+      this.elegir(this.destacadas[0] ?? null);
+      this.cargando = false;
+    });
+    this.subs.push(s);
+
+    if (this.authService.isAuthenticated) {
+      this.subs.push(this.movieService.getRecommendations().pipe(catchError(() => of([] as Pelicula[])))
+        .subscribe(r => (this.recomendadas = r.slice(0, 6))));
+    }
   }
-  
-  /**
-   * Cargar recomendaciones personalizadas
-   */
-  loadRecommendations() {
-    // Verificar si el usuario está autenticado
-    if (!this.authService.isAuthenticated) {
-      console.log('👤 Usuario no autenticado - mostrando hero estático');
-      this.showRecommendations = false;
-      this.isLoadingRecommendations = false;
+
+  elegir(p: Pelicula | null): void {
+    this.destacada = p;
+    if (!p) {
+      this.funcionesDestacada = [];
       return;
     }
-    
-    console.log('🎯 Cargando recomendaciones estilo HBO Max...');
-    this.isLoadingRecommendations = true;
-    
-    const recommendationsSub = this.movieService.getRecommendations().subscribe({
-      next: (recommendations) => {
-        this.recommendations = recommendations.slice(0, 5); // Máximo 5 para hero carousel
-        this.showRecommendations = recommendations.length > 0;
-        this.isLoadingRecommendations = false;
-        
-        console.log(`✅ ${this.recommendations.length} recomendaciones cargadas para hero carousel`);
-        
-        // Precargar imágenes de las recomendaciones
-        this.preloadRecommendationImages();
-      },
-      error: (error) => {
-        console.error('❌ Error cargando recomendaciones:', error);
-        this.showRecommendations = false;
-        this.isLoadingRecommendations = false;
-      }
-    });
-    
-    this.subscriptions.push(recommendationsSub);
+    const hoy = this.hoy();
+    const todas = this.funciones
+      .filter(f => f.peliculaId === p.id && f.activo !== false && f.fecha.substring(0, 10) >= hoy)
+      .sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
+    const primeraFecha = todas[0]?.fecha.substring(0, 10);
+    this.funcionesDestacada = todas.filter(f => f.fecha.substring(0, 10) === primeraFecha).slice(0, 4);
   }
 
-  /**
-   * Precargar imágenes para transiciones suaves
-   */
-  preloadImages() {
-    const imagesToPreload = [
-      'assets/movies/destinofinal.png',
-      ...this.featuredMovies.map(movie => movie.poster)
-    ];
-
-    imagesToPreload.forEach(src => {
-      const img = new Image();
-      img.src = src;
-    });
+  esHoy(f: FuncionCine): boolean {
+    return f.fecha.substring(0, 10) === this.hoy();
   }
 
-  /**
-   * Precargar imágenes de recomendaciones
-   */
-  preloadRecommendationImages() {
-    this.recommendations.forEach(pelicula => {
-      const img = new Image();
-      img.src = pelicula.poster;
-    });
-  }
-  
-  /**
-   * Navegar a detalle de película
-   */
-  verPelicula(movieId: number) {
-    this.router.navigate(['/movie', movieId]);
-  }
-  
-  /**
-   * Navegar a detalle de película recomendada
-   */
-  verPeliculaRecomendada(pelicula: Pelicula) {
-    if (pelicula.id) {
-      // Agregar al historial antes de navegar
-      this.addToHistory(pelicula);
-      this.router.navigate(['/movie', pelicula.id]);
-    }
+  etiquetaFecha(f: FuncionCine): string {
+    if (this.esHoy(f)) return 'Hoy';
+    const d = new Date(f.fecha.substring(0, 10) + 'T12:00:00');
+    return d.toLocaleDateString('es-EC', { weekday: 'short', day: 'numeric', month: 'short' });
   }
 
-  /**
-   * Agregar película a la lista de deseos (placeholder)
-   */
-  addToWatchlist(pelicula: Pelicula) {
-    console.log('➕ Agregando a lista de deseos:', pelicula.titulo);
-    // TODO: Implementar lógica de watchlist
-    // Mostrar toast de confirmación
-    this.showToast(`"${pelicula.titulo}" agregada a tu lista`, 'success');
+  fechaCorta(iso: string): { dia: string; mes: string } {
+    const d = new Date((iso || '').substring(0, 10) + 'T12:00:00');
+    if (isNaN(d.getTime())) return { dia: '', mes: 'Pronto' };
+    return { dia: String(d.getDate()), mes: d.toLocaleDateString('es-EC', { month: 'short' }).replace('.', '') };
   }
 
-  /**
-   * Explorar películas por género
-   */
-  exploreGenre(genreName: string) {
-    console.log('🎭 Explorando género:', genreName);
-    this.router.navigate(['/movies'], { 
-      queryParams: { genre: genreName } 
-    });
+  verPelicula(id?: number): void {
+    if (id) this.router.navigate(['/movie', id]);
   }
 
-  /**
-   * Agregar al historial de visualización
-   */
-  private addToHistory(pelicula: Pelicula) {
-    // TODO: Implementar servicio de historial
-    console.log('📚 Agregando al historial:', pelicula.titulo);
+  verProximo(id?: number): void {
+    if (id) this.router.navigate(['/coming-soon', id]);
   }
 
-  /**
-   * Mostrar notificación toast
-   */
-  private showToast(message: string, type: 'success' | 'error' | 'info' = 'info') {
-    // TODO: Implementar servicio de toast
-    console.log(`🍞 Toast ${type}:`, message);
-  }
-  
-  /**
-   * Obtener URL del trailer
-   */
-  getTrailerUrl(pelicula: Pelicula): string {
-    return this.movieService.getTrailerUrl(pelicula);
-  }
-  
-  /**
-   * Formatear duración
-   */
-  formatDuration(duracion: string): string {
-    return duracion || 'N/A';
-  }
-  
-  /**
-   * Scroll al inicio
-   */
-  scrollToTop() {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-  
-  /**
-   * Recargar recomendaciones
-   */
-  refreshRecommendations() {
-    this.loadRecommendations();
+  porGenero(genero: string): void {
+    this.router.navigate(['/movies'], { queryParams: { genre: genero } });
   }
 
-  /**
-   * Manejar error de carga de imagen
-   */
-  onImageError(event: any) {
-    console.warn('❌ Error cargando imagen:', event.target.src);
-    // Usar imagen placeholder
-    event.target.src = 'assets/placeholder-movie.jpg';
-  }
-
-  /**
-   * Pausar carrusel automático al hacer hover
-   */
-  pauseCarousel() {
-    const carousel = document.getElementById('mainHeroCarousel');
-    if (carousel) {
-      const bsCarousel = (window as any).bootstrap?.Carousel?.getInstance(carousel);
-      if (bsCarousel) {
-        bsCarousel.pause();
-      }
-    }
-  }
-
-  /**
-   * Reanudar carrusel automático
-   */
-  resumeCarousel() {
-    const carousel = document.getElementById('mainHeroCarousel');
-    if (carousel) {
-      const bsCarousel = (window as any).bootstrap?.Carousel?.getInstance(carousel);
-      if (bsCarousel) {
-        bsCarousel.cycle();
-      }
-    }
+  private hoy(): string {
+    const d = new Date();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${d.getFullYear()}-${m}-${day}`;
   }
 }

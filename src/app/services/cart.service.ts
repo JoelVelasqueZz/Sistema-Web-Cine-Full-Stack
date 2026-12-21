@@ -1,3 +1,4 @@
+import { TarifasService } from './tarifas.service';
 // cart.service.ts - CORRECCIÓN DE PRECIOS VIP
 
 import { Injectable } from '@angular/core';
@@ -20,7 +21,7 @@ export class CartService {
   private totalSubject = new BehaviorSubject<number>(0);
   public total$ = this.totalSubject.asObservable();
 
-  constructor(private http: HttpClient) { 
+  constructor(private http: HttpClient, private tarifasService: TarifasService) { 
     console.log('🆕 CartService actualizado con corrección de precios VIP');
     this.loadCartFromStorage();
   }
@@ -590,17 +591,7 @@ export class CartService {
   // 🆕 MÉTODOS ADICIONALES PARA CHECKOUT MEJORADO
 
   calculateTotalsWithTaxes(): CartTotals {
-    const subtotal = this.getTotal();
-    const serviceFee = subtotal * 0.05; // 5%
-    const taxes = (subtotal + serviceFee) * 0.08; // 8%
-    const total = subtotal + serviceFee + taxes;
-
-    return {
-      subtotal: Math.round(subtotal * 100) / 100,
-      serviceFee: Math.round(serviceFee * 100) / 100,
-      taxes: Math.round(taxes * 100) / 100,
-      total: Math.round(total * 100) / 100
-    };
+    return this.tarifasService.calcular(this.getTotal());
   }
 
   checkForAvailabilityChanges(): Observable<AvailabilityChange[]> {

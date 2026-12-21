@@ -1,8 +1,5 @@
-// src/app/components/forgot-password/forgot-password.component.ts
 import { Component } from '@angular/core';
-import { Router } from '@angular/router';
 import { PasswordResetService } from '../../services/password-reset.service';
-import { ToastService } from '../../services/toast.service';
 
 @Component({
   selector: 'app-forgot-password',
@@ -13,79 +10,46 @@ import { ToastService } from '../../services/toast.service';
 export class ForgotPasswordComponent {
   email = '';
   mensajeError = '';
-  mensajeExito = '';
   cargando = false;
   emailEnviado = false;
+  /** Solo aparece en desarrollo, cuando el servidor no tiene correo configurado */
+  enlaceDesarrollo = '';
 
-  constructor(
-    private passwordResetService: PasswordResetService,
-    private router: Router,
-    private toastService: ToastService
-  ) {}
+  constructor(private passwordResetService: PasswordResetService) {}
 
-  /**
-   * Procesar solicitud de recuperación
-   */
-  onSubmit() {
-    this.cargando = true;
+  onSubmit(): void {
     this.mensajeError = '';
-    this.mensajeExito = '';
-    
-    // Validación de email
+
     if (!this.email.trim()) {
-      this.toastService.showWarning('El email es requerido');
-      this.cargando = false;
+      this.mensajeError = 'Escribe tu correo.';
       return;
     }
-
     if (!this.passwordResetService.isValidEmail(this.email)) {
-      this.toastService.showWarning('Ingresa un email válido');
-      this.cargando = false;
+      this.mensajeError = 'Revisa el formato del correo.';
       return;
     }
 
-    // Enviar solicitud
-    this.passwordResetService.requestPasswordReset(this.email).subscribe({
+    this.cargando = true;
+    this.passwordResetService.requestPasswordReset(this.email.trim()).subscribe({
       next: (response) => {
-        console.log('🔍 Respuesta de forgot password:', response);
-        
+        this.cargando = false;
         if (response.success) {
-          this.toastService.showSuccess(response.message);
-          this.mensajeExito = response.message;
           this.emailEnviado = true;
-          
-          // Opcional: redirigir después de 5 segundos
-          setTimeout(() => {
-            this.router.navigate(['/login']);
-          }, 5000);
+          this.enlaceDesarrollo = response.devResetUrl || '';
         } else {
-          this.toastService.showError(response.message);
           this.mensajeError = response.message;
         }
-        
-        this.cargando = false;
       },
-      error: (error) => {
-        console.error('❌ Error en forgot password:', error);
-        this.toastService.showError('Error de conexión. Intenta de nuevo.');
-        this.mensajeError = 'Error de conexión. Intenta de nuevo.';
+      error: () => {
         this.cargando = false;
+        this.mensajeError = 'No pudimos conectar con el servidor. Inténtalo de nuevo.';
       }
     });
   }
 
-  /**
-   * Volver al login
-   */
-  goToLogin() {
-    this.router.navigate(['/login']);
-  }
-
-  /**
-   * Reenviar email
-   */
-  reenviarEmail() {
+  usarOtroCorreo(): void {
     this.emailEnviado = false;
-    this.onSubmit();
+    this.enlaceDesarrollo = '';
+    this.mensajeError = '';
   }
 }

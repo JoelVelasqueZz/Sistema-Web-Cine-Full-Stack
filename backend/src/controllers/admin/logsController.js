@@ -183,47 +183,28 @@ const logsController = {
     }
   },
 
-  // Obtener logs de errores (simulado - en producción vendría de archivos de log)
+  // Obtener logs de errores: son las alertas del sistema (tabla alertas_sistema)
   async getErrorLogs(req, res) {
     try {
-      console.log('📡 Obteniendo logs de errores...');
-      
-      // Por ahora, vamos a simular algunos logs de errores
-      // En producción, esto leería de archivos de log reales
-      const errorLogs = [
-        {
-          id: 1,
-          tipo: 'ERROR',
-          mensaje: 'Error de conexión a base de datos',
-          timestamp: new Date(Date.now() - 1000 * 60 * 30), // 30 min ago
-          nivel: 'error',
-          modulo: 'database'
-        },
-        {
-          id: 2,
-          tipo: 'WARNING',
-          mensaje: 'Consulta lenta detectada en tabla órdenes',
-          timestamp: new Date(Date.now() - 1000 * 60 * 60), // 1 hour ago
-          nivel: 'warning',
-          modulo: 'performance'
-        },
-        {
-          id: 3,
-          tipo: 'INFO',
-          mensaje: 'Sistema iniciado correctamente',
-          timestamp: new Date(Date.now() - 1000 * 60 * 60 * 2), // 2 hours ago
-          nivel: 'info',
-          modulo: 'system'
-        }
-      ];
+      const result = await query(`
+        SELECT id, tipo AS modulo, mensaje, severidad, revisada, fecha_creacion AS timestamp
+        FROM alertas_sistema
+        ORDER BY fecha_creacion DESC
+        LIMIT 50
+      `);
 
-      console.log(`✅ ${errorLogs.length} logs de errores simulados`);
+      const nivelDe = (sev) => (sev === 'critica' || sev === 'alta') ? 'error' : (sev === 'media' ? 'warning' : 'info');
+      const data = result.rows.map(r => ({
+        id: r.id,
+        tipo: r.severidad.toUpperCase(),
+        mensaje: r.mensaje,
+        timestamp: r.timestamp,
+        nivel: nivelDe(r.severidad),
+        modulo: r.modulo,
+        revisada: r.revisada
+      }));
 
-      res.json({
-        success: true,
-        data: errorLogs,
-        total: errorLogs.length
-      });
+      res.json({ success: true, data, total: data.length });
       
     } catch (error) {
       console.error('❌ Error al obtener logs de errores:', error);

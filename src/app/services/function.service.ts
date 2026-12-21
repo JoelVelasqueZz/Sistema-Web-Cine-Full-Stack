@@ -506,7 +506,9 @@ export class FunctionService {
    * Formatear fecha para mostrar
    */
   formatDateForDisplay(fecha: string): string {
-    return new Date(fecha).toLocaleDateString('es-ES', {
+    // 'YYYY-MM-DD' se interpreta como UTC y en Ecuador (UTC-5) retrocede un día: se fija al mediodía local.
+    const solo = /^\d{4}-\d{2}-\d{2}$/.test(fecha) ? fecha + 'T12:00:00' : fecha;
+    return new Date(solo).toLocaleDateString('es-EC', {
       weekday: 'long',
       year: 'numeric',
       month: 'long',

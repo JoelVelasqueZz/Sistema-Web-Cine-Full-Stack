@@ -346,6 +346,27 @@ seleccionarAsientos(): void {
     this.cargarDatos();
   }
 
+  private _gruposRef: FuncionCine[] | null = null;
+  private _gruposLen = -1;
+  private _grupos: { fecha: string; funciones: FuncionCine[] }[] = [];
+
+  /** Funciones agrupadas por día (memoizado para no recalcular en cada detección de cambios). */
+  get gruposPorFecha(): { fecha: string; funciones: FuncionCine[] }[] {
+    if (this._gruposRef !== this.funcionesFuturas || this._gruposLen !== this.funcionesFuturas.length) {
+      const mapa = new Map<string, FuncionCine[]>();
+      for (const f of this.funcionesFuturas) {
+        const clave = f.fecha.substring(0, 10);
+        mapa.set(clave, [...(mapa.get(clave) ?? []), f]);
+      }
+      this._grupos = [...mapa.entries()]
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([fecha, funciones]) => ({ fecha, funciones: funciones.sort((x, y) => x.hora.localeCompare(y.hora)) }));
+      this._gruposRef = this.funcionesFuturas;
+      this._gruposLen = this.funcionesFuturas.length;
+    }
+    return this._grupos;
+  }
+
   trackFunction(index: number, funcion: FuncionCine): string {
     return funcion.id;
   }

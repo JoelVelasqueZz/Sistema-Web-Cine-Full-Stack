@@ -971,6 +971,17 @@ export class AuthService {
   /**
    * 🛡️ MEJORADO: Cargar datos de autenticación desde localStorage con verificación
    */
+  /**
+   * Restaura la sesión guardada si todavía no se cargó. Los guards de rutas lo llaman
+   * antes de decidir, porque la inicialización diferida (setTimeout) puede no haber corrido
+   * aún cuando se recarga una página protegida.
+   */
+  public restoreSessionIfNeeded(): void {
+    if (!this.isLoggedIn()) {
+      this.loadAuthFromStorage();
+    }
+  }
+
   private loadAuthFromStorage(): void {
     if (!this.isBrowser()) {
       console.warn('⚠️ No es navegador, saltando carga desde localStorage');

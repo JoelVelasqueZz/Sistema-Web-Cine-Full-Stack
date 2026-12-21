@@ -1,3 +1,4 @@
+import { TarifasService } from '../../../services/tarifas.service';
 import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { FunctionService, FuncionCine, CreateFunctionData } from '../../../services/function.service';
@@ -42,7 +43,8 @@ export class FunctionAdminComponent implements OnInit {
     private functionService: FunctionService,
     private movieService: MovieService,
     private authService: AuthService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private tarifasService: TarifasService
   ) {
     this.initForm();
   }
@@ -133,6 +135,7 @@ export class FunctionAdminComponent implements OnInit {
     this.functionForm.reset({
       peliculaId: this.peliculaId || '',
       formato: '2D',
+      precio: this.tarifasService.tarifas.precio_entrada_base,
       asientosDisponibles: 50
     });
 

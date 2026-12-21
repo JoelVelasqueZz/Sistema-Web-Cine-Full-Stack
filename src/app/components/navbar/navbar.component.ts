@@ -5,6 +5,7 @@ import { Pelicula, MovieService } from '../../services/movie.service';
 import { AuthService } from '../../services/auth.service';
 import { CartService } from '../../services/cart.service';
 import { PointsService } from '../../services/points.service'; // 🆕 NUEVO
+import { TarifasService } from '../../services/tarifas.service';
 
 @Component({
   selector: 'app-navbar',
@@ -28,7 +29,8 @@ export class NavbarComponent implements OnInit, OnDestroy {
     private movieService: MovieService,
     public authService: AuthService,
     public cartService: CartService,
-    private pointsService: PointsService // 🆕 NUEVO
+    private pointsService: PointsService, // 🆕 NUEVO
+    public tarifasService: TarifasService
   ) {}
 
   ngOnInit(): void {
