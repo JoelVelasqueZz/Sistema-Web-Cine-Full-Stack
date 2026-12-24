@@ -91,6 +91,7 @@ import { SuggestionsComponent } from './components/suggestions/suggestions.compo
 
 import { TonoDirective } from './directives/tono.directive';
 import { PosterDirective, ViajaPosterDirective } from './directives/poster.directive';
+import { AlVerDirective, SaltoDirective, AlCarritoDirective } from './directives/movimiento.directive';
 
 @NgModule({
   declarations: [
@@ -98,6 +99,9 @@ import { PosterDirective, ViajaPosterDirective } from './directives/poster.direc
     TonoDirective,
     PosterDirective,
     ViajaPosterDirective,
+    AlVerDirective,
+    SaltoDirective,
+    AlCarritoDirective,
 
     // Componente principal
     AppComponent,

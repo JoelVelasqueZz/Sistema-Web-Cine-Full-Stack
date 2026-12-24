@@ -40,13 +40,13 @@
         </div>
 
         <!-- Puntos -->
-        <button *ngIf="shouldShowPoints()" type="button" class="chip-puntos" (click)="onPointsClick()" [title]="getPointsTooltip()">
+        <button *ngIf="shouldShowPoints()" type="button" class="chip-puntos" [appSalto]="userPoints" (click)="onPointsClick()" [title]="getPointsTooltip()">
           <i class="fas fa-coins" aria-hidden="true"></i>{{ getPointsDisplayText() }}
           <span class="chip-vip" *ngIf="userPoints >= 1000">VIP</span>
         </button>
 
         <!-- Carrito -->
-        <button type="button" class="icono-btn" [routerLink]="['/cart']" aria-label="Carrito">
+        <button type="button" class="icono-btn" data-carrito [appSalto]="cartService.getTotalItems()" [routerLink]="['/cart']" aria-label="Carrito">
           <i class="fas fa-shopping-cart" aria-hidden="true"></i>
           <span class="cuenta" *ngIf="cartService.getTotalItems() > 0">{{ cartService.getTotalItems() }}</span>
         </button>

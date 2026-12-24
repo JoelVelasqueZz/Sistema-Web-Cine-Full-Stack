@@ -128,6 +128,10 @@ button { font-family: inherit; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .18s; }
 ::view-transition-group(poster) { animation-duration: .42s; animation-timing-function: var(--curva); }
 
+/* Barras que se llenan al aparecer */
+.pista[appAlVer] i { transform: scaleX(0); transform-origin: 0 50%; transition: transform .9s var(--curva); }
+.pista[appAlVer].visto i { transform: none; }
+
 /* ---------- Botones ---------- */
 .btn {
   font-family: var(--f-texto);
@@ -224,6 +228,9 @@ button { font-family: inherit; }
 .sala { background: var(--sala); color: var(--sala-texto); transition: background-color .5s var(--curva); }
 .sala :is(h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5) { color: #fff; }
 .sala .text-muted { color: var(--sala-tenue) !important; }
+
+/* El pie espera abajo mientras la página carga, en vez de asomar arriba y saltar */
+router-outlet + * { display: block; min-height: calc(100vh - var(--alto-barra)); }
 
 /* Contenedor de página */
 .pagina { max-width: calc(var(--ancho-pagina) + 3rem); margin: 0 auto; padding: 3rem 1.5rem var(--s-6); }
@@ -451,7 +458,10 @@ img.sin-imagen { object-fit: contain; background: var(--lobby-2); padding: 18%; 
 .acceso-lado::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 25%, var(--sala) 82%); }
 .acceso-mural { position: absolute; inset: -12% -12% 18% -12%; z-index: -2; display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; transform: rotate(-7deg); }
 .acceso-mural img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--r-poster); }
-.acceso-mural img:nth-child(4n + 2), .acceso-mural img:nth-child(4n) { transform: translateY(-34%); }
+.acceso-mural img:nth-child(4n + 2), .acceso-mural img:nth-child(4n) { transform: translateY(-34%); --desde: -40%; }
+/* Las columnas de pósters llegan deslizándose, cada una por su lado */
+.acceso-mural img { animation: columna 1.3s var(--curva) backwards; }
+@keyframes columna { from { translate: 0 var(--desde, 40%); } }
 .acceso-lema { font-family: var(--f-titulo); font-stretch: var(--ancho-titulo); font-weight: 650; font-size: clamp(1.9rem, 3.2vw, 2.9rem); line-height: 1.04; letter-spacing: -.03em; color: #fff; margin: 0 0 .75rem; text-wrap: balance; }
 .acceso-texto { color: var(--sala-texto); margin: 0; max-width: 38ch; font-size: 1.05rem; }
 .acceso-form { width: 100%; max-width: 440px; margin: auto; padding: 2rem 0; }

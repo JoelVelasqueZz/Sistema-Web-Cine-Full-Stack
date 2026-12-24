@@ -55,7 +55,7 @@
         <div class="premio-pie">
           <button class="btn btn-primary w-100" *ngIf="canAffordReward(reward)" [disabled]="isRedeemButtonDisabled(reward)" (click)="openRewardModal(reward)">{{ validateRewardAccess(reward) ? 'Canjear' : getRedeemButtonText(reward) }}</button>
           <ng-container *ngIf="!canAffordReward(reward)">
-            <div class="pista" role="progressbar" [attr.aria-valuenow]="getProgressToReward(reward)" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Progreso hacia ' + reward.nombre"><i [style.width.%]="getProgressToReward(reward)"></i></div>
+            <div class="pista" appAlVer role="progressbar" [attr.aria-valuenow]="getProgressToReward(reward)" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Progreso hacia ' + reward.nombre"><i [style.width.%]="getProgressToReward(reward)"></i></div>
             <p class="falta">Te faltan {{ reward.puntos_requeridos - userPoints }} puntos</p>
           </ng-container>
         </div>

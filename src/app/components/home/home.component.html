@@ -89,20 +89,24 @@
 
   <!-- Bar y puntos -->
   <section class="pagina pegada duo">
-    <a class="duo-item bar" routerLink="/bar">
+    <a class="duo-item bar" routerLink="/bar" appAlVer="repetir">
       <div>
         <h2>Pide tu canguil antes de entrar</h2>
         <p>Agrégalo a tu compra y retíralo en el bar.</p>
         <span class="btn btn-dark">Ver el bar</span>
       </div>
-      <img src="assets/bar/palomitas-dulces.png" alt="" loading="lazy">
+      <span class="bol" aria-hidden="true">
+        <img class="grano" *ngFor="let g of [1, 2, 3, 4, 5, 6]" src="canguil.svg" alt="">
+        <img class="bol-foto" src="assets/bar/palomitas-dulces.png" alt="" loading="lazy">
+      </span>
     </a>
-    <a class="duo-item puntos sala" [routerLink]="authService.isLoggedIn() ? '/rewards' : '/register'">
+    <a class="duo-item puntos sala" appAlVer="repetir" [routerLink]="authService.isLoggedIn() ? '/rewards' : '/register'">
       <div>
         <h2>Cada compra suma puntos</h2>
         <p>Cámbialos por descuentos, combos y funciones gratis.</p>
         <span class="btn btn-primary">{{ authService.isLoggedIn() ? 'Ver mis recompensas' : 'Crear cuenta' }}</span>
       </div>
+      <span class="monedas" aria-hidden="true"><i class="fas fa-star" *ngFor="let m of [1, 2, 3]"></i></span>
     </a>
   </section>
 

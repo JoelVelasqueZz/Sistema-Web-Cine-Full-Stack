@@ -185,7 +185,7 @@ export class NavbarComponent implements OnInit, OnDestroy {
    * Obtener valor en dólares de los puntos (para tooltip)
    */
   getPointsValueText(): string {
-    const value = this.userPoints / 1; // 1 punto = $1
+    const value = this.userPoints / 100; // 100 puntos = $1
     return `$${value.toFixed(2)}`;
   }
 
@@ -298,7 +298,7 @@ showPointsUsageInfo(): void {
   }
 }
 getUserPointsValue(): number {
-  return this.userPoints / 1; // 1 punto = $1
+  return this.userPoints / 100; // 100 puntos = $1
 }
 
 getMaxPointsToUse(): number {

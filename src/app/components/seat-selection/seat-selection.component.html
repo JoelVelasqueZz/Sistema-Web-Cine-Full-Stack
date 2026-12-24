@@ -32,7 +32,7 @@
 
       <div class="mapa-scroll">
         <div class="mapa" role="group" aria-label="Mapa de asientos">
-          <div class="fila" *ngFor="let row of getUniqueRows()">
+          <div class="fila" *ngFor="let row of getUniqueRows(); let f = index" [style.--f]="f">
             <span class="fila-letra" aria-hidden="true">{{ row }}</span>
             <div class="butacas">
               <button type="button" class="butaca"

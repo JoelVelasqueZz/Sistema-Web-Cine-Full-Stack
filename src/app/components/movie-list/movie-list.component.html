@@ -31,7 +31,7 @@
       <a class="peli-marco" appViajaPoster (click)="verPelicula(pelicula.idx ?? 0)" (keydown.enter)="verPelicula(pelicula.idx ?? 0)" tabindex="0" role="link" [attr.aria-label]="'Ver ' + pelicula.titulo">
         <img class="poster" [src]="pelicula.poster" alt="" loading="lazy">
       </a>
-      <button type="button" class="fav"
+      <button type="button" class="fav" [appSalto]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
               [class.on]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
               [disabled]="isFavoriteLoading(pelicula.id ?? pelicula.idx ?? 0)"
               (click)="toggleFavorite(pelicula.id ?? pelicula.idx ?? 0, $event)"

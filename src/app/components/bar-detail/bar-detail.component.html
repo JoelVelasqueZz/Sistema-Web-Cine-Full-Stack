@@ -79,7 +79,7 @@
 
         <div class="acciones-compra">
           <button class="btn btn-primary btn-lg" (click)="comprarAhora()" [disabled]="!esFormularioValido() || agregandoAlCarrito">Comprar ahora</button>
-          <button class="btn btn-outline-secondary btn-lg" (click)="agregarAlCarrito()" [disabled]="!esFormularioValido() || agregandoAlCarrito">
+          <button class="btn btn-outline-secondary btn-lg" appAlCarrito (click)="agregarAlCarrito()" [disabled]="!esFormularioValido() || agregandoAlCarrito">
             {{ agregandoAlCarrito ? 'Agregando…' : 'Agregar al carrito' }}
           </button>
         </div>

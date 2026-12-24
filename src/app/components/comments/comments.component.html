@@ -16,7 +16,7 @@
         {stars: 1, count: estadisticas.distribucion_puntuaciones['1_estrella']}
       ]">
         <span>{{ item.stars }}</span>
-        <div class="pista"><i [style.width.%]="estadisticas.total_comentarios > 0 ? (item.count / estadisticas.total_comentarios) * 100 : 0"></i></div>
+        <div class="pista" appAlVer><i [style.width.%]="estadisticas.total_comentarios > 0 ? (item.count / estadisticas.total_comentarios) * 100 : 0"></i></div>
         <span>{{ item.count }}</span>
       </div>
     </div>

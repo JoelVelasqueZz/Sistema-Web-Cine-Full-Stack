@@ -17,7 +17,8 @@
 .premios { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 2.5rem 1.5rem; }
 .premio { display: flex; flex-direction: column; }
 .premio-foto { position: relative; aspect-ratio: 1; border-radius: var(--r-panel); overflow: hidden; background: var(--lobby); }
-.premio-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.premio-foto img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s var(--curva); }
+.premio:hover .premio-foto img { transform: rotate(-2.5deg) scale(1.09); }
 .premio-foto .sello { position: absolute; left: 12px; bottom: 12px; }
 .no-disponible .premio-foto img { opacity: .45; }
 .premio-puntos { margin: 1rem 0 .1rem; font-stretch: var(--ancho-dato); font-weight: 650; font-size: 1.35rem; line-height: 1.2; font-variant-numeric: tabular-nums; }

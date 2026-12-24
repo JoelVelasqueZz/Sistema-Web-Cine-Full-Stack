@@ -60,7 +60,7 @@
           </p>
 
           <ng-container *ngIf="producto.disponible">
-            <button *ngIf="!tieneOpciones(producto) && !esCombo(producto)" class="btn btn-primary"
+            <button *ngIf="!tieneOpciones(producto) && !esCombo(producto)" class="btn btn-primary" appAlCarrito
                     (click)="agregarAlCarrito(producto, $event)">
               {{ estaEnCarrito(producto) ? 'En carrito (' + getCantidadEnCarrito(producto) + ')' : 'Agregar' }}
             </button>
@@ -72,7 +72,9 @@
     </article>
   </div>
 
-  <div class="vacio-c" *ngIf="!productos || productos.length === 0">
+  <div class="vacio-c" *ngIf="cargando"><div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div></div>
+
+  <div class="vacio-c" *ngIf="!cargando && (!productos || productos.length === 0)">
     <h2>No hay productos con estos filtros</h2>
     <p *ngIf="categoriaSeleccionada !== 'Todas'">No encontramos productos en {{ categoriaSeleccionada }}.</p>
     <button class="btn btn-primary" *ngIf="hayFiltrosActivos()" (click)="limpiarFiltros()">Ver todo el bar</button>
@@ -81,7 +83,7 @@
 
 <!-- Barra de carrito flotante -->
 <div class="carrito-flotante" *ngIf="cartService.getTotalItems() > 0">
-  <button class="btn btn-primary btn-lg" (click)="irAlCarrito()">
+  <button class="btn btn-primary btn-lg" data-carrito [appSalto]="cartService.getTotalItems()" (click)="irAlCarrito()">
     Ver carrito ({{ cartService.getTotalItems() }}) <b class="dato">{{ cartService.getTotal() | currency:'USD':'symbol':'1.2-2' }}</b>
   </button>
 </div>

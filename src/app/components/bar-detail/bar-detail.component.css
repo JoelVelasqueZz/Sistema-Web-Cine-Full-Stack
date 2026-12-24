@@ -5,6 +5,16 @@
 .detalle { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: start; }
 .detalle-img { position: sticky; top: calc(var(--alto-barra) + 1rem); background: var(--marquesina-suave); border-radius: var(--r-panel); overflow: hidden; aspect-ratio: 1; }
 .detalle-img img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 12%; mix-blend-mode: multiply; }
+.detalle-img:not(.combo) img { transform-origin: 60% 88%; transition: transform .6s var(--curva); animation: caer .75s backwards; }
+.detalle-img:not(.combo):hover img { transform: rotate(-4deg); }
+@keyframes caer {
+  0% { transform: translateY(-46%) rotate(-9deg); opacity: 0; animation-timing-function: cubic-bezier(.5, 0, .9, .6); }
+  48% { transform: none; opacity: 1; animation-timing-function: ease-out; }
+  66% { transform: translateY(-5%) rotate(3deg); animation-timing-function: ease-in; }
+  84% { transform: none; }
+  92% { transform: translateY(-1%) rotate(-1deg); }
+  100% { transform: none; }
+}
 .detalle-img.combo img { object-fit: cover; padding: 0; mix-blend-mode: normal; }
 .detalle-img img.agotado { opacity: .45; }
 .etiqueta-agotado { position: absolute; bottom: 1rem; left: 1rem; }
