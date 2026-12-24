@@ -95,9 +95,8 @@ router.get('/stats', async (req, res) => {
     LEFT JOIN historial h ON p.id = h.pelicula_id
     WHERE p.activo = true
     GROUP BY p.id, p.titulo, p.genero, p.rating
-    -- ✅ ORDENAR IGUAL QUE TU CONSULTA MANUAL
+    -- La tabla muestra vistas: se ordena por esa misma cifra
     ORDER BY 
-      total_interacciones DESC, 
       total_vistas_reales DESC, 
       total_compradas_reales DESC,
       p.rating DESC
@@ -120,7 +119,14 @@ router.get('/stats', async (req, res) => {
         CASE 
           WHEN EXISTS(SELECT 1 FROM orden_items_peliculas WHERE orden_id = o.id) 
            AND EXISTS(SELECT 1 FROM orden_items_bar WHERE orden_id = o.id) THEN 
-            'Cine + Bar'
+            COALESCE((
+              SELECT p.titulo 
+              FROM orden_items_peliculas oip
+              JOIN funciones_cine fc ON oip.funcion_id = fc.id
+              JOIN peliculas p ON fc.pelicula_id = p.id 
+              WHERE oip.orden_id = o.id 
+              LIMIT 1
+            ), 'Película') || ' y bar'
           WHEN EXISTS(SELECT 1 FROM orden_items_peliculas WHERE orden_id = o.id) THEN 
             COALESCE((
               SELECT p.titulo 
@@ -321,9 +327,9 @@ router.get('/bar-stats', async (req, res) => {
         pb.precio,
         pb.es_combo,
         pb.disponible,
-        COALESCE(COUNT(oib.id), 0) as ventas_reales,
-        COALESCE(SUM(oib.cantidad), 0) as cantidad_vendida,
-        COALESCE(SUM(oib.subtotal), 0) as ingresos_reales
+        COUNT(o.id) as ventas_reales,
+        COALESCE(SUM(oib.cantidad) FILTER (WHERE o.id IS NOT NULL), 0) as cantidad_vendida,
+        COALESCE(SUM(oib.subtotal) FILTER (WHERE o.id IS NOT NULL), 0) as ingresos_reales
       FROM productos_bar pb
       LEFT JOIN orden_items_bar oib ON pb.id = oib.producto_id
       LEFT JOIN ordenes o ON oib.orden_id = o.id AND o.estado = 'completada'

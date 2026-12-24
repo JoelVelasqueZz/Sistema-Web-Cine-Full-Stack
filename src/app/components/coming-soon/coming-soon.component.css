@@ -1,16 +1,37 @@
 :host { display: block; }
-.meses { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 500px), 1fr)); gap: 3.5rem 3rem; }
-.mes-titulo { font-size: 1.3rem; margin: 0 0 1.25rem; }
-.mes-titulo::first-letter { text-transform: uppercase; }
-.estrenos { display: grid; gap: 2.5rem; }
-.estreno { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 1.5rem; align-items: center; }
-.estreno-fecha { margin: 0 0 .6rem; display: inline-block; background: var(--marquesina); border-radius: 8px; padding: .2rem .7rem; font-stretch: var(--ancho-dato); font-weight: 650; font-size: 1.05rem; }
-.estreno h3 { font-size: 1.55rem; margin: 0 0 .5rem; text-wrap: balance; }
-.estreno-meta { margin: 0; color: var(--niebla); }
-.estreno-sinopsis { margin: .75rem 0 1.25rem; }
+
+/* ---------- El más cercano ---------- */
+.proximo { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; padding: clamp(1.25rem, 3vw, 2.25rem); border-radius: var(--r-panel); background: var(--sala); color: var(--sala-texto); transition: background-color .5s; }
+.proximo-poster { display: block; cursor: pointer; }
+.proximo h2 { margin: 0 0 .9rem; color: #fff; font-size: clamp(1.8rem, 3.6vw, 3.1rem); letter-spacing: -.03em; line-height: 1.04; text-wrap: balance; }
+.cuenta-atras { display: inline-block; margin: 0 0 1.1rem; padding: .25rem .8rem; border-radius: 8px; background: var(--marquesina); color: var(--tinta); font-weight: 650; font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.proximo-meta { display: flex; flex-wrap: wrap; gap: .3rem 1.25rem; margin: 0 0 1rem; }
+.proximo-meta span::first-letter { text-transform: uppercase; }
+.proximo-sinopsis { max-width: 56ch; margin: 0 0 1.6rem; font-size: 1.05rem; }
+
+/* ---------- Calendario ----------
+   El nombre del mes acompaña a sus pósters mientras se recorren. */
+.mes { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 1.5rem 2rem; margin-top: 4rem; }
+.mes-titulo { position: sticky; top: calc(var(--alto-barra) + 1.25rem); align-self: start; margin: 0; font-size: clamp(1.6rem, 2.4vw, 2rem); line-height: 1.05; }
+.mes-titulo span { display: block; margin-top: .3rem; font-stretch: 100%; font-size: 1.05rem; font-weight: 500; letter-spacing: 0; color: var(--niebla); font-variant-numeric: tabular-nums; }
+.estrenos { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2.25rem 1.5rem; }
+.estreno { min-width: 0; }
+
+/* Hoja de calendario colgada del póster; se mece al pasar el cursor */
+.hoja-dia { position: absolute; top: 0; left: 14px; min-width: 56px; padding: .5rem .55rem .45rem; border-radius: 0 0 11px 11px; background: var(--papel); color: var(--tinta); text-align: center; font-stretch: var(--ancho-dato); font-weight: 700; font-size: 1.9rem; line-height: .95; letter-spacing: -.02em; font-variant-numeric: tabular-nums; transform-origin: 50% 0; }
+.hoja-dia small { display: block; font-stretch: 100%; font-size: .82rem; font-weight: 550; letter-spacing: 0; color: var(--niebla); }
+.estreno:hover .hoja-dia { animation: mecer .7s ease-out; }
+@keyframes mecer { 25% { transform: rotate(7deg); } 55% { transform: rotate(-4deg); } 80% { transform: rotate(2deg); } }
+
+@media (max-width: 820px) {
+  .mes { grid-template-columns: 1fr; margin-top: 2.75rem; }
+  .mes-titulo { position: static; }
+  .mes-titulo span { display: inline; margin-left: .3rem; }
+}
 @media (max-width: 560px) {
-  .estreno { grid-template-columns: 120px minmax(0, 1fr); gap: 1rem; align-items: start; }
-  .estreno h3 { font-size: 1.2rem; }
-  .estreno-sinopsis { display: none; }
-  .estreno .btn { margin-top: .9rem; }
+  .proximo { grid-template-columns: 1fr; }
+  .proximo-poster { width: 62%; }
+  .proximo-sinopsis { font-size: 1rem; }
+  .estrenos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 1rem; }
+  .hoja-dia { left: 10px; min-width: 48px; font-size: 1.5rem; }
 }

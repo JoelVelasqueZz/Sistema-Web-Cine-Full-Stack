@@ -25,26 +25,60 @@
     </div>
   </div>
 
+  <!-- Recién llegadas: cada una en su propia sala, con las horas a la vista -->
+  <div class="nuevas" *ngIf="estrenosSemana.length">
+    <article class="nueva sala" *ngFor="let pelicula of estrenosSemana; trackBy: porId" [appTono]="pelicula.poster">
+      <div class="nueva-poster">
+        <a class="peli-marco" appViajaPoster (click)="verPelicula(pelicula.idx ?? 0)" (keydown.enter)="verPelicula(pelicula.idx ?? 0)" tabindex="0" role="link" [attr.aria-label]="'Ver ' + pelicula.titulo">
+          <img class="poster" [src]="pelicula.poster" alt="">
+        </a>
+        <ng-container *ngTemplateOutlet="favorita; context: { $implicit: pelicula }"></ng-container>
+      </div>
+      <div class="nueva-cuerpo">
+        <p class="nueva-sello">Recién estrenada</p>
+        <h2>{{ pelicula.titulo }}</h2>
+        <p class="nueva-datos">
+          <span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i>{{ pelicula.rating | number:'1.1-1' }}</span>
+          <span>{{ pelicula.genero }}</span><span>{{ pelicula.duracion }}</span>
+        </p>
+        <ng-container *ngTemplateOutlet="horas; context: { $implicit: pelicula, max: 6, formato: true }"></ng-container>
+      </div>
+    </article>
+  </div>
+
   <!-- Rejilla -->
-  <div class="rejilla-posters" *ngIf="peliculas && peliculas.length > 0">
-    <article class="peli" *ngFor="let pelicula of peliculas">
+  <div class="rejilla-posters" *ngIf="resto.length > 0">
+    <article class="peli" *ngFor="let pelicula of resto; trackBy: porId">
       <a class="peli-marco" appViajaPoster (click)="verPelicula(pelicula.idx ?? 0)" (keydown.enter)="verPelicula(pelicula.idx ?? 0)" tabindex="0" role="link" [attr.aria-label]="'Ver ' + pelicula.titulo">
         <img class="poster" [src]="pelicula.poster" alt="" loading="lazy">
       </a>
-      <button type="button" class="fav" [appSalto]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
-              [class.on]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
-              [disabled]="isFavoriteLoading(pelicula.id ?? pelicula.idx ?? 0)"
-              (click)="toggleFavorite(pelicula.id ?? pelicula.idx ?? 0, $event)"
-              [attr.aria-pressed]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
-              [attr.aria-label]="(isInFavorites(pelicula.id ?? pelicula.idx ?? 0) ? 'Quitar de favoritas: ' : 'Agregar a favoritas: ') + pelicula.titulo">
-        <i class="fa-heart" [class.fas]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)" [class.far]="!isInFavorites(pelicula.id ?? pelicula.idx ?? 0)" aria-hidden="true"></i>
-      </button>
+      <ng-container *ngTemplateOutlet="favorita; context: { $implicit: pelicula }"></ng-container>
       <h2 class="peli-titulo">{{ pelicula.titulo }}</h2>
       <p class="peli-datos"><span>{{ pelicula.genero }}, {{ pelicula.duracion }}</span>
         <span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i>{{ pelicula.rating | number:'1.1-1' }}</span>
       </p>
+      <ng-container *ngTemplateOutlet="horas; context: { $implicit: pelicula, max: 3 }"></ng-container>
     </article>
   </div>
+
+  <ng-template #favorita let-pelicula>
+    <button type="button" class="fav" [appSalto]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
+            [class.on]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
+            [disabled]="isFavoriteLoading(pelicula.id ?? pelicula.idx ?? 0)"
+            (click)="toggleFavorite(pelicula.id ?? pelicula.idx ?? 0, $event)"
+            [attr.aria-pressed]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
+            [attr.aria-label]="(isInFavorites(pelicula.id ?? pelicula.idx ?? 0) ? 'Quitar de favoritas: ' : 'Agregar a favoritas: ') + pelicula.titulo">
+      <i class="fa-heart" [class.fas]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)" [class.far]="!isInFavorites(pelicula.id ?? pelicula.idx ?? 0)" aria-hidden="true"></i>
+    </button>
+  </ng-template>
+
+  <ng-template #horas let-pelicula let-max="max" let-formato="formato">
+    <div class="horas" *ngIf="horarios[pelicula.id ?? 0] as h">
+      <span class="horas-dia">{{ nombreDia(h.dia) }}</span>
+      <a class="hora" *ngFor="let f of h.horas | slice:0:max" [routerLink]="['/ticket-purchase', pelicula.id]" [queryParams]="{ funcion: f.id }"
+         [attr.aria-label]="'Comprar ' + pelicula.titulo + ', ' + nombreDia(h.dia) + ' a las ' + f.hora + ', ' + f.formato">{{ f.hora }}<small *ngIf="formato"> {{ f.formato }}</small></a>
+    </div>
+  </ng-template>
 
   <!-- Sin resultados -->
   <div class="vacio-c" *ngIf="!cargando && (!peliculas || peliculas.length === 0)">

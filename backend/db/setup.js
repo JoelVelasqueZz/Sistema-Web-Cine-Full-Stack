@@ -1,6 +1,6 @@
 // Instala la base de datos local de una sola vez.
-// Uso:  npm run db:setup            (esquema + datos de prueba + datos demo del panel admin)
-//       npm run db:setup -- --sin-demo   (sin los pedidos/alertas de ejemplo)
+// Uso:  npm run db:setup            (esquema + usuarios y bar + cartelera, reseñas y compras de ejemplo)
+//       npm run db:setup -- --sin-demo   (solo los datos mínimos de seed.js)
 // Lee backend/.env.localdb (cópialo desde .env.localdb.example). Es seguro repetirlo.
 const fs = require('fs');
 const path = require('path');
@@ -43,15 +43,20 @@ async function ejecutarSql(archivo) {
   await c.connect();
   const hayTablas = (await c.query("SELECT 1 FROM information_schema.tables WHERE table_schema='public' AND table_name='usuarios'")).rowCount > 0;
   await c.end();
-  if (hayTablas) console.log('El esquema ya está aplicado; se conserva.');
+  if (hayTablas) { await ejecutarSql('migrations/004_vistas_reportes.sql'); console.log('El esquema ya está aplicado; se conserva (vistas de reportes al día).'); }
   else { await ejecutarSql('schema.sql'); console.log('Esquema aplicado.'); }
 
   // 3) Datos de prueba
   const seed = spawnSync(process.execPath, [path.join(__dirname, 'seed.js')], { stdio: 'inherit' });
   if (seed.status !== 0) process.exit(seed.status || 1);
 
-  // 4) Datos demo del panel de administración
-  if (!sinDemo) { await ejecutarSql('datos-demo-admin.sql'); console.log('Datos demo del panel admin cargados.'); }
+  // 4) Cartelera completa con reseñas y compras. Reemplaza películas, funciones y órdenes,
+  //    así que en una base que ya existía no se ejecuta sola.
+  if (hayTablas) console.log('Para renovar la cartelera de esta base:  npm run db:cartelera  (reemplaza películas, funciones y órdenes; conserva los usuarios)');
+  else if (!sinDemo) {
+    const cartelera = spawnSync(process.execPath, [path.join(__dirname, 'actualizar-catalogo.js')], { stdio: 'inherit' });
+    if (cartelera.status !== 0) process.exit(cartelera.status || 1);
+  }
 
   console.log('\nListo. Arranca el backend con:  npm run local');
   console.log('Usuario administrador de prueba: ver el arreglo USERS en backend/db/seed.js');

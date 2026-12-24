@@ -62,14 +62,17 @@ export class HomeComponent implements OnInit, OnDestroy {
         .sort((a, b) => this.inicio(a) - this.inicio(b));
       this.proximos = proximos.slice(0, 6);
 
-      const conFunciones = new Set(this.funciones.map(f => f.peliculaId));
+      // Abren el telón las que más funciones tienen: son las que el cine está empujando
+      const cuantas = (p: Pelicula) => this.funciones.filter(f => f.peliculaId === p.id).length;
       this.destacadas = [...peliculas]
-        .sort((a, b) => Number(conFunciones.has(b.id!)) - Number(conFunciones.has(a.id!)) || b.rating - a.rating)
+        .sort((a, b) => cuantas(b) - cuantas(a) || b.rating - a.rating)
         .slice(0, 5);
       this.elegir(this.destacadas[0] ?? null);
 
       this.dias = [...new Set(this.funciones.map(f => this.dia(f)))].slice(0, 7);
-      this.elegirDia(this.dias[0] ?? '');
+      // De noche a hoy le quedan una o dos películas: se abre en el primer día con programa de verdad
+      const variedad = (dia: string) => new Set(this.funciones.filter(f => this.dia(f) === dia).map(f => f.peliculaId)).size;
+      this.elegirDia(this.dias.find(d => variedad(d) >= 5) ?? this.dias[0] ?? '');
       this.cargando = false;
     });
     this.subs.push(s);
@@ -101,7 +104,7 @@ export class HomeComponent implements OnInit, OnDestroy {
         horas: this.funciones.filter(f => f.peliculaId === pelicula.id && this.dia(f) === dia)
       }))
       .filter(x => x.horas.length)
-      .sort((a, b) => b.pelicula.rating - a.pelicula.rating)
+      .sort((a, b) => b.horas.length - a.horas.length || b.pelicula.rating - a.pelicula.rating)
       .slice(0, 10);
   }
 

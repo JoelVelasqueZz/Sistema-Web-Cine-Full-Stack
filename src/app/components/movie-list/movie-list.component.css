@@ -6,3 +6,25 @@
 .fav:active { transform: scale(.88); }
 .fav.on { background: var(--marquesina); }
 .fav:disabled { opacity: .6; }
+
+/* ---------- Recién llegadas ---------- */
+.nuevas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 1.25rem; margin-bottom: 3rem; }
+.nueva { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 1.6rem; padding: 1.25rem; border-radius: var(--r-panel); background: var(--sala); color: var(--sala-texto); transition: background-color .5s; }
+.nueva-poster { position: relative; align-self: start; }
+.nueva-cuerpo { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; min-width: 0; }
+.nueva-sello { margin: 0 0 .8rem; padding: .2rem .7rem; border-radius: 8px; background: var(--marquesina); color: var(--tinta); font-weight: 600; font-size: .92rem; }
+.nueva h2 { margin: 0 0 .7rem; color: #fff; font-size: clamp(1.6rem, 2.5vw, 2.2rem); line-height: 1.06; text-wrap: balance; }
+.nueva-datos { display: flex; flex-wrap: wrap; gap: .2rem 1.1rem; margin: 0 0 .9rem; }
+
+.horas { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin-top: .65rem; }
+.horas-dia { font-size: .92rem; color: var(--niebla); margin-right: .15rem; }
+.nueva .horas-dia { flex-basis: 100%; color: #fff; font-weight: 600; font-size: 1rem; margin-bottom: .15rem; }
+.rejilla-posters .hora { padding: .3rem .55rem; font-size: .96rem; }
+
+@media (max-width: 560px) {
+  .nueva { grid-template-columns: 128px minmax(0, 1fr); gap: 1rem; padding: .9rem; }
+  .nueva h2 { font-size: 1.35rem; }
+  .nueva-sello { font-size: .84rem; margin-bottom: .55rem; }
+  .nueva .fav { width: 36px; height: 36px; top: 6px; right: 6px; }
+  .rejilla-posters .horas-dia { flex-basis: 100%; }
+}

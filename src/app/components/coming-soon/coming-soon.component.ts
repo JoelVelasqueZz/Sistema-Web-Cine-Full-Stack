@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { MovieService, ProximoEstreno } from '../../services/movie.service';
 import { AuthService } from '../../services/auth.service';
+import { diasHasta, soloDia } from '../../utils/fechas';
 
 
 @Component({
@@ -13,6 +14,7 @@ import { AuthService } from '../../services/auth.service';
 export class ComingSoonComponent implements OnInit {
   
   estrenos: ProximoEstreno[] = [];
+  proximo: ProximoEstreno | null = null;
   estrenosPorMes: { [mes: string]: ProximoEstreno[] } = {};
   mesesOrdenados: string[] = [];
 
@@ -44,10 +46,13 @@ export class ComingSoonComponent implements OnInit {
 
   organizarPorMes(): void {
     this.estrenosPorMes = {};
-    
-    this.estrenos.forEach(estreno => {
-      const fecha = new Date(estreno.fechaEstreno);
-      const mes = fecha.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+    this.estrenos = [...this.estrenos].sort((a, b) => a.fechaEstreno.localeCompare(b.fechaEstreno));
+
+    // El más cercano se destaca arriba; los demás van por mes
+    this.proximo = this.estrenos.find(e => this.getDiasRestantes(e.fechaEstreno) >= 0) ?? null;
+
+    this.estrenos.filter(e => e !== this.proximo).forEach(estreno => {
+      const mes = soloDia(estreno.fechaEstreno).toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
       const mesCapitalizado = mes.charAt(0).toUpperCase() + mes.slice(1);
       
       if (!this.estrenosPorMes[mesCapitalizado]) {
@@ -59,8 +64,8 @@ export class ComingSoonComponent implements OnInit {
     
     // Ordenar los meses cronológicamente
     this.mesesOrdenados = Object.keys(this.estrenosPorMes).sort((a, b) => {
-      const fechaA = new Date(this.estrenosPorMes[a][0].fechaEstreno);
-      const fechaB = new Date(this.estrenosPorMes[b][0].fechaEstreno);
+      const fechaA = soloDia(this.estrenosPorMes[a][0].fechaEstreno);
+      const fechaB = soloDia(this.estrenosPorMes[b][0].fechaEstreno);
       return fechaA.getTime() - fechaB.getTime();
     });
   }
@@ -78,19 +83,34 @@ export class ComingSoonComponent implements OnInit {
   }
 
   formatearFecha(fecha: string): string {
-    const fechaObj = new Date(fecha);
-    return fechaObj.toLocaleDateString('es-ES', {
+    return soloDia(fecha).toLocaleDateString('es-ES', {
+      weekday: 'long',
       day: 'numeric',
-      month: 'long',
-      year: 'numeric'
+      month: 'long'
     });
   }
 
+  diaDelMes(fecha: string): number {
+    return soloDia(fecha).getDate();
+  }
+
+  diaSemana(fecha: string): string {
+    return soloDia(fecha).toLocaleDateString('es-ES', { weekday: 'short' }).replace('.', '');
+  }
+
+  /** «Enero 2027» en dos partes: el año solo se repite cuando cambia. */
+  partesMes(mes: string): { nombre: string; anio: string } {
+    const [nombre, , anio] = mes.split(' ');
+    return { nombre, anio: anio ?? '' };
+  }
+
+  cuentaAtras(fecha: string): string {
+    const dias = this.getDiasRestantes(fecha);
+    return dias <= 0 ? 'Se estrena hoy' : dias === 1 ? 'Se estrena mañana' : `Faltan ${dias} días`;
+  }
+
   getDiasRestantes(fecha: string): number {
-    const fechaEstreno = new Date(fecha);
-    const hoy = new Date();
-    const diferencia = fechaEstreno.getTime() - hoy.getTime();
-    return Math.ceil(diferencia / (1000 * 60 * 60 * 24));
+    return diasHasta(fecha);
   }
 
   getColorPorGenero(genero: string): string {

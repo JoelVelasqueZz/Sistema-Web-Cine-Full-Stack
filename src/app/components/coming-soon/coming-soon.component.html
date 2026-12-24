@@ -5,26 +5,34 @@
     <button *ngIf="authService.isAdmin()" class="btn btn-outline-secondary" (click)="irAAdminComingSoon()">Administrar estrenos</button>
   </div>
 
-  <div class="meses">
+  <!-- El más cercano -->
+  <article class="proximo sala" *ngIf="proximo as e" [appTono]="e.poster">
+    <a class="proximo-poster" appViajaPoster (click)="verDetalles(e)" tabindex="-1" aria-hidden="true"><img class="poster" [src]="e.poster" alt=""></a>
+    <div class="proximo-cuerpo">
+      <p class="cuenta-atras">{{ cuentaAtras(e.fechaEstreno) }}</p>
+      <h2>{{ e.titulo }}</h2>
+      <p class="proximo-meta"><span>{{ formatearFecha(e.fechaEstreno) }}</span><span>{{ e.genero }}</span><span>{{ e.duracion }}</span></p>
+      <p class="proximo-sinopsis">{{ e.sinopsis }}</p>
+      <button type="button" class="btn btn-primary btn-lg" (click)="verDetalles(e)">Ver tráiler</button>
+    </div>
+  </article>
+
+  <!-- Calendario por mes -->
   <section class="mes" *ngFor="let mes of mesesOrdenados" [attr.aria-label]="mes">
-    <h2 class="mes-titulo">{{ mes }}</h2>
+    <h2 class="mes-titulo">{{ partesMes(mes).nombre }} <span>{{ partesMes(mes).anio }}</span></h2>
 
     <div class="estrenos">
       <article class="estreno" *ngFor="let estreno of estrenosPorMes[mes]">
-        <a class="peli-marco" appViajaPoster (click)="verDetalles(estreno)" (keydown.enter)="verDetalles(estreno)" tabindex="0" role="link" [attr.aria-label]="'Ver ' + estreno.titulo">
+        <a class="peli-marco" appViajaPoster (click)="verDetalles(estreno)" (keydown.enter)="verDetalles(estreno)" tabindex="0" role="link"
+           [attr.aria-label]="estreno.titulo + ', se estrena el ' + formatearFecha(estreno.fechaEstreno)">
           <img class="poster" [src]="estreno.poster" alt="" loading="lazy">
+          <span class="hoja-dia" aria-hidden="true"><small>{{ diaSemana(estreno.fechaEstreno) }}</small>{{ diaDelMes(estreno.fechaEstreno) }}</span>
         </a>
-        <div class="estreno-cuerpo">
-          <p class="estreno-fecha">{{ formatearFecha(estreno.fechaEstreno) }}</p>
-          <h3>{{ estreno.titulo }}</h3>
-          <p class="estreno-meta">{{ estreno.genero }}, {{ estreno.duracion }}<br>Dirige {{ estreno.director }}</p>
-          <p class="estreno-sinopsis">{{ estreno.sinopsis | slice:0:140 }}{{ (estreno.sinopsis || '').length > 140 ? '…' : '' }}</p>
-          <button type="button" class="btn btn-outline-secondary" (click)="verDetalles(estreno)">Ver tráiler y detalles</button>
-        </div>
+        <h3 class="peli-titulo">{{ estreno.titulo }}</h3>
+        <p class="peli-datos"><span>{{ estreno.genero }}, {{ estreno.duracion }}</span></p>
       </article>
     </div>
   </section>
-  </div>
 
   <div class="vacio-c" *ngIf="estrenos.length === 0">
     <h2>Aún no hay estrenos anunciados</h2>

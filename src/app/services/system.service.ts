@@ -437,11 +437,11 @@ export class SystemService {
     if (diffMins < 1) {
       return 'Hace un momento';
     } else if (diffMins < 60) {
-      return `Hace ${diffMins} minutos`;
+      return `Hace ${diffMins} ${diffMins === 1 ? 'minuto' : 'minutos'}`;
     } else if (diffHours < 24) {
-      return `Hace ${diffHours} horas`;
+      return `Hace ${diffHours} ${diffHours === 1 ? 'hora' : 'horas'}`;
     } else if (diffDays < 7) {
-      return `Hace ${diffDays} días`;
+      return `Hace ${diffDays} ${diffDays === 1 ? 'día' : 'días'}`;
     } else {
       return date.toLocaleDateString('es-ES');
     }

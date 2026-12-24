@@ -485,7 +485,6 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
       };
     } else {
       console.log('✅ Productos encontrados:', barStats.totalProductos);
-      const ventasReales = barStats.ventasSimuladasBar || [];
       const productosPopulares = barStats.productosPopularesBar || [];
       
       this.barStatsCache = {
@@ -495,8 +494,8 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
         categorias: barStats.totalCategorias,
         precioPromedio: barStats.precioPromedio,
         productoMasPopular: productosPopulares[0]?.nombre || 'Sin datos de ventas',
-        ventasSimuladas: ventasReales.length,
-        ingresoSimulado: ventasReales.reduce((sum, v) => sum + v.total, 0),
+        ventasSimuladas: barStats.tendenciasBar?.ventasUltimos30Dias ?? 0,
+        ingresoSimulado: barStats.tendenciasBar?.ingresoUltimos30Dias ?? 0,
         datosReales: barStats.totalProductos > 0,
         mensaje: barStats.totalProductos > 0 ? 'Datos del bar disponibles' : 'Sin productos'
       };
@@ -830,11 +829,11 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
     if (diffMins < 1) {
       return 'Hace un momento';
     } else if (diffMins < 60) {
-      return `Hace ${diffMins} minutos`;
+      return `Hace ${diffMins} ${diffMins === 1 ? 'minuto' : 'minutos'}`;
     } else if (diffHours < 24) {
-      return `Hace ${diffHours} horas`;
+      return `Hace ${diffHours} ${diffHours === 1 ? 'hora' : 'horas'}`;
     } else if (diffDays < 7) {
-      return `Hace ${diffDays} días`;
+      return `Hace ${diffDays} ${diffDays === 1 ? 'día' : 'días'}`;
     } else {
       return fechaObj.toLocaleDateString('es-ES');
     }

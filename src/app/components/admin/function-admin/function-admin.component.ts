@@ -35,7 +35,7 @@ export class FunctionAdminComponent implements OnInit {
   // Filtros
   filtroFecha: string = '';
   filtroSala: string = '';
-  salas: string[] = ['Sala 1', 'Sala 2', 'Sala 3', 'Sala VIP', 'Sala IMAX', 'Sala Premium'];
+  salas: string[] = ['Sala 1', 'Sala 2', 'Sala 3', 'Sala 4', 'Sala 5', 'Sala VIP', 'Sala IMAX', 'Sala Premium'];
   formatos: string[] = ['2D', '3D', 'IMAX', '4DX', 'ScreenX'];
 
   constructor(
@@ -272,11 +272,13 @@ export class FunctionAdminComponent implements OnInit {
       filtradas = filtradas.filter(f => f.sala === this.filtroSala);
     }
 
-    // Ordenar por fecha y hora
+    // Primero las que vienen, de la más cercana a la más lejana; después las finalizadas, la más reciente arriba
+    const ahora = Date.now();
+    const inicio = (f: FuncionCine) => new Date(`${f.fecha}T${f.hora}`).getTime();
     filtradas.sort((a, b) => {
-      const fechaA = new Date(`${a.fecha}T${a.hora}`);
-      const fechaB = new Date(`${b.fecha}T${b.hora}`);
-      return fechaA.getTime() - fechaB.getTime();
+      const ta = inicio(a), tb = inicio(b);
+      if ((ta < ahora) !== (tb < ahora)) return ta < ahora ? 1 : -1;
+      return ta < ahora ? tb - ta : ta - tb;
     });
 
     this.funcionesFiltradas = filtradas;

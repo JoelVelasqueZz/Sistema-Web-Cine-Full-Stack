@@ -37,40 +37,48 @@
     </p>
   </div>
 
-  <div class="rejilla" *ngIf="productos && productos.length > 0">
-    <article class="producto" *ngFor="let producto of productos" [class.combo]="esCombo(producto)" [class.agotado]="!producto.disponible">
-      <a class="imagen" (click)="verProducto(producto.id)" (keydown.enter)="verProducto(producto.id)" tabindex="0" role="link" [attr.aria-label]="'Ver ' + producto.nombre">
-        <img appImagen [src]="producto.imagen || 'parky.svg'" [class.sin-imagen]="!producto.imagen" [alt]="producto.nombre" loading="lazy">
-        <span class="etiqueta" *ngIf="tieneDescuento(producto)">Oferta</span>
+  <section class="grupo" *ngFor="let grupo of grupos" [attr.aria-label]="grupo.titulo || null">
+    <h2 class="grupo-t" *ngIf="grupo.titulo">{{ grupo.titulo }}</h2>
+
+    <div class="rejilla" [class.de-combos]="grupo.combos">
+      <!-- Cada producto tiñe su tarjeta: el color sale de su propia foto -->
+      <article class="producto" *ngFor="let producto of grupo.productos" [class.combo]="esCombo(producto)" [class.agotado]="!producto.disponible"
+               [appTono]="producto.imagen">
+        <a class="imagen" (click)="verProducto(producto.id)" (keydown.enter)="verProducto(producto.id)" tabindex="0" role="link" [attr.aria-label]="'Ver ' + producto.nombre">
+          <img appImagen [src]="producto.imagen || 'parky.svg'" [class.sin-imagen]="!producto.imagen" [alt]="producto.nombre" loading="lazy">
+        </a>
+        <span class="etiqueta" *ngIf="producto.disponible && tieneDescuento(producto)">Ahorras {{ producto.descuento | currency:'USD':'symbol':'1.2-2' }}</span>
         <span class="etiqueta etiqueta-gris" *ngIf="!producto.disponible">Agotado</span>
-      </a>
 
-      <div class="cuerpo">
-        <h2 class="nombre" (click)="verProducto(producto.id)">{{ producto.nombre }}</h2>
-        <p class="detalle" *ngIf="esCombo(producto)">{{ producto.combo_items?.length || 0 }} productos incluidos</p>
-        <p class="detalle" *ngIf="!esCombo(producto) && tieneOpciones(producto)">Con opciones de tamaño o extras</p>
+        <div class="cuerpo">
+          <h3 class="nombre" (click)="verProducto(producto.id)">{{ producto.nombre }}</h3>
+          <ul class="incluye" *ngIf="esCombo(producto) && producto.combo_items?.length">
+            <li *ngFor="let item of producto.combo_items">{{ item.item_nombre }}</li>
+          </ul>
+          <p class="detalle" *ngIf="!esCombo(producto) && tieneOpciones(producto)">{{ resumenOpciones(producto) }}</p>
 
-        <div class="pie">
-          <p class="precio">
-            <span *ngIf="!tieneDescuento(producto)">{{ producto.precio | currency:'USD':'symbol':'1.2-2' }}</span>
-            <ng-container *ngIf="tieneDescuento(producto)">
-              <s>{{ getPrecioOriginal(producto) | currency:'USD':'symbol':'1.2-2' }}</s>
-              <span>{{ getPrecioConDescuento(producto) | currency:'USD':'symbol':'1.2-2' }}</span>
+          <div class="pie">
+            <p class="precio">
+              <ng-container *ngIf="tieneDescuento(producto); else normal">
+                <span>{{ getPrecioConDescuento(producto) | currency:'USD':'symbol':'1.2-2' }}</span>
+                <s>{{ getPrecioOriginal(producto) | currency:'USD':'symbol':'1.2-2' }}</s>
+              </ng-container>
+              <ng-template #normal><span>{{ producto.precio | currency:'USD':'symbol':'1.2-2' }}</span></ng-template>
+            </p>
+
+            <ng-container *ngIf="producto.disponible">
+              <button *ngIf="!tieneOpciones(producto) && !esCombo(producto)" class="btn btn-primary" appAlCarrito
+                      (click)="agregarAlCarrito(producto, $event)">
+                {{ estaEnCarrito(producto) ? 'En carrito (' + getCantidadEnCarrito(producto) + ')' : 'Agregar' }}
+              </button>
+              <button *ngIf="tieneOpciones(producto) || esCombo(producto)" class="btn elegir" [class.btn-primary]="esCombo(producto)"
+                      (click)="verProducto(producto.id)">{{ esCombo(producto) ? 'Ver combo' : 'Elegir' }}</button>
             </ng-container>
-          </p>
-
-          <ng-container *ngIf="producto.disponible">
-            <button *ngIf="!tieneOpciones(producto) && !esCombo(producto)" class="btn btn-primary" appAlCarrito
-                    (click)="agregarAlCarrito(producto, $event)">
-              {{ estaEnCarrito(producto) ? 'En carrito (' + getCantidadEnCarrito(producto) + ')' : 'Agregar' }}
-            </button>
-            <button *ngIf="tieneOpciones(producto) || esCombo(producto)" class="btn btn-outline-secondary"
-                    (click)="verProducto(producto.id)">Personalizar</button>
-          </ng-container>
+          </div>
         </div>
-      </div>
-    </article>
-  </div>
+      </article>
+    </div>
+  </section>
 
   <div class="vacio-c" *ngIf="cargando"><div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div></div>
 

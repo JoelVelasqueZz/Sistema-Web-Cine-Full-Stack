@@ -68,7 +68,7 @@
         <h3 class="peli-titulo"><a [routerLink]="['/movie', x.pelicula.id]">{{ x.pelicula.titulo }}</a></h3>
         <p class="peli-datos"><span>{{ x.pelicula.genero }}</span><span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i>{{ x.pelicula.rating | number:'1.1-1' }}</span></p>
         <div class="horas" *ngIf="x.horas.length">
-          <a class="hora" *ngFor="let f of x.horas" [routerLink]="['/ticket-purchase', x.pelicula.id]" [queryParams]="{ funcion: f.id }"
+          <a class="hora" *ngFor="let f of x.horas | slice:0:6" [routerLink]="['/ticket-purchase', x.pelicula.id]" [queryParams]="{ funcion: f.id }"
              [attr.aria-label]="x.pelicula.titulo + ' a las ' + (f.hora | slice:0:5) + ', ' + f.formato">{{ f.hora | slice:0:5 }}</a>
         </div>
       </article>

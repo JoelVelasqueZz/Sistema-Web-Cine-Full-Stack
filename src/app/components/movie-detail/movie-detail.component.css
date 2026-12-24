@@ -14,7 +14,8 @@
 .ficha-datos { display: flex; flex-wrap: wrap; gap: 1.25rem 3rem; margin: 2.5rem 0 0; }
 .ficha-datos dt { color: var(--sala-tenue); font-size: .92rem; font-weight: 450; margin-bottom: 3px; }
 .ficha-datos dd { margin: 0; font-weight: 600; color: #fff; }
-.estudio { display: block; height: 30px; width: auto; max-width: 130px; object-fit: contain; }
+/* Los logos vienen en negro o a color: la placa blanca los mantiene legibles sobre cualquier tono de sala */
+.estudio { display: block; box-sizing: border-box; height: 40px; width: auto; max-width: 150px; margin-top: .3rem; padding: 7px 11px; border-radius: 8px; background: #fff; object-fit: contain; }
 
 @media (min-width: 1000px) { :host > .ficha { margin-inline: max(1.5rem, calc((100% - 1592px) / 2)); } .ficha-poster { max-height: calc(100vh - 180px); object-position: 50% 20%; } }
 .bloque { margin-bottom: var(--s-6); }

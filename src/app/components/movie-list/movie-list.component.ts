@@ -4,6 +4,8 @@ import { Pelicula, MovieService } from '../../services/movie.service';
 import { AuthService } from '../../services/auth.service';
 import { UserService } from '../../services/user.service';
 import { ToastService } from '../../services/toast.service';
+import { FunctionService, FuncionCine } from '../../services/function.service';
+import { diasHasta } from '../../utils/fechas';
 
 @Component({
   selector: 'app-movie-list',
@@ -16,6 +18,9 @@ export class MovieListComponent implements OnInit {
   peliculasOriginales: Pelicula[] = [];
   peliculasFiltradas: Pelicula[] = [];
   filtroActivo: string = 'ninguno';
+
+  /** Próximas horas de cada película en su primer día con funciones. */
+  horarios: { [peliculaId: number]: { dia: string; horas: FuncionCine[] } } = {};
   
   generoSeleccionado: string = 'todos';
   generosDisponibles: string[] = [];
@@ -34,12 +39,54 @@ export class MovieListComponent implements OnInit {
     private route: ActivatedRoute,
     public authService: AuthService,
     private userService: UserService,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private functionService: FunctionService
   ) {}
 
   ngOnInit(): void {
     this.cargarPeliculas();
+    this.cargarHorarios();
     this.verificarParametrosURL();
+  }
+
+  /** Llegadas a la cartelera en los últimos 10 días. Se destacan arriba mientras no haya filtros. */
+  get estrenosSemana(): Pelicula[] {
+    if (this.hayFiltrosActivos()) return [];
+    return this.peliculas.filter(p => { const d = diasHasta(p.fechaEstreno); return d <= 0 && d > -10; }).slice(0, 2);
+  }
+
+  get resto(): Pelicula[] {
+    const arriba = this.estrenosSemana;
+    return this.peliculas.filter(p => !arriba.includes(p));
+  }
+
+  porId(_: number, p: Pelicula): number {
+    return p.id ?? p.idx ?? 0;
+  }
+
+  private cargarHorarios(): void {
+    this.functionService.getAllFunctions().subscribe({
+      next: funciones => {
+        const ahora = Date.now();
+        const proximas = funciones
+          .filter(f => f.activo !== false && new Date(`${f.fecha}T${f.hora}`).getTime() > ahora)
+          .sort((a, b) => `${a.fecha}T${a.hora}`.localeCompare(`${b.fecha}T${b.hora}`));
+        this.horarios = {};
+        for (const f of proximas) {
+          const h = (this.horarios[f.peliculaId] ??= { dia: f.fecha, horas: [] });
+          if (h.dia === f.fecha) h.horas.push(f);
+        }
+      },
+      error: () => (this.horarios = {})   // la cartelera funciona igual sin horarios
+    });
+  }
+
+  nombreDia(iso: string): string {
+    const d = diasHasta(iso);
+    if (d === 0) return 'Hoy';
+    if (d === 1) return 'Mañana';
+    const nombre = new Date(iso + 'T12:00:00').toLocaleDateString('es-EC', { weekday: 'long' });
+    return nombre.charAt(0).toUpperCase() + nombre.slice(1);
   }
 
   cargarPeliculas(): void {

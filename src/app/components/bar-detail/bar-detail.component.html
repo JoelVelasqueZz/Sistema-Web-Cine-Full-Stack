@@ -2,7 +2,7 @@
   <a class="volver" (click)="volverALista()" tabindex="0" role="link" (keydown.enter)="volverALista()"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver al bar</a>
 
   <div class="detalle">
-    <div class="detalle-img" [class.combo]="producto.es_combo">
+    <div class="detalle-img" [class.combo]="producto.es_combo" [appTono]="producto.imagen">
       <img appImagen [src]="producto.imagen" [alt]="producto.nombre" [class.agotado]="!producto.disponible">
       <span class="sello mal etiqueta-agotado" *ngIf="!producto.disponible">No disponible</span>
     </div>

@@ -913,24 +913,23 @@ UNION ALL
 --
 
 CREATE VIEW public.vista_estadisticas_usuarios AS
- SELECT u.id,
+SELECT u.id,
     u.nombre,
     u.email,
     u.fecha_registro,
     COALESCE(pu.puntos_actuales, 0) AS puntos_actuales,
-    count(DISTINCT f.id) AS total_favoritas,
-    count(DISTINCT h.id) AS total_historial,
-    count(DISTINCT o.id) AS total_compras,
-    COALESCE(sum(o.total), (0)::numeric) AS total_gastado,
-    count(DISTINCT r.referido_id) AS total_referidos
-   FROM (((((public.usuarios u
-     LEFT JOIN public.puntos_usuario pu ON ((u.id = pu.usuario_id)))
-     LEFT JOIN public.favoritas f ON ((u.id = f.usuario_id)))
-     LEFT JOIN public.historial h ON ((u.id = h.usuario_id)))
-     LEFT JOIN public.ordenes o ON (((u.id = o.usuario_id) AND ((o.estado)::text = 'completada'::text))))
-     LEFT JOIN public.referidos r ON ((u.id = r.referidor_id)))
-  GROUP BY u.id, u.nombre, u.email, u.fecha_registro, pu.puntos_actuales
-  ORDER BY COALESCE(sum(o.total), (0)::numeric) DESC;
+    (SELECT count(*) FROM public.favoritas f WHERE f.usuario_id = u.id) AS total_favoritas,
+    (SELECT count(*) FROM public.historial h WHERE h.usuario_id = u.id) AS total_historial,
+    COALESCE(o.compras, 0::bigint) AS total_compras,
+    COALESCE(o.gastado, 0::numeric) AS total_gastado,
+    (SELECT count(DISTINCT r.referido_id) FROM public.referidos r WHERE r.referidor_id = u.id) AS total_referidos
+FROM public.usuarios u
+LEFT JOIN public.puntos_usuario pu ON pu.usuario_id = u.id
+LEFT JOIN (
+    SELECT usuario_id, count(*) AS compras, sum(total) AS gastado
+    FROM public.ordenes WHERE estado = 'completada' GROUP BY usuario_id
+) o ON o.usuario_id = u.id
+ORDER BY COALESCE(o.gastado, 0::numeric) DESC;
 
 
 --
@@ -938,20 +937,23 @@ CREATE VIEW public.vista_estadisticas_usuarios AS
 --
 
 CREATE VIEW public.vista_peliculas_populares AS
- SELECT p.id,
+SELECT p.id,
     p.titulo,
     p.genero,
     p.rating,
-    count(oip.id) AS total_entradas_vendidas,
-    sum(oip.subtotal) AS ingresos_generados,
-    count(DISTINCT o.usuario_id) AS usuarios_unicos,
-    avg(oip.precio_unitario) AS precio_promedio
-   FROM (((public.peliculas p
-     LEFT JOIN public.funciones_cine fc ON ((p.id = fc.pelicula_id)))
-     LEFT JOIN public.orden_items_peliculas oip ON ((fc.id = oip.funcion_id)))
-     LEFT JOIN public.ordenes o ON (((oip.orden_id = o.id) AND ((o.estado)::text = 'completada'::text))))
-  GROUP BY p.id, p.titulo, p.genero, p.rating
-  ORDER BY (count(oip.id)) DESC NULLS LAST;
+    COALESCE(sum(v.cantidad), 0::bigint) AS total_entradas_vendidas,
+    sum(v.subtotal) AS ingresos_generados,
+    count(DISTINCT v.usuario_id) AS usuarios_unicos,
+    avg(v.precio_unitario) AS precio_promedio
+FROM public.peliculas p
+LEFT JOIN (
+    SELECT fc.pelicula_id, oip.cantidad, oip.subtotal, oip.precio_unitario, o.usuario_id
+    FROM public.orden_items_peliculas oip
+    JOIN public.ordenes o ON o.id = oip.orden_id AND o.estado = 'completada'
+    JOIN public.funciones_cine fc ON fc.id = oip.funcion_id
+) v ON v.pelicula_id = p.id
+GROUP BY p.id, p.titulo, p.genero, p.rating
+ORDER BY COALESCE(sum(v.cantidad), 0::bigint) DESC;
 
 
 --
@@ -959,20 +961,23 @@ CREATE VIEW public.vista_peliculas_populares AS
 --
 
 CREATE VIEW public.vista_productos_bar_populares AS
- SELECT pb.id,
+SELECT pb.id,
     pb.nombre,
     pb.categoria,
     pb.precio,
     pb.es_combo,
-    count(oib.id) AS veces_vendido,
-    sum(oib.cantidad) AS cantidad_total_vendida,
-    sum(oib.subtotal) AS ingresos_generados,
-    avg(oib.precio_unitario) AS precio_promedio_venta
-   FROM ((public.productos_bar pb
-     LEFT JOIN public.orden_items_bar oib ON ((pb.id = oib.producto_id)))
-     LEFT JOIN public.ordenes o ON (((oib.orden_id = o.id) AND ((o.estado)::text = 'completada'::text))))
-  GROUP BY pb.id, pb.nombre, pb.categoria, pb.precio, pb.es_combo
-  ORDER BY (count(oib.id)) DESC NULLS LAST;
+    count(v.id) AS veces_vendido,
+    sum(v.cantidad) AS cantidad_total_vendida,
+    sum(v.subtotal) AS ingresos_generados,
+    avg(v.precio_unitario) AS precio_promedio_venta
+FROM public.productos_bar pb
+LEFT JOIN (
+    SELECT oib.id, oib.producto_id, oib.cantidad, oib.subtotal, oib.precio_unitario
+    FROM public.orden_items_bar oib
+    JOIN public.ordenes o ON o.id = oib.orden_id AND o.estado = 'completada'
+) v ON v.producto_id = pb.id
+GROUP BY pb.id, pb.nombre, pb.categoria, pb.precio, pb.es_combo
+ORDER BY count(v.id) DESC;
 
 
 --

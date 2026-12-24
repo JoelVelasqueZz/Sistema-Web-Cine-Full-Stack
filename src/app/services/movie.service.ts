@@ -61,36 +61,8 @@ export class MovieService {
     ]
   };
 
-  private proximosEstrenos: ProximoEstreno[] = [
-    {
-      id: 1,
-      idx: 1, // 🆕 AGREGAR idx
-      titulo: "Kayara: La Princesa Inca",
-      sinopsis: "Una épica aventura que narra la historia de Kayara, una valiente princesa inca que debe salvar su reino de una amenaza ancestral.",
-      poster: "assets/movies/kayara.png",
-      fechaEstreno: "2025-06-06",
-      estudio: "assets/studios/paramount.png",
-      genero: "Aventura",
-      director: "Carlos López Estrada",
-      trailer: "rDX5wVVBW4Y",
-      duracion: "2h 10min",
-      actores: ["Yalitza Aparicio", "Oscar Isaac", "Stephanie Beatriz", "John Leguizamo"]
-    },
-    {
-      id: 2,
-      idx: 2, // 🆕 AGREGAR idx
-      titulo: "Elio",
-      sinopsis: "Elio, un niño soñador y fanático del espacio, es confundido accidentalmente con el representante intergaláctico de la Tierra.",
-      poster: "assets/movies/elio.png",
-      fechaEstreno: "2025-06-13",
-      estudio: "assets/studios/disney.png",
-      genero: "Animación",
-      director: "Adrian Molina",
-      trailer: "QkA4XR5GUos",
-      duracion: "1h 35min",
-      actores: ["Yonas Kibreab", "Zoe Saldaña", "Remy Edgerly", "Brad Garrett"]
-    }
-  ];
+  // Sin datos de respaldo: si la API falla es mejor decirlo que anunciar estrenos que ya pasaron
+  private proximosEstrenos: ProximoEstreno[] = [];
 
   private seatMaps: { [salaId: string]: SeatMap } = {
     'Sala 1 - IMAX': {

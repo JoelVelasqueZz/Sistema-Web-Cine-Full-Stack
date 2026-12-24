@@ -3,6 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { MovieService, ProximoEstreno } from '../../services/movie.service'; // 🔧 USAR INTERFAZ DEL SERVICE
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { AuthService } from '../../services/auth.service';
+import { diasHasta, soloDia } from '../../utils/fechas';
 import { ToastService } from '../../services/toast.service';
 
 @Component({
@@ -91,16 +92,12 @@ export class ComingSoonDetailComponent implements OnInit {
 
   calcularDiasRestantes(): void {
     if (this.estreno) {
-      const fechaEstreno = new Date(this.estreno.fechaEstreno);
-      const hoy = new Date();
-      const diferencia = fechaEstreno.getTime() - hoy.getTime();
-      this.diasRestantes = Math.ceil(diferencia / (1000 * 60 * 60 * 24));
+      this.diasRestantes = diasHasta(this.estreno.fechaEstreno);
     }
   }
 
   formatearFecha(fecha: string): string {
-    const fechaObj = new Date(fecha);
-    return fechaObj.toLocaleDateString('es-ES', {
+    return soloDia(fecha).toLocaleDateString('es-ES', {
       weekday: 'long',
       day: 'numeric',
       month: 'long',

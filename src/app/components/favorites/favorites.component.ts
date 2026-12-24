@@ -183,7 +183,7 @@ export class FavoritesComponent implements OnInit {
     if (diffDays === 0) return 'Hoy';
     if (diffDays === 1) return 'Ayer';
     if (diffDays < 7) return `Hace ${diffDays} días`;
-    if (diffDays < 30) return `Hace ${Math.floor(diffDays / 7)} semanas`;
-    return `Hace ${Math.floor(diffDays / 30)} meses`;
+    if (diffDays < 30) return diffDays < 14 ? 'Hace 1 semana' : `Hace ${Math.floor(diffDays / 7)} semanas`;
+    return diffDays < 60 ? 'Hace 1 mes' : `Hace ${Math.floor(diffDays / 30)} meses`;
   }
 }

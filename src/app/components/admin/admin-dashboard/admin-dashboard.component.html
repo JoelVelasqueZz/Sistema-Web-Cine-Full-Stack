@@ -60,7 +60,7 @@
       <div><dt>Productos</dt><dd>{{ getBarStats().totalProductos }}<small>{{ getBarStats().productosDisponibles }} disponibles</small></dd></div>
       <div><dt>Combos</dt><dd>{{ getBarStats().combosEspeciales }}</dd></div>
       <div><dt>Precio promedio</dt><dd>{{ getBarStats().precioPromedio | currency:'USD' }}</dd></div>
-      <div><dt>Ventas del bar</dt><dd>{{ getBarStats().ventasSimuladas }}<small>{{ getBarStats().ingresoSimulado | currency:'USD':'symbol':'1.0-0' }}</small></dd></div>
+      <div><dt>Ventas en 30 días</dt><dd>{{ getBarStats().ventasSimuladas }}<small>{{ getBarStats().ingresoSimulado | currency:'USD':'symbol':'1.0-0' }}</small></dd></div>
     </dl>
   </section>
 
@@ -73,7 +73,7 @@
         <thead><tr><th>Producto</th><th class="num">Ventas</th><th class="num">Ingresos</th></tr></thead>
         <tbody>
           <tr *ngFor="let producto of getTopBarProducts()">
-            <td>{{ producto.nombre }}<small>{{ producto.categoria }}{{ producto.esCombo ? ', combo' : '' }}</small></td>
+            <td>{{ producto.nombre }}<small>{{ producto.categoria }}</small></td>
             <td class="num">{{ producto.ventas }}</td>
             <td class="num">{{ producto.ingresos | currency:'USD' }}</td>
           </tr>

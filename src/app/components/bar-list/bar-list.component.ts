@@ -6,6 +6,16 @@ import { ToastService } from '../../services/toast.service';
 import { CartService } from '../../services/cart.service';
 import { Subscription } from 'rxjs';
 
+interface GrupoBar { titulo: string; combos: boolean; productos: ProductoBar[]; }
+
+/** Orden de la carta cuando no hay filtros. Una categoría nueva sale al final con su propio nombre. */
+const SECCIONES: [string, string[]][] = [
+  ['Combos', ['combos']],
+  ['Canguil y snacks', ['snacks', 'palomitas']],
+  ['Bebidas', ['bebidas']],
+  ['Dulces y helados', ['dulces', 'helados']]
+];
+
 @Component({
   selector: 'app-bar-list',
   standalone: false,
@@ -17,6 +27,7 @@ export class BarListComponent implements OnInit, OnDestroy {
   productos: ProductoBar[] = [];
   productosOriginales: ProductoBar[] = [];
   productosFiltrados: ProductoBar[] = [];
+  grupos: GrupoBar[] = [];
   filtroActivo: string = 'ninguno';
   
   categoriaSeleccionada: string = 'Todas';
@@ -153,7 +164,32 @@ export class BarListComponent implements OnInit, OnDestroy {
   }
   
   this.productosFiltrados = [...this.productos];
+  this.agrupar();
 }
+
+  /** Sin filtros la carta se lee por secciones; al filtrar u ordenar es una sola lista. */
+  private agrupar(): void {
+    if (this.categoriaSeleccionada !== 'Todas' || this.filtroActivo !== 'ninguno') {
+      const lista = this.productos;
+      this.grupos = lista.length ? [{ titulo: '', combos: lista.every(p => p.es_combo), productos: lista }] : [];
+      return;
+    }
+    const secciones = new Map<string, ProductoBar[]>(SECCIONES.map(([titulo]) => [titulo, []]));
+    for (const p of this.productos) {
+      const categoria = (p.categoria || 'otros').toLowerCase();
+      const titulo = SECCIONES.find(([, categorias]) => categorias.includes(categoria))?.[0]
+        ?? categoria.charAt(0).toUpperCase() + categoria.slice(1);
+      secciones.set(titulo, [...(secciones.get(titulo) || []), p]);
+    }
+    this.grupos = [...secciones].filter(([, productos]) => productos.length)
+      .map(([titulo, productos]) => ({ titulo, combos: productos.every(p => p.es_combo), productos }));
+  }
+
+  /** «4 tamaños» o «3 extras», para saber qué se puede elegir antes de entrar. */
+  resumenOpciones(p: ProductoBar): string {
+    const cuenta = (n: number | undefined, uno: string, varios: string) => n ? `${n} ${n === 1 ? uno : varios}` : '';
+    return [cuenta(p.tamanos?.length, 'tamaño', 'tamaños'), cuenta(p.extras?.length, 'extra', 'extras')].filter(Boolean).join(' y ');
+  }
 
   /**
    * Aplicar filtro de ordenamiento
