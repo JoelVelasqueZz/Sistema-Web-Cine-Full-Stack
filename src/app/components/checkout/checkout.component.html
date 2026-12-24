@@ -6,7 +6,7 @@
     <span aria-current="page">Pago</span>
   </nav>
 
-  <div class="pagina-titulo"><h1 class="h2">Finalizar compra</h1></div>
+  <div class="pagina-titulo"><h1>Finalizar compra</h1></div>
 
   <p class="text-muted" *ngIf="inicializandoCheckout" aria-busy="true">Preparando tu compra…</p>
 
@@ -17,7 +17,7 @@
 
       <!-- Puntos -->
       <section class="bloque" *ngIf="userPoints > 0" aria-labelledby="t-puntos">
-        <h2 class="h4" id="t-puntos">Usar tus puntos</h2>
+        <h2 id="t-puntos">Usar tus puntos</h2>
         <p class="text-muted mb-2">Tienes <b class="puntos">{{ userPoints }}</b> puntos. 100 puntos equivalen a $1.00 de descuento; puedes usar hasta {{ getMaxPointsToUse() }} en esta compra.</p>
 
         <div class="puntos-fila" *ngIf="!usandoPuntos">
@@ -34,13 +34,13 @@
         </p>
 
         <div class="puntos-ok" *ngIf="usandoPuntos">
-          <p class="mb-0"><b>{{ puntosAUsar }} puntos aplicados</b> · descuento de {{ descuentoPuntos | currency:'USD' }}</p>
+          <p class="mb-0"><b>{{ puntosAUsar }} puntos aplicados</b>, descuento de {{ descuentoPuntos | currency:'USD' }}</p>
           <button type="button" class="quitar" (click)="quitarPuntos()">Quitar</button>
         </div>
       </section>
 
       <form (ngSubmit)="procesarPago()" #checkoutForm="ngForm" class="bloque" aria-labelledby="t-datos">
-        <h2 class="h4" id="t-datos">Tus datos</h2>
+        <h2 id="t-datos">Tus datos</h2>
 
         <div class="campos">
           <div>
@@ -57,7 +57,7 @@
           </div>
         </div>
 
-        <h2 class="h4 mt-4" id="t-pago">Método de pago</h2>
+        <h2 class="t-pago" id="t-pago">Método de pago</h2>
         <div class="metodos" role="radiogroup" aria-labelledby="t-pago">
           <label class="metodo" [class.on]="datosCheckout.metodoPago === 'tarjeta'" for="tarjeta">
             <input class="form-check-input" type="radio" name="metodoPago" id="tarjeta" value="tarjeta" [(ngModel)]="datosCheckout.metodoPago">
@@ -139,21 +139,21 @@
 
     <!-- Resumen -->
     <aside class="resumen sala" aria-label="Resumen del pedido">
-      <h2 class="h3">Tu pedido</h2>
+      <h2>Tu pedido</h2>
 
       <ul class="items">
         <li *ngFor="let cartItem of cartItems">
           <div>
             <ng-container *ngIf="cartItem.tipo === 'pelicula' && cartItem.pelicula">
               <p class="it-nombre">{{ cartItem.pelicula.titulo }}</p>
-              <p class="it-datos">{{ cartItem.funcion?.sala || 'Sala' }} · {{ (cartItem.funcion?.hora || '') | slice:0:5 }}</p>
+              <p class="it-datos">{{ (cartItem.funcion?.hora || '') | slice:0:5 }}, {{ cartItem.funcion?.sala || 'Sala' }}</p>
               <p class="it-datos">{{ cartItem.cantidad }} entrada{{ cartItem.cantidad > 1 ? 's' : '' }}
-                <span *ngIf="cartItem.precio > (cartItem.funcion?.precio || 0)"> · incluye VIP</span></p>
+                <span *ngIf="cartItem.precio > (cartItem.funcion?.precio || 0)">, incluye VIP</span></p>
             </ng-container>
             <ng-container *ngIf="cartItem.tipo === 'bar' && cartItem.barProduct">
               <p class="it-nombre">{{ getItemDisplayName(cartItem) }}</p>
               <p class="it-datos" *ngIf="getItemDescription(cartItem)">{{ getItemDescription(cartItem) }}</p>
-              <p class="it-datos">Cantidad: {{ cartItem.cantidad }}<span *ngIf="cartItem.barProduct.es_combo"> · Combo</span></p>
+              <p class="it-datos">Cantidad: {{ cartItem.cantidad }}<span *ngIf="cartItem.barProduct.es_combo">, combo</span></p>
             </ng-container>
             <ng-container *ngIf="!cartItem.tipo || (cartItem.tipo !== 'pelicula' && cartItem.tipo !== 'bar')">
               <p class="it-nombre">Artículo</p>
@@ -194,7 +194,7 @@
           <li>100 puntos = $1.00 de descuento.</li>
           <li>En esta compra puedes usar hasta {{ getMaxPointsToUse() }} puntos.</li>
           <li>El descuento se aplica antes de impuestos.</li>
-          <li>500 puntos = $5.00 · 1000 puntos = $10.00.</li>
+          <li>500 puntos son $5.00 y 1000 puntos son $10.00.</li>
         </ul>
       </div>
       <div class="modal-footer">

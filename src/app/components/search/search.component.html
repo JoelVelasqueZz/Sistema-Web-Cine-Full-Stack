@@ -1,7 +1,7 @@
 <section class="pagina">
   <div class="pagina-titulo">
     <div>
-      <h1 class="h2">Resultados para «{{ termino }}»</h1>
+      <h1>Resultados para «{{ termino }}»</h1>
       <p class="subtitulo-c">{{ peliculas.length }} película{{ peliculas.length !== 1 ? 's' : '' }} encontrada{{ peliculas.length !== 1 ? 's' : '' }}</p>
     </div>
   </div>
@@ -9,22 +9,22 @@
   <div class="vacio-c" *ngIf="peliculas.length == 0">
     <h2>No encontramos películas con «{{ termino }}»</h2>
     <p>Revisa la ortografía o prueba con otro título, director o género.</p>
-    <div class="chips" style="justify-content:center">
+    <div class="chips justify-content-center">
       <button class="btn btn-primary" (click)="volverABuscar()">Buscar otra vez</button>
       <a [routerLink]="['/movies']" class="btn btn-outline-secondary">Ver la cartelera</a>
     </div>
   </div>
 
   <div class="rejilla-posters" *ngIf="peliculas.length > 0">
-    <article class="item" *ngFor="let pelicula of peliculas">
-      <a class="enlace-poster" (click)="verPelicula(pelicula)" (keydown.enter)="verPelicula(pelicula)" tabindex="0" role="link" [attr.aria-label]="'Ver ' + pelicula.titulo">
-        <img class="poster" [src]="pelicula.poster" [alt]="'Póster de ' + pelicula.titulo" loading="lazy">
+    <article class="peli" *ngFor="let pelicula of peliculas">
+      <a class="peli-marco" appViajaPoster (click)="verPelicula(pelicula)" (keydown.enter)="verPelicula(pelicula)" tabindex="0" role="link" [attr.aria-label]="'Ver ' + pelicula.titulo">
+        <img class="poster" [src]="pelicula.poster" alt="" loading="lazy">
       </a>
-      <h2 class="titulo" (click)="verPelicula(pelicula)">{{ pelicula.titulo }}</h2>
-      <p class="datos">{{ pelicula.genero }} · {{ pelicula.anio }}
-        <span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i> {{ pelicula.rating }}</span>
+      <h2 class="peli-titulo">{{ pelicula.titulo }}</h2>
+      <p class="peli-datos"><span>{{ pelicula.genero }}, {{ pelicula.anio }}</span>
+        <span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i>{{ pelicula.rating | number:'1.1-1' }}</span>
       </p>
-      <p class="director">{{ pelicula.director }} · {{ pelicula.duracion }}</p>
+      <p class="peli-nota">Dirige {{ pelicula.director }}</p>
     </article>
   </div>
 

@@ -1,12 +1,12 @@
 <section class="pagina">
 
   <div class="pagina-titulo">
-    <h1 class="h2">Bar <span class="cuenta-total">{{ productos.length || 0 }}</span></h1>
-    <button *ngIf="authService.isAdmin()" class="btn btn-outline-secondary btn-sm" (click)="irAAdminBar()">Administrar bar</button>
+    <h1>Bar <span class="cuenta-total">{{ productos.length || 0 }}</span></h1>
+    <button *ngIf="authService.isAdmin()" class="btn btn-outline-secondary" (click)="irAAdminBar()">Administrar bar</button>
   </div>
 
   <div class="barra-filtros">
-    <div class="categorias" role="group" aria-label="Categoría">
+    <div class="chips deslizable" role="group" aria-label="Categoría">
       <button type="button" class="chip" [class.on]="categoriaSeleccionada === 'Todas'" (click)="filtrarPorCategoria('Todas')">
         Todas <small>{{ contarProductosPorCategoria('Todas') }}</small>
       </button>
@@ -20,7 +20,6 @@
 
     <div class="orden-fila">
       <div class="orden" role="group" aria-label="Ordenar por">
-        <span class="etiqueta-filtro">Ordenar</span>
         <button type="button" [class.on]="filtroActivo === 'precio-menor'" (click)="aplicarFiltro('precio-menor')">Precio menor</button>
         <button type="button" [class.on]="filtroActivo === 'precio-mayor'" (click)="aplicarFiltro('precio-mayor')">Precio mayor</button>
         <button type="button" [class.on]="filtroActivo === 'alfabetico'" (click)="aplicarFiltro('alfabetico')">A–Z</button>
@@ -34,22 +33,19 @@
 
     <p class="resumen" *ngIf="hayFiltrosActivos()">
       {{ productos.length || 0 }} resultados
-      <span *ngIf="filtroActivo !== 'ninguno'">· {{ getNombreFiltro() }}</span>
-      <span *ngIf="categoriaSeleccionada !== 'Todas'">· {{ getNombreCategoria() }}</span>
-      <button type="button" class="btn-link-sutil" (click)="limpiarFiltros()">Quitar filtros</button>
+      <button type="button" class="enlace-sutil" (click)="limpiarFiltros()">Quitar filtros</button>
     </p>
   </div>
 
   <div class="rejilla" *ngIf="productos && productos.length > 0">
-    <article class="producto" *ngFor="let producto of productos" [class.agotado]="!producto.disponible">
+    <article class="producto" *ngFor="let producto of productos" [class.combo]="esCombo(producto)" [class.agotado]="!producto.disponible">
       <a class="imagen" (click)="verProducto(producto.id)" (keydown.enter)="verProducto(producto.id)" tabindex="0" role="link" [attr.aria-label]="'Ver ' + producto.nombre">
-        <img [src]="producto.imagen || 'assets/bar/default.png'" [alt]="producto.nombre" loading="lazy">
+        <img appImagen [src]="producto.imagen || 'parky.svg'" [class.sin-imagen]="!producto.imagen" [alt]="producto.nombre" loading="lazy">
         <span class="etiqueta" *ngIf="tieneDescuento(producto)">Oferta</span>
         <span class="etiqueta etiqueta-gris" *ngIf="!producto.disponible">Agotado</span>
       </a>
 
       <div class="cuerpo">
-        <p class="categoria">{{ producto.categoria }}<span *ngIf="esCombo(producto)"> · Combo</span></p>
         <h2 class="nombre" (click)="verProducto(producto.id)">{{ producto.nombre }}</h2>
         <p class="detalle" *ngIf="esCombo(producto)">{{ producto.combo_items?.length || 0 }} productos incluidos</p>
         <p class="detalle" *ngIf="!esCombo(producto) && tieneOpciones(producto)">Con opciones de tamaño o extras</p>
@@ -64,11 +60,11 @@
           </p>
 
           <ng-container *ngIf="producto.disponible">
-            <button *ngIf="!tieneOpciones(producto) && !esCombo(producto)" class="btn btn-primary btn-sm"
+            <button *ngIf="!tieneOpciones(producto) && !esCombo(producto)" class="btn btn-primary"
                     (click)="agregarAlCarrito(producto, $event)">
               {{ estaEnCarrito(producto) ? 'En carrito (' + getCantidadEnCarrito(producto) + ')' : 'Agregar' }}
             </button>
-            <button *ngIf="tieneOpciones(producto) || esCombo(producto)" class="btn btn-outline-secondary btn-sm"
+            <button *ngIf="tieneOpciones(producto) || esCombo(producto)" class="btn btn-outline-secondary"
                     (click)="verProducto(producto.id)">Personalizar</button>
           </ng-container>
         </div>
@@ -76,9 +72,9 @@
     </article>
   </div>
 
-  <div class="vacio" *ngIf="!productos || productos.length === 0">
-    <h2 class="h3">No hay productos con estos filtros</h2>
-    <p class="text-muted" *ngIf="categoriaSeleccionada !== 'Todas'">No encontramos productos en {{ categoriaSeleccionada }}.</p>
+  <div class="vacio-c" *ngIf="!productos || productos.length === 0">
+    <h2>No hay productos con estos filtros</h2>
+    <p *ngIf="categoriaSeleccionada !== 'Todas'">No encontramos productos en {{ categoriaSeleccionada }}.</p>
     <button class="btn btn-primary" *ngIf="hayFiltrosActivos()" (click)="limpiarFiltros()">Ver todo el bar</button>
   </div>
 </section>
@@ -86,6 +82,6 @@
 <!-- Barra de carrito flotante -->
 <div class="carrito-flotante" *ngIf="cartService.getTotalItems() > 0">
   <button class="btn btn-primary btn-lg" (click)="irAlCarrito()">
-    Ver carrito · {{ cartService.getTotalItems() }} · {{ cartService.getTotal() | currency:'USD':'symbol':'1.2-2' }}
+    Ver carrito ({{ cartService.getTotalItems() }}) <b class="dato">{{ cartService.getTotal() | currency:'USD':'symbol':'1.2-2' }}</b>
   </button>
 </div>

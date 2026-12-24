@@ -1,8 +1,8 @@
-<div class="container mt-4 pf">
+<div class="pagina pf">
   <header class="perfil-cab">
-    <img [src]="currentUser?.avatar" class="perfil-avatar" alt="" (error)="$any($event.target).style.visibility = 'hidden'">
+    <span class="perfil-avatar">{{ (currentUser?.nombre || '?').charAt(0) }}<img *ngIf="currentUser?.avatar" [src]="currentUser?.avatar" alt="" (error)="$any($event.target).style.visibility = 'hidden'"></span>
     <div class="perfil-quien">
-      <h1 class="h2">{{ currentUser?.nombre }}</h1>
+      <h1>{{ currentUser?.nombre }}</h1>
       <p class="perfil-correo">{{ currentUser?.email }}</p>
       <p class="perfil-rol" *ngIf="currentUser?.role">{{ isAdmin() ? 'Administrador' : 'Cliente' }}</p>
     </div>

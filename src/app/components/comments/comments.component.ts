@@ -51,7 +51,8 @@ export class CommentsComponent implements OnInit {
   limit = 10;
 
   // Usuario actual
-  currentUser: any = null;
+  // Se lee al vuelo: al recargar la página la sesión se restaura después de crear este componente
+  get currentUser(): any { return this.authService.getCurrentUser(); }
 
   constructor(
     private commentService: CommentService,
@@ -60,7 +61,6 @@ export class CommentsComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.currentUser = this.authService.getCurrentUser();
     this.nuevoComentario.tipo = this.tipo;
     this.nuevoComentario.pelicula_id = this.peliculaId;
     

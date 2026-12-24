@@ -68,7 +68,10 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
 
   // ==================== CARGAR DATOS ====================
 
+  errorCarga = false;
+
   loadOrders(page: number = 1): void {
+    this.errorCarga = false;
     if (page === 1) {
       this.loading = true;
     } else {
@@ -98,6 +101,7 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
         },
         error: (error) => {
           console.error('❌ Error cargando órdenes:', error);
+          this.errorCarga = page === 1;
           this.loading = false;
           this.loadingMore = false;
           this.toastService.showError('Error al cargar el historial de órdenes');

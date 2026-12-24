@@ -483,7 +483,7 @@ export class AdminConfigComponent implements OnInit {
     const fileName = `configuracion-sistema-parkyfilms-${new Date().toISOString().split('T')[0]}.pdf`;
     doc.save(fileName);
     
-    this.toastService.showSuccess('📄 Configuracion exportada a PDF exitosamente');
+    this.toastService.showSuccess('Configuracion exportada a PDF exitosamente');
 
   } catch (error) {
     console.error('Error al generar PDF de configuracion:', error);

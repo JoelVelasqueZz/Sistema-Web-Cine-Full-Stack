@@ -1,6 +1,6 @@
 <div class="admin">
 
-  <aside class="lateral sala" aria-label="Administración">
+  <aside class="lateral" aria-label="Administración">
     <p class="lateral-titulo">Administración</p>
 
     <nav class="lateral-grupo" aria-label="Contenido">
@@ -32,8 +32,8 @@
   <div class="principal">
     <header class="barra-admin">
       <div>
-        <h1 class="h4">{{ currentSection }}</h1>
-        <p class="barra-sub">{{ authService.getCurrentUserName() }} · {{ getCurrentDateTime() }}</p>
+        <h1>{{ currentSection }}</h1>
+        <p class="barra-sub">{{ authService.getCurrentUserName() }}, {{ getCurrentDateTime() }}</p>
       </div>
       <div class="barra-acciones">
         <button type="button" class="btn btn-outline-secondary btn-sm" (click)="refreshData()" [disabled]="refreshing">

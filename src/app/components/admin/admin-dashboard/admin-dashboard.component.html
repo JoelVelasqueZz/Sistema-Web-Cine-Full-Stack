@@ -73,7 +73,7 @@
         <thead><tr><th>Producto</th><th class="num">Ventas</th><th class="num">Ingresos</th></tr></thead>
         <tbody>
           <tr *ngFor="let producto of getTopBarProducts()">
-            <td>{{ producto.nombre }}<small>{{ producto.categoria }}{{ producto.esCombo ? ' · Combo' : '' }}</small></td>
+            <td>{{ producto.nombre }}<small>{{ producto.categoria }}{{ producto.esCombo ? ', combo' : '' }}</small></td>
             <td class="num">{{ producto.ventas }}</td>
             <td class="num">{{ producto.ingresos | currency:'USD' }}</td>
           </tr>
@@ -122,7 +122,7 @@
       <ul class="actividad" *ngIf="getActividadRecienteCombinada().length > 0 && getActividadRecienteCombinada()[0]?.tipo !== 'sin_actividad'">
         <li *ngFor="let actividad of getActividadRecienteCombinada()">
           <span>{{ actividad.descripcion }}</span>
-          <small>{{ formatActivityDate(actividad.fecha) }}<ng-container *ngIf="actividad.monto"> · {{ actividad.monto | currency:'USD' }}</ng-container></small>
+          <small>{{ formatActivityDate(actividad.fecha) }}<ng-container *ngIf="actividad.monto">, {{ actividad.monto | currency:'USD' }}</ng-container></small>
         </li>
       </ul>
     </section>

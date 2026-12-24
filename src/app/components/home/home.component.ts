@@ -20,7 +20,9 @@ export class HomeComponent implements OnInit, OnDestroy {
   funciones: FuncionCine[] = [];
   proximos: ProximoEstreno[] = [];
   recomendadas: Pelicula[] = [];
-  generos: string[] = [];
+  dias: string[] = [];
+  diaElegido = '';
+  programa: { pelicula: Pelicula; horas: FuncionCine[] }[] = [];
   cargando = true;
   error = false;
 
@@ -55,15 +57,19 @@ export class HomeComponent implements OnInit, OnDestroy {
         return;
       }
       this.peliculas = peliculas;
-      this.funciones = funciones;
+      this.funciones = funciones
+        .filter(f => f.activo !== false && this.inicio(f) > Date.now())
+        .sort((a, b) => this.inicio(a) - this.inicio(b));
       this.proximos = proximos.slice(0, 6);
-      this.generos = [...new Set(peliculas.map(p => p.genero).filter(Boolean))].sort();
 
-      const conFunciones = new Set(funciones.map(f => f.peliculaId));
+      const conFunciones = new Set(this.funciones.map(f => f.peliculaId));
       this.destacadas = [...peliculas]
         .sort((a, b) => Number(conFunciones.has(b.id!)) - Number(conFunciones.has(a.id!)) || b.rating - a.rating)
         .slice(0, 5);
       this.elegir(this.destacadas[0] ?? null);
+
+      this.dias = [...new Set(this.funciones.map(f => this.dia(f)))].slice(0, 7);
+      this.elegirDia(this.dias[0] ?? '');
       this.cargando = false;
     });
     this.subs.push(s);
@@ -74,28 +80,45 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Abre una franja del telón. */
   elegir(p: Pelicula | null): void {
     this.destacada = p;
-    if (!p) {
-      this.funcionesDestacada = [];
+    const propias = p ? this.funciones.filter(f => f.peliculaId === p.id) : [];
+    const primera = propias[0] && this.dia(propias[0]);
+    this.funcionesDestacada = propias.filter(f => this.dia(f) === primera).slice(0, 4);
+  }
+
+  /** Programa de un día: cada película con sus horas. Sin funciones cargadas, muestra la cartelera sola. */
+  elegirDia(dia: string): void {
+    this.diaElegido = dia;
+    if (!dia) {
+      this.programa = this.peliculas.slice(0, 10).map(pelicula => ({ pelicula, horas: [] }));
       return;
     }
-    const hoy = this.hoy();
-    const todas = this.funciones
-      .filter(f => f.peliculaId === p.id && f.activo !== false && f.fecha.substring(0, 10) >= hoy)
-      .sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
-    const primeraFecha = todas[0]?.fecha.substring(0, 10);
-    this.funcionesDestacada = todas.filter(f => f.fecha.substring(0, 10) === primeraFecha).slice(0, 4);
+    this.programa = this.peliculas
+      .map(pelicula => ({
+        pelicula,
+        horas: this.funciones.filter(f => f.peliculaId === pelicula.id && this.dia(f) === dia)
+      }))
+      .filter(x => x.horas.length)
+      .sort((a, b) => b.pelicula.rating - a.pelicula.rating)
+      .slice(0, 10);
   }
 
-  esHoy(f: FuncionCine): boolean {
-    return f.fecha.substring(0, 10) === this.hoy();
+  dia(f: FuncionCine): string {
+    return f.fecha.substring(0, 10);
   }
 
-  etiquetaFecha(f: FuncionCine): string {
-    if (this.esHoy(f)) return 'Hoy';
-    const d = new Date(f.fecha.substring(0, 10) + 'T12:00:00');
-    return d.toLocaleDateString('es-EC', { weekday: 'short', day: 'numeric', month: 'short' });
+  private inicio(f: FuncionCine): number {
+    return new Date(`${this.dia(f)}T${f.hora.substring(0, 5)}`).getTime();
+  }
+
+  /** «Hoy», «Mañana» o el día de la semana. */
+  nombreDia(iso: string): string {
+    if (iso === this.hoy()) return 'Hoy';
+    if (iso === this.hoy(1)) return 'Mañana';
+    const d = new Date(iso + 'T12:00:00').toLocaleDateString('es-EC', { weekday: 'long' });
+    return d.charAt(0).toUpperCase() + d.slice(1);
   }
 
   fechaCorta(iso: string): { dia: string; mes: string } {
@@ -108,16 +131,9 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (id) this.router.navigate(['/movie', id]);
   }
 
-  verProximo(id?: number): void {
-    if (id) this.router.navigate(['/coming-soon', id]);
-  }
-
-  porGenero(genero: string): void {
-    this.router.navigate(['/movies'], { queryParams: { genre: genero } });
-  }
-
-  private hoy(): string {
+  private hoy(masDias = 0): string {
     const d = new Date();
+    d.setDate(d.getDate() + masDias);
     const m = String(d.getMonth() + 1).padStart(2, '0');
     const day = String(d.getDate()).padStart(2, '0');
     return `${d.getFullYear()}-${m}-${day}`;

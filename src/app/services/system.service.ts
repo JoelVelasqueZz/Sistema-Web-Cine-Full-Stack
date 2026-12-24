@@ -134,7 +134,7 @@ export class SystemService {
       }),
       catchError(error => {
         console.error('❌ Error obteniendo alertas:', error);
-        this.toastService.showError('❌ Error al cargar alertas del sistema');
+        this.toastService.showError('Error al cargar alertas del sistema');
         return of({
           data: [],
           pagination: { page: 1, limit: 20, total: 0 }
@@ -163,7 +163,7 @@ export class SystemService {
       }),
       catchError(error => {
         console.error('❌ Error marcando alertas:', error);
-        this.toastService.showError('❌ Error al marcar alertas como revisadas');
+        this.toastService.showError('Error al marcar alertas como revisadas');
         return of({ updatedCount: 0 });
       })
     );
@@ -236,7 +236,7 @@ export class SystemService {
       }),
       catchError(error => {
         console.error('❌ Error obteniendo auditoría:', error);
-        this.toastService.showError('❌ Error al cargar logs de auditoría');
+        this.toastService.showError('Error al cargar logs de auditoría');
         return of({
           data: [],
           pagination: { page: 1, limit: 50, total: 0 }
@@ -259,14 +259,14 @@ export class SystemService {
       map(response => {
         if (response.success) {
           console.log('✅ Limpieza completada:', response.data.resultado);
-          this.toastService.showSuccess('🧹 ' + response.message);
+          this.toastService.showSuccess('' + response.message);
           return response.data;
         }
         throw new Error('Error ejecutando limpieza');
       }),
       catchError(error => {
         console.error('❌ Error ejecutando limpieza:', error);
-        this.toastService.showError('❌ Error al ejecutar limpieza del sistema');
+        this.toastService.showError('Error al ejecutar limpieza del sistema');
         return of({ resultado: 'Error en limpieza' });
       })
     );
@@ -326,7 +326,7 @@ export class SystemService {
       }),
       catchError(error => {
         console.error('❌ Error probando triggers:', error);
-        this.toastService.showError('❌ Error al probar triggers del sistema');
+        this.toastService.showError('Error al probar triggers del sistema');
         return of({
           success: false,
           message: 'Error al probar triggers',

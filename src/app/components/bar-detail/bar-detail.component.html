@@ -2,18 +2,17 @@
   <a class="volver" (click)="volverALista()" tabindex="0" role="link" (keydown.enter)="volverALista()"><i class="fas fa-arrow-left" aria-hidden="true"></i> Volver al bar</a>
 
   <div class="detalle">
-    <div class="detalle-img">
-      <img [src]="producto.imagen" [alt]="producto.nombre" [class.agotado]="!producto.disponible">
-      <span class="sello oscuro etiqueta-cat">{{ producto.categoria }}</span>
+    <div class="detalle-img" [class.combo]="producto.es_combo">
+      <img appImagen [src]="producto.imagen" [alt]="producto.nombre" [class.agotado]="!producto.disponible">
       <span class="sello mal etiqueta-agotado" *ngIf="!producto.disponible">No disponible</span>
     </div>
 
     <div class="detalle-info">
       <div class="d-flex align-items-center gap-2 flex-wrap" *ngIf="producto.es_combo">
-        <span class="sello oscuro">Combo</span>
+        <span class="sello alerta">Combo</span>
         <span class="ahorro" *ngIf="producto.descuento">Ahorras ${{ producto.descuento.toFixed(2) }}</span>
       </div>
-      <h1 class="h2">{{ producto.nombre }}</h1>
+      <h1>{{ producto.nombre }}</h1>
       <p class="precio">
         <s *ngIf="tieneDescuento()">${{ getPrecioOriginal().toFixed(2) }}</s>
         ${{ getPrecioBase().toFixed(2) }}
@@ -21,7 +20,7 @@
       <p class="descripcion">{{ producto.descripcion }}</p>
 
       <div class="admin-nota" *ngIf="authService.isAdmin()">
-        <span>Vista de administrador · ID {{ producto.id }} · {{ producto.disponible ? 'Disponible' : 'No disponible' }}</span>
+        <span>Vista de administrador: ID {{ producto.id }}, {{ producto.disponible ? 'disponible' : 'no disponible' }}</span>
         <button class="btn btn-outline-secondary btn-sm" (click)="irAAdminBar()">Administrar</button>
       </div>
 
@@ -56,10 +55,10 @@
 
         <div class="bloque">
           <h2 class="bloque-t">Cantidad</h2>
-          <div class="cantidad">
-            <button type="button" class="btn btn-outline-secondary" (click)="cambiarCantidad(-1)" [disabled]="cantidad <= 1" aria-label="Menos"><i class="fas fa-minus"></i></button>
-            <span class="cantidad-n">{{ cantidad }}</span>
-            <button type="button" class="btn btn-outline-secondary" (click)="cambiarCantidad(1)" [disabled]="cantidad >= 10" aria-label="Más"><i class="fas fa-plus"></i></button>
+          <div class="stepper" role="group" aria-label="Cantidad">
+            <button type="button" (click)="cambiarCantidad(-1)" [disabled]="cantidad <= 1" aria-label="Menos"><i class="fas fa-minus" aria-hidden="true"></i></button>
+            <output aria-live="polite">{{ cantidad }}</output>
+            <button type="button" (click)="cambiarCantidad(1)" [disabled]="cantidad >= 10" aria-label="Más"><i class="fas fa-plus" aria-hidden="true"></i></button>
           </div>
         </div>
 
@@ -79,8 +78,8 @@
         </div>
 
         <div class="acciones-compra">
-          <button class="btn btn-primary" (click)="comprarAhora()" [disabled]="!esFormularioValido() || agregandoAlCarrito">Comprar ahora</button>
-          <button class="btn btn-outline-secondary" (click)="agregarAlCarrito()" [disabled]="!esFormularioValido() || agregandoAlCarrito">
+          <button class="btn btn-primary btn-lg" (click)="comprarAhora()" [disabled]="!esFormularioValido() || agregandoAlCarrito">Comprar ahora</button>
+          <button class="btn btn-outline-secondary btn-lg" (click)="agregarAlCarrito()" [disabled]="!esFormularioValido() || agregandoAlCarrito">
             {{ agregandoAlCarrito ? 'Agregando…' : 'Agregar al carrito' }}
           </button>
         </div>

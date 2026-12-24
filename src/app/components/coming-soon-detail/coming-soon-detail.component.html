@@ -1,38 +1,27 @@
 <ng-container *ngIf="estreno">
-  <header class="sala hero">
-    <div class="hero-in">
-      <img class="hero-poster" [src]="estreno.poster" [alt]="'Póster de ' + estreno.titulo">
-      <div class="hero-info">
-        <a class="volver" [routerLink]="['/coming-soon']"><i class="fas fa-arrow-left" aria-hidden="true"></i> Estrenos</a>
-        <h1>{{ estreno.titulo }}</h1>
-        <p class="meta">{{ estreno.genero }} · {{ estreno.duracion }} · Dirige {{ estreno.director }}</p>
-        <p class="fecha-estreno">Estreno: <b>{{ formatearFecha(estreno.fechaEstreno) }}</b></p>
-        <p class="sinopsis">{{ estreno.sinopsis }}</p>
-        <div class="reparto" *ngIf="estreno.actores && estreno.actores.length > 0">
-          <span class="reparto-et">Con</span> {{ estreno.actores.join(', ') }}
-        </div>
-        <div class="acciones">
-          <button class="btn btn-primary" (click)="agregarRecordatorio()">Avisarme del estreno</button>
-          <button class="btn btn-outline-light" (click)="compartir()">Compartir</button>
-          <button class="btn btn-outline-light" (click)="volver()">Volver</button>
-          <button class="btn btn-outline-light" *ngIf="authService.isAdmin()" (click)="irAAdminEstreno()">Administrar</button>
-        </div>
+  <section class="ficha sala" [appTono]="estreno.poster">
+    <img class="poster ficha-poster" [src]="estreno.poster" [alt]="'Póster de ' + estreno.titulo">
+    <div class="ficha-info">
+      <a class="volver" [routerLink]="['/coming-soon']"><i class="fas fa-arrow-left" aria-hidden="true"></i> Estrenos</a>
+      <p class="fecha-estreno">Estreno: {{ formatearFecha(estreno.fechaEstreno) }}</p>
+      <h1 [class.largo]="estreno.titulo.length > 26">{{ estreno.titulo }}</h1>
+      <p class="ficha-meta"><span>{{ estreno.genero }}</span><span>{{ estreno.duracion }}</span><span>Dirige {{ estreno.director }}</span></p>
+      <p class="ficha-sinopsis">{{ estreno.sinopsis }}</p>
+      <p class="reparto" *ngIf="estreno.actores && estreno.actores.length > 0"><b>Con</b> {{ estreno.actores.join(', ') }}</p>
+      <div class="acciones">
+        <button class="btn btn-primary btn-lg" (click)="agregarRecordatorio()">Avisarme del estreno</button>
+        <button class="btn btn-outline-light btn-lg" (click)="compartir()">Compartir</button>
+        <button class="btn btn-outline-light btn-lg" *ngIf="authService.isAdmin()" (click)="irAAdminEstreno()">Administrar</button>
       </div>
+      <p class="nota">Las entradas aún no están a la venta. Activa el aviso y te lo recordamos.</p>
     </div>
-  </header>
+  </section>
 
-  <section class="pagina contenido-trailer">
-    <div class="aviso">
-      <b>Aún no hay entradas a la venta.</b>
-      Activa el aviso y te lo recordamos cuando se abra la venta.
-    </div>
-
-    <ng-container *ngIf="showTrailer && trailerUrl">
-      <h2 class="h4 mb-3">Tráiler</h2>
+  <section class="pagina contenido-trailer" *ngIf="showTrailer && trailerUrl">
+      <h2>Tráiler</h2>
       <div class="ratio ratio-16x9 trailer">
         <iframe [src]="trailerUrl" [title]="'Tráiler de ' + estreno.titulo" frameborder="0"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
       </div>
-    </ng-container>
   </section>
 </ng-container>

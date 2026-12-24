@@ -490,14 +490,14 @@ getCommentStatusText(estado: string): string {
    * 🔧 MÉTODO CORREGIDO: Obtener valor en dólares de los puntos
    */
   getUserPointsValue(): number {
-    return this.userPoints / 1; // 1 punto = $1
+    return this.userPoints / 100; // 100 puntos = $1
   }
 
   /**
    * 🔧 MÉTODO AGREGADO: Obtener valor de puntos (método adicional requerido)
    */
   getPointsValue(): number {
-    return this.userPoints / 1; // 1 punto = $1
+    return this.userPoints / 100; // 100 puntos = $1
   }
 
   /**

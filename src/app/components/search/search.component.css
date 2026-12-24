@@ -1,9 +1,1 @@
 :host { display: block; }
-.item { min-width: 0; }
-.enlace-poster { display: block; cursor: pointer; border-radius: var(--r-poster); }
-.enlace-poster .poster { transition: transform .2s; }
-.enlace-poster:hover .poster { transform: translateY(-4px); }
-.titulo { font-family: var(--f-titulo); font-size: 1rem; font-weight: 700; margin: var(--s-2) 0 2px; line-height: 1.25; cursor: pointer; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.titulo:hover { text-decoration: underline; text-underline-offset: 3px; }
-.datos { margin: 0; color: var(--niebla); font-size: .875rem; display: flex; justify-content: space-between; gap: var(--s-2); }
-.director { margin: 2px 0 0; color: var(--niebla); font-size: .8rem; }

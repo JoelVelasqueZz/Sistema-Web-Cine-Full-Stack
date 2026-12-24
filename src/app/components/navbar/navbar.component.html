@@ -1,7 +1,7 @@
-<nav class="barra sala" aria-label="Principal">
+<nav class="barra" aria-label="Principal">
   <div class="barra-in">
     <a class="marca" [routerLink]="['/home']" aria-label="Parky Films, inicio">
-      <i class="fas fa-film" aria-hidden="true"></i><span>Parky Films</span>
+      <img src="parky.svg" alt="" width="32" height="32"><span>Parky Films</span>
     </a>
 
     <button class="barra-toggle" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
@@ -33,7 +33,7 @@
               <img [src]="sugerencia.poster" alt="" width="36" height="54">
               <span>
                 <b>{{ sugerencia.titulo }}</b>
-                <small>{{ sugerencia.anio }} · {{ sugerencia.genero }}</small>
+                <small>{{ sugerencia.genero }}, {{ sugerencia.anio }}</small>
               </span>
             </button>
           </div>
@@ -53,15 +53,14 @@
 
         <!-- Sin sesión -->
         <ng-container *ngIf="!authService.isLoggedIn()">
-          <a class="btn btn-outline-light btn-sm" [routerLink]="['/login']">Iniciar sesión</a>
-          <a class="btn btn-primary btn-sm" [routerLink]="['/register']">Crear cuenta</a>
+          <a class="btn btn-outline-secondary entrar" [routerLink]="['/login']">Iniciar sesión</a>
+          <a class="btn btn-primary entrar" [routerLink]="['/register']">Crear cuenta</a>
         </ng-container>
 
         <!-- Con sesión -->
         <div class="dropdown" *ngIf="authService.isLoggedIn()">
           <button class="usuario-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-            <img [src]="authService.getCurrentUser()?.avatar || 'https://ui-avatars.com/api/?name=U&background=221f48&color=fff&size=128'"
-                 alt="" width="28" height="28">
+            <span class="inicial" aria-hidden="true">{{ (authService.getCurrentUser()?.nombre || '?').charAt(0) }}<img *ngIf="authService.getCurrentUser()?.avatar" [src]="authService.getCurrentUser()?.avatar" alt="" (error)="$any($event.target).remove()"></span>
             <span>{{ authService.getCurrentUser()?.nombre }}</span>
           </button>
           <ul class="dropdown-menu dropdown-menu-end">
@@ -121,8 +120,7 @@
 <!-- NUEVO: Overlay para cerrar sugerencias al hacer clic fuera -->
 <div class="search-overlay" 
      *ngIf="mostrarSugerencias" 
-     (click)="cerrarSugerencias()"
-     style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 1040;">
+     (click)="cerrarSugerencias()">
 </div>
 
 <!-- Modal: cómo funcionan los puntos -->

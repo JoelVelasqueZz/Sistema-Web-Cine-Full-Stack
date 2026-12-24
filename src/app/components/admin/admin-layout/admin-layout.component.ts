@@ -320,7 +320,7 @@ private loadBarProductsHTTP(): void {
   setTimeout(() => {
     this.refreshing = false;
     this.updateLastUpdate();
-    this.toastService.showSuccess('✅ Datos actualizados correctamente');
+    this.toastService.showSuccess('Datos actualizados correctamente');
     
     // Log del estado actual
     console.log('📊 Estado después del refresh:', {
@@ -375,7 +375,7 @@ private loadBarProductsHTTP(): void {
       queryParams: { action: 'add' } 
     });
     
-    this.toastService.showInfo('📅 Redirigiendo a agregar próximo estreno...');
+    this.toastService.showInfo('Redirigiendo a agregar próximo estreno...');
   }
 
   quickAddFuncion(): void {
@@ -390,7 +390,7 @@ private loadBarProductsHTTP(): void {
     console.log('🎁 Navegando a agregar nueva recompensa...');
     this.router.navigate(['/admin/rewards']).then(() => {
       console.log('✅ Navegación completada a /admin/rewards');
-      this.toastService.showInfo('🎁 Redirigiendo a agregar recompensa...');
+      this.toastService.showInfo('Redirigiendo a agregar recompensa...');
     });
   }
 
@@ -399,7 +399,7 @@ private loadBarProductsHTTP(): void {
       queryParams: { action: 'add' } 
     });
     
-    this.toastService.showInfo('🎬 Redirigiendo a agregar película...');
+    this.toastService.showInfo('Redirigiendo a agregar película...');
   }
 
   quickAddBarProduct(): void {
@@ -407,7 +407,7 @@ private loadBarProductsHTTP(): void {
       queryParams: { action: 'add' } 
     });
     
-    this.toastService.showInfo('🍿 Redirigiendo a agregar producto del bar...');
+    this.toastService.showInfo('Redirigiendo a agregar producto del bar...');
   }
 
   // ✅ MÉTODO getSystemStatus ACTUALIZADO
@@ -487,7 +487,7 @@ private loadBarProductsHTTP(): void {
     
     if (confirmar) {
       this.authService.logout();
-      this.toastService.showInfo('👋 Sesión cerrada. ¡Hasta pronto!');
+      this.toastService.showInfo('Sesión cerrada. ¡Hasta pronto!');
       this.router.navigate(['/home']);
     }
   }
@@ -513,14 +513,14 @@ private loadBarProductsHTTP(): void {
           };
           
           console.log('📊 Reporte generado:', reportData);
-          this.toastService.showSuccess('✅ Reporte generado exitosamente (ver consola)');
+          this.toastService.showSuccess('Reporte generado exitosamente (ver consola)');
           
         }, 2000);
       },
       error: (error) => {
         console.error('❌ Error al generar reporte:', error);
         this.loading = false;
-        this.toastService.showError('❌ Error al generar el reporte');
+        this.toastService.showError('Error al generar el reporte');
       }
     });
   }

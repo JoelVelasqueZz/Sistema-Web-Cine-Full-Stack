@@ -1,15 +1,15 @@
 <section class="pagina">
 
   <div class="pagina-titulo">
-    <h1 class="h2">Carrito <span class="cuenta-total" *ngIf="!cargando && cartItems.length > 0">{{ getTotalItems() }}</span></h1>
+    <h1>Carrito <span class="cuenta-total" *ngIf="!cargando && cartItems.length > 0">{{ getTotalItems() }}</span></h1>
   </div>
 
   <p class="text-muted" *ngIf="cargando" aria-busy="true">Cargando tu carrito…</p>
 
   <!-- Vacío -->
-  <div class="vacio" *ngIf="!cargando && cartItems.length === 0">
-    <h2 class="h3">Tu carrito está vacío</h2>
-    <p class="text-muted">Agrega entradas o productos del bar para empezar.</p>
+  <div class="vacio-c" *ngIf="!cargando && cartItems.length === 0">
+    <h2>Tu carrito está vacío</h2>
+    <p>Agrega entradas o productos del bar para empezar.</p>
     <div class="vacio-acciones">
       <a class="btn btn-primary" [routerLink]="['/movies']">Ver cartelera</a>
       <a class="btn btn-outline-secondary" [routerLink]="['/bar']">Ir al bar</a>
@@ -28,10 +28,10 @@
             <img class="poster linea-poster" [src]="item.pelicula.poster" [alt]="'Póster de ' + item.pelicula.titulo">
             <div class="linea-info">
               <h2 class="linea-nombre">{{ item.pelicula.titulo }}</h2>
-              <p class="linea-datos">{{ formatearFecha(item.funcion?.fecha || '') }} · {{ (item.funcion?.hora || '') | slice:0:5 }}</p>
-              <p class="linea-datos">{{ item.funcion?.formato }} · {{ item.funcion?.sala }}</p>
+              <p class="linea-datos">{{ formatearFecha(item.funcion?.fecha || '') }}, {{ (item.funcion?.hora || '') | slice:0:5 }}</p>
+              <p class="linea-datos">{{ item.funcion?.sala }}, {{ item.funcion?.formato }}</p>
               <p class="linea-datos linea-tipo">
-                {{ item.cantidad }} entrada{{ item.cantidad !== 1 ? 's' : '' }} · {{ item.precio | currency:'USD' }} c/u
+                {{ item.cantidad }} entrada{{ item.cantidad !== 1 ? 's' : '' }} de {{ item.precio | currency:'USD' }}
                 <span class="vip-tag" *ngIf="item.precio > (item.funcion?.precio || 0)">incluye VIP</span>
               </p>
               <p class="linea-nota">Para cambiar la cantidad, vuelve a elegir tus asientos.</p>
@@ -40,10 +40,10 @@
 
           <!-- Producto del bar -->
           <ng-container *ngIf="item.tipo === 'bar' && item.barProduct">
-            <img class="linea-foto" [src]="item.barProduct.imagen" [alt]="item.barProduct.nombre">
+            <img class="linea-foto" appImagen [src]="item.barProduct.imagen" [alt]="item.barProduct.nombre">
             <div class="linea-info">
               <h2 class="linea-nombre">{{ getItemDisplayName(item) }}</h2>
-              <p class="linea-datos">{{ item.barProduct.categoria }}<span *ngIf="item.barProduct.es_combo"> · Combo</span></p>
+              <p class="linea-datos">{{ item.barProduct.categoria }}</p>
               <p class="linea-datos" *ngIf="getItemDescription(item)">{{ getItemDescription(item) }}</p>
               <p class="linea-datos" *ngIf="item.barOptions?.notas">Nota: {{ item.barOptions?.notas }}</p>
               <p class="linea-datos linea-tipo">{{ item.precio | currency:'USD' }} c/u</p>
@@ -78,7 +78,7 @@
     </div>
 
     <!-- Resumen: un boleto -->
-    <aside class="resumen sala" aria-label="Resumen del pedido">
+    <aside class="resumen sala boleto" aria-label="Resumen del pedido">
       <h2 class="h3">Resumen</h2>
 
       <dl class="desglose">

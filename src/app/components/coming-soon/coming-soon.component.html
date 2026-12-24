@@ -1,33 +1,34 @@
 <section class="pagina">
 
   <div class="pagina-titulo">
-    <h1 class="h2">Próximos estrenos <span class="cuenta-total" *ngIf="estrenos.length">{{ estrenos.length }}</span></h1>
-    <button *ngIf="authService.isAdmin()" class="btn btn-outline-secondary btn-sm" (click)="irAAdminComingSoon()">Administrar estrenos</button>
+    <h1>Próximos estrenos <span class="cuenta-total" *ngIf="estrenos.length">{{ estrenos.length }}</span></h1>
+    <button *ngIf="authService.isAdmin()" class="btn btn-outline-secondary" (click)="irAAdminComingSoon()">Administrar estrenos</button>
   </div>
 
+  <div class="meses">
   <section class="mes" *ngFor="let mes of mesesOrdenados" [attr.aria-label]="mes">
     <h2 class="mes-titulo">{{ mes }}</h2>
 
     <div class="estrenos">
       <article class="estreno" *ngFor="let estreno of estrenosPorMes[mes]">
-        <button type="button" class="estreno-poster" (click)="verDetalles(estreno)" [attr.aria-label]="'Ver detalles de ' + estreno.titulo">
-          <img class="poster" [src]="estreno.poster" [alt]="'Póster de ' + estreno.titulo" loading="lazy">
-          <span class="estreno-fecha">{{ formatearFecha(estreno.fechaEstreno) }}</span>
-        </button>
+        <a class="peli-marco" appViajaPoster (click)="verDetalles(estreno)" (keydown.enter)="verDetalles(estreno)" tabindex="0" role="link" [attr.aria-label]="'Ver ' + estreno.titulo">
+          <img class="poster" [src]="estreno.poster" alt="" loading="lazy">
+        </a>
         <div class="estreno-cuerpo">
-          <h3 class="estreno-titulo">{{ estreno.titulo }}</h3>
-          <p class="estreno-meta">{{ estreno.genero }} · {{ estreno.duracion }}</p>
-          <p class="estreno-meta">Dirige {{ estreno.director }}</p>
+          <p class="estreno-fecha">{{ formatearFecha(estreno.fechaEstreno) }}</p>
+          <h3>{{ estreno.titulo }}</h3>
+          <p class="estreno-meta">{{ estreno.genero }}, {{ estreno.duracion }}<br>Dirige {{ estreno.director }}</p>
           <p class="estreno-sinopsis">{{ estreno.sinopsis | slice:0:140 }}{{ (estreno.sinopsis || '').length > 140 ? '…' : '' }}</p>
-          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="verDetalles(estreno)">Ver tráiler y detalles</button>
+          <button type="button" class="btn btn-outline-secondary" (click)="verDetalles(estreno)">Ver tráiler y detalles</button>
         </div>
       </article>
     </div>
   </section>
+  </div>
 
-  <div class="vacio" *ngIf="estrenos.length === 0">
-    <h2 class="h3">Aún no hay estrenos anunciados</h2>
-    <p class="text-muted">Cuando se anuncie el próximo, lo verás aquí.</p>
+  <div class="vacio-c" *ngIf="estrenos.length === 0">
+    <h2>Aún no hay estrenos anunciados</h2>
+    <p>Cuando se anuncie el próximo, lo verás aquí.</p>
     <a class="btn btn-primary" [routerLink]="['/movies']">Ver cartelera</a>
   </div>
 </section>

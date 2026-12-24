@@ -1,7 +1,7 @@
 <section class="pagina">
   <div class="pagina-titulo">
     <div>
-      <h1 class="h2">Historial de puntos</h1>
+      <h1>Historial de puntos</h1>
       <p class="subtitulo-c">Tus movimientos y tus referidos.</p>
     </div>
     <div class="saldo"><b>{{ currentUserPoints }}</b><span>puntos disponibles</span></div>
@@ -31,7 +31,7 @@
         <button type="button" class="chip" [class.on]="filterType === 'all'" (click)="setFilterType('all')">Todos</button>
         <button type="button" class="chip" [class.on]="filterType === 'ganancia'" (click)="setFilterType('ganancia')">Ganados</button>
         <button type="button" class="chip" [class.on]="filterType === 'uso'" (click)="setFilterType('uso')">Usados</button>
-        <span class="chips-etiqueta ms-auto">{{ getFilteredTransactions().length }} movimientos</span>
+        <span class="chips-etiqueta ms-auto">{{ getFilteredTransactions().length }} movimiento{{ getFilteredTransactions().length === 1 ? '' : 's' }}</span>
       </div>
     </div>
 
@@ -104,13 +104,13 @@
     <div *ngIf="!loadingReferrals && referrals.length > 0" class="mt-4">
       <div class="panel-c-cab">
         <h2 class="panel-c-titulo">Tus referidos ({{ referrals.length }})</h2>
-        <span class="fila-c-meta m-0">{{ getTotalReferralPoints() }} puntos ganados · {{ getRecentTransactionsCount() }} movimientos en 30 días</span>
+        <span class="fila-c-meta m-0">{{ getTotalReferralPoints() }} puntos ganados, {{ getRecentTransactionsCount() }} movimientos en 30 días</span>
       </div>
       <div class="lista-c">
         <div class="fila-c" *ngFor="let referral of referrals; trackBy: trackByReferralId">
           <div class="fila-c-cuerpo">
             <h3 class="fila-c-titulo">{{ referral.referido.nombre }}</h3>
-            <p class="fila-c-meta">{{ referral.referido.email }} · código {{ referral.codigoUsado }} · {{ formatDate(referral.fechaReferido) }}</p>
+            <p class="fila-c-meta">{{ referral.referido.email }}, código {{ referral.codigoUsado }}, {{ formatDate(referral.fechaReferido) }}</p>
           </div>
           <div class="fila-c-fin"><span class="monto-c mas">+{{ referral.puntosOtorgados }}</span></div>
         </div>

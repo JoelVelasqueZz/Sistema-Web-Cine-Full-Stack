@@ -420,10 +420,15 @@ export class BarService {
       eliminado: producto.eliminado || false,
       fecha_creacion: producto.fecha_creacion,
       fecha_actualizacion: producto.fecha_actualizacion,
-      tamanos: this.limpiarDuplicadosCorrectamente(producto.tamanos || []),
-      extras: this.limpiarDuplicadosCorrectamente(producto.extras || []),
+      tamanos: this.conPrecioNumerico(this.limpiarDuplicadosCorrectamente(producto.tamanos || [])),
+      extras: this.conPrecioNumerico(this.limpiarDuplicadosCorrectamente(producto.extras || [])),
       combo_items: this.limpiarDuplicadosCorrectamente(producto.combo_items || [])
     };
+  }
+
+  /** PostgreSQL devuelve los NUMERIC como texto; las pantallas esperan números. */
+  private conPrecioNumerico(items: any[]): any[] {
+    return items.map(item => ({ ...item, precio: Number(item.precio) || 0 }));
   }
 
   private limpiarDuplicadosCorrectamente<T extends { id?: number; nombre?: string; item_nombre?: string }>(items: T[]): T[] {

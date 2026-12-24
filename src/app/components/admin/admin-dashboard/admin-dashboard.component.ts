@@ -184,7 +184,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
 
   markAllAlertsAsReviewed(): void {
     if (this.systemAlerts.length === 0) {
-      this.toastService.showInfo('ℹ️ No hay alertas pendientes para marcar');
+      this.toastService.showInfo('ℹNo hay alertas pendientes para marcar');
       return;
     }
 
@@ -194,7 +194,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       next: (result) => {
         if (result.updatedCount > 0) {
           this.cargarMetricasSistema(true);
-          this.toastService.showSuccess(`✅ ${result.updatedCount} alertas marcadas como revisadas`);
+          this.toastService.showSuccess(`${result.updatedCount} alertas marcadas como revisadas`);
         }
       },
       error: (error) => {
@@ -215,7 +215,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     
     if (confirmLimpieza) {
       this.runningCleanup = true;
-      this.toastService.showInfo('🧹 Ejecutando limpieza del sistema...');
+      this.toastService.showInfo('Ejecutando limpieza del sistema...');
       
       this.systemService.runSystemCleanup().subscribe({
         next: (result) => {
@@ -275,11 +275,11 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
           alert('📋 No hay logs de auditoría recientes');
         }
         
-        this.toastService.showInfo('📋 Logs de auditoría mostrados en consola del navegador');
+        this.toastService.showInfo('Logs de auditoría mostrados en consola del navegador');
       },
       error: (error) => {
         console.error('❌ Error obteniendo logs:', error);
-        this.toastService.showError('❌ Error al obtener logs de auditoría');
+        this.toastService.showError('Error al obtener logs de auditoría');
       }
     });
   }
@@ -290,7 +290,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         if (result.updatedCount > 0) {
           this.systemAlerts = this.systemAlerts.filter(alert => alert.id !== alertId);
           this.cargarMetricasSistema(true);
-          this.toastService.showSuccess('✅ Alerta marcada como revisada');
+          this.toastService.showSuccess('Alerta marcada como revisada');
         }
       },
       error: (error) => {
@@ -306,7 +306,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     );
     
     if (confirmTest) {
-      this.toastService.showInfo('🧪 Debes ejecutar el SQL en la base de datos para crear alertas de prueba');
+      this.toastService.showInfo('Debes ejecutar el SQL en la base de datos para crear alertas de prueba');
       
       const sqlQuery = `
 -- Ejecutar en PostgreSQL:
@@ -322,7 +322,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
       
       setTimeout(() => {
         this.cargarMetricasSistema();
-        this.toastService.showInfo('🔄 Recargando métricas para ver nuevas alertas...');
+        this.toastService.showInfo('Recargando métricas para ver nuevas alertas...');
       }, 3000);
     }
   }
@@ -417,16 +417,16 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
         if (error.status === 0) {
           this.tipoError = 'CONEXION';
           this.mensajeEstado = 'Error de conexión - Backend no disponible';
-          this.toastService.showError('❌ Backend no disponible en localhost:3000');
+          this.toastService.showError('Backend no disponible en localhost:3000');
           this.mostrarSolucionesBackend();
         } else if (error.status === 404) {
           this.tipoError = 'RUTA';
           this.mensajeEstado = 'Error 404 - Ruta API no encontrada';
-          this.toastService.showError('❌ Ruta /api/admin/stats no encontrada');
+          this.toastService.showError('Ruta /api/admin/stats no encontrada');
         } else {
           this.tipoError = 'DESCONOCIDO';
           this.mensajeEstado = `Error ${error.status || 'desconocido'}`;
-          this.toastService.showError(`❌ Error: ${error.message}`);
+          this.toastService.showError(`Error: ${error.message}`);
         }
       }
     });
@@ -435,7 +435,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
   private mostrarSolucionesBackend(): void {
     setTimeout(() => {
       this.toastService.showInfo(`
-        💡 Soluciones posibles:
+        Soluciones posibles:
         1. Verificar que el backend esté ejecutándose: cd backend && npm start
         2. Comprobar que PostgreSQL esté activo
         3. Revisar la URL de la API: http://localhost:3000
@@ -671,18 +671,18 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
       next: (stats) => {
         this.stats.actividadReciente = stats.actividadReciente;
         this.refreshingActivity = false;
-        this.toastService.showSuccess('🔄 Actividad actualizada');
+        this.toastService.showSuccess('Actividad actualizada');
       },
       error: (error) => {
         console.error('❌ Error al refrescar actividad:', error);
         this.refreshingActivity = false;
-        this.toastService.showError('❌ Error al actualizar actividad');
+        this.toastService.showError('Error al actualizar actividad');
       }
     });
   }
 
   refreshAllStats(): void {
-    this.toastService.showInfo('🔄 Actualizando todas las estadísticas y sistema de auditoría...');
+    this.toastService.showInfo('Actualizando todas las estadísticas y sistema de auditoría...');
     
     // Limpiar todos los caches
     this.clearCaches();
@@ -694,22 +694,22 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
   // ==================== RESTO DE MÉTODOS (SIN CAMBIOS) ====================
 
   verificarEstadoConexion(): void {
-    this.toastService.showInfo('🔍 Verificando conexión con el backend...');
+    this.toastService.showInfo('Verificando conexión con el backend...');
     
     this.adminService.checkDatabaseConnection().subscribe({
       next: (connected) => {
         if (connected) {
-          this.toastService.showSuccess('✅ Conexión con backend exitosa');
+          this.toastService.showSuccess('Conexión con backend exitosa');
           this.datosRealesDisponibles = true;
           this.errorCargaDatos = false;
           this.cargarEstadisticasConDiagnostico();
         } else {
-          this.toastService.showWarning('⚠️ Backend no responde correctamente');
+          this.toastService.showWarning('Backend no responde correctamente');
           this.mostrarInstruccionesBackend();
         }
       },
       error: () => {
-        this.toastService.showError('❌ No se puede conectar con el backend');
+        this.toastService.showError('No se puede conectar con el backend');
         this.mostrarInstruccionesBackend();
       }
     });
@@ -725,7 +725,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
     
     setTimeout(() => {
       this.toastService.showInfo(`
-        🛠️ Para solucionar:
+        Para solucionar:
         1. Abrir terminal en carpeta backend
         2. Ejecutar: npm start
         3. Verificar PostgreSQL activo
@@ -735,14 +735,14 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
   }
 
   reintentarCarga(): void {
-    this.toastService.showInfo('🔄 Reintentando cargar datos...');
+    this.toastService.showInfo('Reintentando cargar datos...');
     this.clearCaches();
     this.cargarEstadisticasConDiagnostico();
     this.cargarMetricasSistema();
   }
 
   verificarEstadoDatos(): void {
-    this.toastService.showInfo('🔍 Verificando estado del sistema...');
+    this.toastService.showInfo('Verificando estado del sistema...');
     
     this.adminService.getDataStatus().subscribe({
       next: (status) => {
@@ -761,7 +761,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
       },
       error: (error) => {
         console.error('❌ Error verificando estado:', error);
-        this.toastService.showError('❌ Error al verificar estado del sistema');
+        this.toastService.showError('Error al verificar estado del sistema');
       }
     });
   }
@@ -798,7 +798,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
     console.log('Bar:', info.bar);
     console.log('========================================');
     
-    this.toastService.showSuccess('ℹ️ Información del sistema mostrada en consola del navegador');
+    this.toastService.showSuccess('ℹInformación del sistema mostrada en consola del navegador');
   }
 
   // ==================== UTILIDADES DE FECHA Y FORMATO ====================
@@ -861,42 +861,42 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
 
   generateSalesReport(): void {
     this.generatingReport = true;
-    this.toastService.showInfo('📊 Generando reporte de ventas en PDF...');
+    this.toastService.showInfo('Generando reporte de ventas en PDF...');
     
     this.downloadReportPDF('ventas', 'Reporte de Ventas');
   }
 
   generateBarReport(): void {
     this.generatingReport = true;
-    this.toastService.showInfo('📊 Generando reporte del bar en PDF...');
+    this.toastService.showInfo('Generando reporte del bar en PDF...');
     
     this.downloadReportPDF('bar', 'Reporte del Bar');
   }
 
   generateUsersReport(): void {
     this.generatingReport = true;
-    this.toastService.showInfo('📊 Generando reporte de usuarios en PDF...');
+    this.toastService.showInfo('Generando reporte de usuarios en PDF...');
     
     this.downloadReportPDF('usuarios', 'Reporte de Usuarios');
   }
 
   generateMoviesReport(): void {
     this.generatingReport = true;
-    this.toastService.showInfo('📊 Generando reporte de películas en PDF...');
+    this.toastService.showInfo('Generando reporte de películas en PDF...');
     
     this.downloadReportPDF('peliculas', 'Reporte de Películas');
   }
 
   generateCombinedReport(): void {
     this.generatingReport = true;
-    this.toastService.showInfo('📊 Generando reporte combinado en PDF...');
+    this.toastService.showInfo('Generando reporte combinado en PDF...');
     
     this.downloadReportPDF('combinado', 'Reporte Combinado');
   }
 
   generateCompleteReport(): void {
     this.generatingReport = true;
-    this.toastService.showInfo('📊 Generando reporte ejecutivo en PDF...');
+    this.toastService.showInfo('Generando reporte ejecutivo en PDF...');
     
     this.downloadReportPDF('ejecutivo', 'Reporte Ejecutivo');
   }
@@ -906,7 +906,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
     
     if (!token) {
       this.generatingReport = false;
-      this.toastService.showError('❌ No hay token de autenticación');
+      this.toastService.showError('No hay token de autenticación');
       return;
     }
 
@@ -936,19 +936,19 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
         window.URL.revokeObjectURL(downloadUrl);
         
         this.generatingReport = false;
-        this.toastService.showSuccess(`✅ ${nombreReporte} descargado exitosamente`);
+        this.toastService.showSuccess(`${nombreReporte} descargado exitosamente`);
       },
       error: (error) => {
         console.error(`❌ Error descargando ${nombreReporte}:`, error);
         this.generatingReport = false;
         
         if (error.status === 401) {
-          this.toastService.showError('❌ No tienes permisos para generar reportes');
+          this.toastService.showError('No tienes permisos para generar reportes');
           this.router.navigate(['/login']);
         } else if (error.status === 0) {
-          this.toastService.showError('❌ Backend no disponible. Verifica que esté ejecutándose.');
+          this.toastService.showError('Backend no disponible. Verifica que esté ejecutándose.');
         } else {
-          this.toastService.showError(`❌ Error al generar ${nombreReporte}`);
+          this.toastService.showError(`Error al generar ${nombreReporte}`);
         }
       }
     });
@@ -971,7 +971,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
     console.table(logs);
     console.log('=================================================');
     
-    this.toastService.showInfo('📋 Logs del sistema mostrados en consola del navegador');
+    this.toastService.showInfo('Logs del sistema mostrados en consola del navegador');
   }
 
   systemBackup(): void {
@@ -987,15 +987,15 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
     );
     
     if (confirmBackup) {
-      this.toastService.showInfo('💾 Generando backup del sistema en PDF...');
+      this.toastService.showInfo('Generando backup del sistema en PDF...');
       
       setTimeout(() => {
         try {
           this.generateSystemBackupPDF();
-          this.toastService.showSuccess('✅ Backup completado y descargado en PDF');
+          this.toastService.showSuccess('Backup completado y descargado en PDF');
         } catch (error) {
           console.error('Error generando backup PDF:', error);
-          this.toastService.showError('❌ Error al generar backup PDF');
+          this.toastService.showError('Error al generar backup PDF');
         }
       }, 1000);
     }

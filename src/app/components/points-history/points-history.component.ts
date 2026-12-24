@@ -215,7 +215,7 @@ export class PointsHistoryComponent implements OnInit {
       next: (result) => {
         if (result.success) {
           this.toastService.showSuccess(
-            `¡Código aplicado! Ganaste ${result.puntosGanados} puntos 🎉`
+            `¡Código aplicado! Ganaste ${result.puntosGanados} puntos `
           );
           this.newReferralCode = '';
           this.showApplyReferralForm = false;

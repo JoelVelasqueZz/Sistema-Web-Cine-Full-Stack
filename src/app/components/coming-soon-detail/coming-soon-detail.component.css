@@ -1,18 +1,20 @@
 :host { display: block; }
-.hero { padding: var(--s-5) var(--s-3); }
-.hero-in { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: var(--s-5); align-items: start; }
-.hero-poster { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--r-poster); background: var(--sala-2); }
-.volver { color: #c9c6e6; text-decoration: none; font-size: .9rem; }
-.volver:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
-.hero h1 { font-size: var(--t-4); line-height: 1.05; margin: var(--s-2) 0 var(--s-2); }
-.meta { color: #c9c6e6; margin: 0 0 var(--s-1); }
-.fecha-estreno { margin: 0 0 var(--s-3); color: var(--marquesina); }
-.fecha-estreno b { font-weight: 700; }
-.sinopsis { max-width: 62ch; line-height: 1.6; margin: 0 0 var(--s-3); }
-.reparto { color: #c9c6e6; max-width: 62ch; margin-bottom: var(--s-4); }
-.reparto-et { color: #fff; font-weight: 600; margin-right: .25rem; }
-.acciones { display: flex; gap: var(--s-2); flex-wrap: wrap; }
-.contenido-trailer { max-width: 900px; }
-.aviso { background: var(--papel); border: 1px solid var(--linea); border-left: 4px solid var(--marquesina); border-radius: var(--r-control); padding: var(--s-3); margin-bottom: var(--s-5); }
-.trailer { border-radius: var(--r-panel); overflow: hidden; background: var(--sala); }
-@media (max-width: 760px) { .hero-in { grid-template-columns: 1fr; } .hero-poster { max-width: 220px; } }
+.ficha { display: grid; grid-template-columns: minmax(260px, 440px) minmax(0, 1fr); gap: clamp(2rem, 5vw, 5rem); align-items: center; border-radius: var(--r-panel); padding: clamp(1.25rem, 3vw, 2.75rem); margin-inline: max(1.5rem, calc((100% - 1592px) / 2)); }
+.ficha-poster { view-transition-name: poster; }
+.ficha-info { max-width: 760px; }
+.volver { display: block; width: fit-content; color: var(--sala-tenue); text-decoration: none; margin-bottom: 1.5rem; font-weight: 550; }
+.volver i { font-size: .8em; margin-right: .3rem; }
+.volver:hover { color: #fff; }
+.fecha-estreno { color: var(--marquesina); font-weight: 600; font-size: 1.1rem; margin: 0 0 .6rem; }
+.ficha h1 { margin: 0 0 1.25rem; font-size: clamp(2.3rem, 5vw, 4.6rem); text-wrap: balance; }
+.ficha h1.largo { font-size: clamp(2rem, 3.6vw, 3.3rem); line-height: 1.05; }
+.ficha-meta { display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; margin-bottom: 1.4rem; font-size: 1.05rem; }
+.ficha-sinopsis { font-size: 1.12rem; line-height: 1.6; margin-bottom: 1rem; max-width: 62ch; }
+.reparto { max-width: 62ch; }
+.reparto b { color: #fff; }
+.acciones { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 2rem; }
+.nota { margin: 1rem 0 0; color: var(--sala-tenue); font-size: .95rem; }
+.trailer { border-radius: var(--r-panel); overflow: hidden; background: var(--lobby-2); }
+h2 { margin-bottom: 1.5rem; }
+@media (max-width: 999.98px) { .ficha { margin-inline: 1rem; } }
+@media (max-width: 760px) { .ficha { grid-template-columns: 1fr; gap: 1.5rem; } .ficha-poster { max-width: 210px; } .acciones .btn { flex: 1 1 auto; } }

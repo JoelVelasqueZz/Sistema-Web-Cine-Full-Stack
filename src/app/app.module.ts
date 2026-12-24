@@ -89,8 +89,16 @@ import { AdminLogsComponent } from './components/admin/admin-logs/admin-logs.com
 import { CommentsComponent } from './components/comments/comments.component';
 import { SuggestionsComponent } from './components/suggestions/suggestions.component';
 
+import { TonoDirective } from './directives/tono.directive';
+import { PosterDirective, ViajaPosterDirective } from './directives/poster.directive';
+
 @NgModule({
   declarations: [
+    // Directivas visuales
+    TonoDirective,
+    PosterDirective,
+    ViajaPosterDirective,
+
     // Componente principal
     AppComponent,
     

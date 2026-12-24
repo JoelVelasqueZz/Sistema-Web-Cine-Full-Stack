@@ -1,14 +1,5 @@
 :host { display: block; }
-.item { min-width: 0; }
-.marco { position: relative; }
-.enlace-poster { display: block; cursor: pointer; border-radius: var(--r-poster); }
-.enlace-poster .poster { transition: transform .2s; }
-.enlace-poster:hover .poster { transform: translateY(-4px); }
-.fav { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: rgba(21, 19, 47, .72); color: #fff; display: grid; place-items: center; cursor: pointer; transition: background-color .15s; }
-.fav:hover { background: var(--sala); }
-.fav.on { background: var(--butaca); }
-.titulo { font-family: var(--f-titulo); font-size: 1rem; font-weight: 700; margin: var(--s-2) 0 2px; line-height: 1.25; cursor: pointer; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.titulo:hover { text-decoration: underline; text-underline-offset: 3px; }
-.datos { margin: 0; color: var(--niebla); font-size: .875rem; display: flex; justify-content: space-between; gap: var(--s-2); }
-.agregada { margin: 2px 0 0; color: var(--niebla); font-size: .8rem; }
-.mini { width: 48px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--r-poster); flex: none; }
+.fav { position: absolute; top: 10px; right: 10px; width: 42px; height: 42px; border-radius: 50%; border: 0; background: var(--marquesina); color: var(--tinta); display: grid; place-items: center; cursor: pointer; transition: background-color .15s, transform .2s var(--curva); }
+.fav:hover { background: #fff; }
+.fav:active { transform: scale(.88); }
+.mini { width: 60px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; flex: none; }

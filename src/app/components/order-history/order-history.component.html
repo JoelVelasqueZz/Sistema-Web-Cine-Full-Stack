@@ -1,7 +1,7 @@
 <section class="pagina">
   <div class="migas-c"><a [routerLink]="['/profile']">Perfil</a> / Mis compras</div>
   <div class="pagina-titulo">
-    <h1 class="h2">Mis compras</h1>
+    <h1>Mis compras</h1>
     <div class="chips" *ngIf="!loading">
       <button type="button" class="btn btn-outline-secondary btn-sm" (click)="toggleFilters()" [attr.aria-expanded]="showFilters">
         {{ showFilters ? 'Ocultar filtros' : 'Filtros' }}
@@ -14,7 +14,7 @@
     <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
   </div>
 
-  <div class="alert alert-danger" *ngIf="!loading && orders.length === 0 && !loadingStats">
+  <div class="alert alert-danger" *ngIf="!loading && errorCarga">
     No pudimos cargar tus compras.
     <button class="btn btn-link p-0 ms-2" (click)="refreshData()">Reintentar</button>
   </div>
@@ -53,7 +53,7 @@
       </div>
     </div>
 
-    <div class="vacio-c" *ngIf="getFilteredOrders().length === 0">
+    <div class="vacio-c" *ngIf="!errorCarga && getFilteredOrders().length === 0">
       <h2>Aún no tienes compras</h2>
       <p>Cuando compres entradas o productos del bar, los verás aquí.</p>
       <div class="chips" style="justify-content:center">
@@ -69,7 +69,7 @@
             <h2 class="fila-c-titulo">Orden #{{ order.id.substring(0, 8) }}
               <span class="sello ms-2" [ngClass]="getSelloClase(order.estado)">{{ getStatusText(order.estado) }}</span>
             </h2>
-            <p class="fila-c-meta">{{ formatDate(order.fecha_creacion) }} · {{ getTotalItems(order) }} producto{{ getTotalItems(order) === 1 ? '' : 's' }} · {{ order.metodo_pago }}</p>
+            <p class="fila-c-meta">{{ formatDate(order.fecha_creacion) }}, {{ getTotalItems(order) }} producto{{ getTotalItems(order) === 1 ? '' : 's' }}, pagado con {{ order.metodo_pago }}</p>
           </div>
           <div class="fila-c-fin">
             <span class="monto-c">{{ formatCurrency(order.total) }}</span>
@@ -121,7 +121,7 @@
                 <tbody>
                   <tr *ngFor="let item of selectedOrder.items_peliculas">
                     <td>{{ item.peliculaTitulo }}</td>
-                    <td>{{ item.funcionSala }}<br><small class="text-muted">{{ item.funcionFecha }} · {{ item.funcionHora }}</small></td>
+                    <td>{{ item.funcionSala }}<br><small class="text-muted">{{ item.funcionFecha }}, {{ item.funcionHora }}</small></td>
                     <td>{{ item.cantidad }}</td>
                     <td>{{ formatCurrency(item.precioUnitario) }}</td>
                     <td>{{ formatCurrency(item.subtotal) }}</td>

@@ -452,7 +452,7 @@ for (let i = 1; i <= totalPages; i++) {
     const fileName = `reporte-logs-parkyfilms-${new Date().toISOString().split('T')[0]}.pdf`;
     doc.save(fileName);
     
-    this.toastService.showSuccess('📄 Reporte PDF generado y descargado exitosamente');
+    this.toastService.showSuccess('Reporte PDF generado y descargado exitosamente');
 
   } catch (error) {
     console.error('Error al generar PDF:', error);

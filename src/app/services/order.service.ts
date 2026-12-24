@@ -1,7 +1,7 @@
 import { TarifasService } from './tarifas.service';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, of, from } from 'rxjs';
+import { Observable, of, from, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { CartItem } from './cart.service';
 import { AuthService } from './auth.service';
@@ -233,7 +233,7 @@ export class OrderService {
       map(response => response.success ? response.data : []),
       catchError(error => {
         console.error('❌ Error al obtener órdenes:', error);
-        return of([]);
+        return throwError(() => error);
       })
     );
   }

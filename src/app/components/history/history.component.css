@@ -1,2 +1,2 @@
 :host { display: block; }
-.mini { width: 48px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--r-poster); flex: none; }
+.mini { width: 60px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 8px; flex: none; }

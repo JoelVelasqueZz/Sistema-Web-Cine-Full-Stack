@@ -96,6 +96,11 @@ export class TicketPurchaseComponent implements OnInit {
         this.cargandoFunciones = false;
         this.cargando = false;
         
+        // Si llega con una hora elegida (?funcion=id), se deja marcada
+        const pedida = this.route.snapshot.queryParamMap.get('funcion');
+        const elegida = this.funcionesFuturas.find(f => String(f.id) === pedida);
+        if (elegida) this.seleccionarFuncion(elegida);
+
         if (this.funcionesFuturas.length === 0) {
           this.toastService.showInfo('No hay funciones disponibles para esta película');
         }
@@ -144,6 +149,12 @@ private generarAsientosAutomaticos(cantidad: number): string[] {
     console.log('Función seleccionada:', funcion);
     this.funcionSeleccionada = funcion;
     this.cantidadEntradas = 1; // Reset cantidad
+
+    // En pantallas estrechas el resumen queda debajo de todas las funciones: se lleva a la vista
+    if (window.innerWidth <= 1000) {
+      const suave = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(() => document.querySelector('.resumen')?.scrollIntoView({ behavior: suave ? 'smooth' : 'auto', block: 'end' }));
+    }
   }
 
   // 🔧 MÉTODO CORREGIDO: Agregar al carrito en lugar de ir directo a seat-selection
@@ -189,7 +200,7 @@ private generarAsientosAutomaticos(cantidad: number): string[] {
       
       if (exito) {
         this.toastService.showSuccess(
-          `✅ ${this.cantidadEntradas} entrada(s) agregada(s) al carrito`
+          `${this.cantidadEntradas} entrada(s) agregada(s) al carrito`
         );
         
         // Dar opción al usuario de qué hacer

@@ -6,30 +6,30 @@
 .config-grupos { display: grid; gap: var(--s-4); }
 
 .grupo { background: var(--papel); border: 1px solid var(--linea); border-radius: var(--r-panel); padding: var(--s-4); }
-.grupo-titulo { font-size: 1.05rem; font-weight: 700; margin: 0 0 var(--s-1); }
+.grupo-titulo { font-size: 1.2rem; margin: 0 0 var(--s-1); }
 .grupo-texto { margin: 0 0 var(--s-3); color: var(--niebla); font-size: .9rem; }
 
 .ajuste { display: grid; grid-template-columns: minmax(0, 1fr) minmax(190px, 240px); gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--linea); }
 .ajuste:first-of-type { border-top: 0; }
 .ajuste-nombre { font-weight: 600; display: block; }
-.ajuste-ayuda { margin: .15rem 0 0; font-size: .85rem; color: var(--niebla); max-width: 56ch; }
-.ajuste-error { margin: .35rem 0 0; font-size: .85rem; color: var(--butaca); font-weight: 600; }
-.ajuste-modificado { background: linear-gradient(90deg, #fdf7e6, transparent 60%); box-shadow: -1rem 0 0 #fdf7e6, 1rem 0 0 transparent; border-radius: 4px; }
+.ajuste-ayuda { margin: .15rem 0 0; font-size: .92rem; color: var(--niebla); max-width: 56ch; }
+.ajuste-error { margin: .35rem 0 0; font-size: .9rem; color: var(--peligro); font-weight: 600; }
+.ajuste-modificado { background: linear-gradient(90deg, var(--marquesina-suave), transparent 60%); box-shadow: -1rem 0 0 var(--marquesina-suave), 1rem 0 0 transparent; border-radius: 4px; }
 .ajuste-acciones { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-top: var(--s-2); min-height: 1.9rem; align-items: center; }
 
 .simulador { order: -1; background: var(--sala); color: #fff; border-radius: var(--r-panel); padding: var(--s-4); }
 .simulador .grupo-titulo { color: #fff; }
-.simulador .grupo-texto { color: #c9c6e6; }
+.simulador .grupo-texto { color: var(--sala-texto); }
 .simulador .ajuste-nombre { color: #fff; }
 .sim-lista { margin: 0; }
 .sim-lista > div { display: flex; justify-content: space-between; gap: var(--s-2); padding: .4rem 0; border-top: 1px solid var(--linea-sala); }
-.sim-lista dt { font-weight: 400; color: #c9c6e6; }
+.sim-lista dt { font-weight: 400; color: var(--sala-texto); }
 .sim-lista dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
 .sim-total dt { color: #fff; font-weight: 700; }
 .sim-total dd { font-size: 1.25rem; }
-.sim-nota { margin: var(--s-3) 0 0; font-size: .85rem; color: #c9c6e6; }
+.sim-nota { margin: var(--s-3) 0 0; font-size: .92rem; color: var(--sala-texto); }
 
-.barra-guardado { position: fixed; left: 50%; bottom: var(--s-3); transform: translateX(-50%); z-index: 1030; display: flex; gap: var(--s-4); align-items: center; justify-content: space-between; background: var(--tinta); color: #fff; padding: .7rem 1rem; border-radius: var(--r-panel); box-shadow: 0 8px 28px rgba(0, 0, 0, .35); width: min(560px, calc(100vw - 2rem)); }
+.barra-guardado { position: fixed; left: 50%; bottom: var(--s-3); transform: translateX(-50%); z-index: 1030; display: flex; gap: var(--s-4); align-items: center; justify-content: space-between; background: var(--tinta); color: #fff; padding: .7rem 1rem; border-radius: var(--r-panel); box-shadow: var(--sombra-flotante); width: min(560px, calc(100vw - 2rem)); }
 
 @media (min-width: 1360px) {
   .config-cuerpo { grid-template-columns: minmax(0, 1fr) 320px; }

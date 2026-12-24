@@ -94,7 +94,6 @@ export class CheckoutComponent implements OnInit {
         if (response.success && response.data) {
           this.checkoutData = response.data;
           this.procesarDatosCheckout(response.data);
-          this.toastService.showSuccess('Checkout inicializado correctamente');
         } else {
           this.toastService.showError(response.message || 'Error al inicializar checkout');
           this.fallbackToLocalCalculation();
@@ -368,11 +367,11 @@ getPointsValueText(): string {
     // Verificar si PayPal está disponible
     if (!this.paypalService.isPayPalAvailable()) {
       this.procesandoPago = false;
-      this.toastService.showError('❌ PayPal no está disponible. ' + this.paypalService.getPopupInstructions());
+      this.toastService.showError('PayPal no está disponible. ' + this.paypalService.getPopupInstructions());
       return;
     }
     
-    this.toastService.showInfo('🔄 Abriendo PayPal...');
+    this.toastService.showInfo('Abriendo PayPal...');
     
     const paypalOrderData = {
       orderId: this.generateTempOrderId(),
@@ -386,7 +385,7 @@ getPointsValueText(): string {
     this.paypalService.simulatePayPalRedirect(paypalOrderData)
       .then((result: PayPalResult) => {
         console.log('✅ PayPal completado:', result);
-        this.toastService.showSuccess('✅ Pago con PayPal exitoso!');
+        this.toastService.showSuccess('Pago con PayPal exitoso!');
         
         // Finalizar pago con los datos de PayPal
         this.finalizarPago({
@@ -401,9 +400,9 @@ getPointsValueText(): string {
         this.procesandoPago = false;
         
         if (error.error?.includes('popup')) {
-          this.toastService.showError('❌ ' + error.error + ' Verifica la configuración de tu navegador.');
+          this.toastService.showError(error.error + ' Verifica la configuración de tu navegador.');
         } else {
-          this.toastService.showError('❌ ' + (error.error || 'Error en el proceso de PayPal'));
+          this.toastService.showError(error.error || 'Error en el proceso de PayPal');
         }
       });
   }
@@ -427,7 +426,7 @@ getPointsValueText(): string {
     const paymentData: PaymentData = {
       nombre_cliente: this.datosCheckout.nombre,
       email_cliente: this.datosCheckout.email,
-      telefono_cliente: this.datosCheckout.telefono,
+      telefono_cliente: this.datosCheckout.telefono?.trim() || undefined, // vacío no pasa la validación del servidor
       metodo_pago: this.datosCheckout.metodoPago as 'tarjeta' | 'paypal',
       cartItems: processedCartItems // 🔧 FIX: Usar cartItems procesados
     };
@@ -502,14 +501,14 @@ getPointsValueText(): string {
 
     const metodoPago = paypalData ? 'PayPal' : 'Tarjeta de Crédito';
     this.toastService.showSuccess(
-      `¡Pago exitoso con ${metodoPago}! 🎉 Orden: ${paymentResponse.orderId}`,
+      `¡Pago exitoso con ${metodoPago}! Orden: ${paymentResponse.orderId}`,
       6000
     );
 
     if (paymentResponse.puntos && paymentResponse.puntos.ganados > 0) {
       setTimeout(() => {
         this.toastService.showInfo(
-          `💰 ¡Has ganado ${paymentResponse.puntos.ganados} puntos!`,
+          `¡Has ganado ${paymentResponse.puntos.ganados} puntos!`,
           5000
         );
       }, 2000);
@@ -518,7 +517,7 @@ getPointsValueText(): string {
     if (paypalData?.transactionId) {
       setTimeout(() => {
         this.toastService.showInfo(
-          `💳 PayPal ID: ${paypalData.transactionId}`,
+          `PayPal ID: ${paypalData.transactionId}`,
           4000
         );
       }, 4000);
@@ -532,7 +531,7 @@ getPointsValueText(): string {
   }
 
   private enviarEmail(paymentResponse: any, paypalData?: any): void {
-    this.toastService.showInfo('📧 Enviando confirmación por email...');
+    this.toastService.showInfo('Enviando confirmación por email...');
 
     const orderData = {
       orderId: paymentResponse.orderId,
@@ -561,17 +560,17 @@ getPointsValueText(): string {
     this.emailService.sendTicketEmail(orderData, this.cartItems)
       .then((success) => {
         if (success) {
-          this.toastService.showSuccess(`✅ Confirmación enviada a ${this.datosCheckout.email}`);
+          this.toastService.showSuccess(`Confirmación enviada a ${this.datosCheckout.email}`);
         } else {
           this.toastService.showWarning(
-            `⚠️ Error enviando email. Tu compra fue exitosa. Orden: ${paymentResponse.orderId}`
+            `Error enviando email. Tu compra fue exitosa. Orden: ${paymentResponse.orderId}`
           );
         }
       })
       .catch((error) => {
         console.error('Error enviando email:', error);
         this.toastService.showWarning(
-          `⚠️ Error enviando email. Tu compra fue exitosa. Orden: ${paymentResponse.orderId}`
+          `Error enviando email. Tu compra fue exitosa. Orden: ${paymentResponse.orderId}`
         );
       });
   }

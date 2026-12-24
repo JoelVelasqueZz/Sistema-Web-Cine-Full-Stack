@@ -289,6 +289,7 @@ const routes: Routes = [
   imports: [RouterModule.forRoot(routes, {
     enableTracing: false, // Cambiar a true para debug de rutas
     scrollPositionRestoration: 'top', // Scroll al top en cada navegación
+    enableViewTransitions: true, // Fundido entre páginas; el póster viaja a su ficha
     anchorScrolling: 'enabled' // Habilitar scroll a anclas
   })],
   exports: [RouterModule]

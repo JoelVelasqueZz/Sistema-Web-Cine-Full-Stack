@@ -260,7 +260,7 @@
                   <!-- Usuario -->
                   <td>
                     <div class="d-flex align-items-center">
-                      <img [src]="user.avatar" 
+                      <img appImagen [src]="user.avatar" 
                            class="rounded-circle me-3" 
                            width="40" height="40"
                            [alt]="user.nombre">
@@ -412,7 +412,7 @@
       <div class="modal-body" *ngIf="selectedUserDetails">
         <div class="row">
           <div class="col-md-4 text-center">
-            <img [src]="selectedUserDetails.avatar" 
+            <img appImagen [src]="selectedUserDetails.avatar" 
                  class="rounded-circle mb-3" 
                  width="120" height="120"
                  [alt]="selectedUserDetails.nombre">

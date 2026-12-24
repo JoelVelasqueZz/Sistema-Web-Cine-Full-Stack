@@ -1,20 +1,16 @@
 :host { display: block; }
-.cuenta-total { font-size: 1rem; font-weight: 600; color: var(--niebla); margin-left: .4rem; font-family: var(--f-texto); }
-.mes { margin-bottom: var(--s-6); }
-.mes-titulo { font-size: var(--t-2); margin: 0 0 var(--s-4); padding-bottom: var(--s-2); border-bottom: 1px solid var(--linea); }
+.meses { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 500px), 1fr)); gap: 3.5rem 3rem; }
+.mes-titulo { font-size: 1.3rem; margin: 0 0 1.25rem; }
 .mes-titulo::first-letter { text-transform: uppercase; }
-
-.estrenos { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: var(--s-4); }
-.estreno { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: var(--s-3); }
-.estreno-poster { position: relative; padding: 0; border: 0; background: none; cursor: pointer; align-self: start; }
-.estreno-fecha { position: absolute; left: 6px; bottom: 6px; background: var(--tinta); color: #fff; font-size: .78rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
-.estreno-poster:hover .poster { filter: brightness(.9); }
-.estreno-titulo { font-size: 1.2rem; margin: 0 0 var(--s-1); }
-.estreno-meta { margin: 0; color: var(--niebla); font-size: .92rem; }
-.estreno-sinopsis { margin: var(--s-2) 0 var(--s-3); font-size: .95rem; }
-.vacio { padding: var(--s-5) 0; }
-
-@media (max-width: 520px) {
-  .estrenos { grid-template-columns: 1fr; }
-  .estreno { grid-template-columns: 110px minmax(0, 1fr); }
+.estrenos { display: grid; gap: 2.5rem; }
+.estreno { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 1.5rem; align-items: center; }
+.estreno-fecha { margin: 0 0 .6rem; display: inline-block; background: var(--marquesina); border-radius: 8px; padding: .2rem .7rem; font-stretch: var(--ancho-dato); font-weight: 650; font-size: 1.05rem; }
+.estreno h3 { font-size: 1.55rem; margin: 0 0 .5rem; text-wrap: balance; }
+.estreno-meta { margin: 0; color: var(--niebla); }
+.estreno-sinopsis { margin: .75rem 0 1.25rem; }
+@media (max-width: 560px) {
+  .estreno { grid-template-columns: 120px minmax(0, 1fr); gap: 1rem; align-items: start; }
+  .estreno h3 { font-size: 1.2rem; }
+  .estreno-sinopsis { display: none; }
+  .estreno .btn { margin-top: .9rem; }
 }

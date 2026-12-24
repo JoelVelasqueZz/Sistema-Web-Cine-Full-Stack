@@ -1,7 +1,7 @@
 <section class="pagina">
   <div class="pagina-titulo">
     <div>
-      <h1 class="h2">Mi historial</h1>
+      <h1>Mi historial</h1>
       <p class="subtitulo-c">
         <span *ngIf="!loading">{{ historialFiltrado.length }} actividad{{ historialFiltrado.length !== 1 ? 'es' : '' }}</span>
         <span *ngIf="loading">Cargando…</span>
@@ -47,7 +47,7 @@
       <img class="mini" [src]="item.poster" [alt]="'Póster de ' + item.titulo" loading="lazy">
       <div class="fila-c-cuerpo">
         <h2 class="fila-c-titulo">{{ item.titulo }}</h2>
-        <p class="fila-c-meta">{{ item.genero }} · {{ item.anio }} · {{ getTimeAgo(item.fechaVista) }}</p>
+        <p class="fila-c-meta">{{ item.genero }}, {{ item.anio }}. Vista {{ getTimeAgo(item.fechaVista) }}</p>
       </div>
       <div class="fila-c-fin">
         <span class="sello" [class.ok]="item.tipoAccion === 'comprada'">{{ getTipoText(item.tipoAccion) }}</span>

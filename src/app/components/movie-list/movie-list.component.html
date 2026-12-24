@@ -1,66 +1,55 @@
 <section class="pagina">
 
   <div class="pagina-titulo">
-    <h1 class="h2">Cartelera <span class="cuenta-total">{{ peliculas.length || 0 }}</span></h1>
-    <button *ngIf="authService.isAdmin()" class="btn btn-outline-secondary btn-sm" (click)="irAAdminMovies()">Administrar películas</button>
+    <h1>Cartelera <span class="cuenta-total">{{ peliculas.length || 0 }}</span></h1>
+    <button *ngIf="authService.isAdmin()" class="btn btn-outline-secondary" (click)="irAAdminMovies()">Administrar películas</button>
   </div>
 
   <!-- Filtros -->
-  <div class="barra-filtros">
-    <div class="orden" role="group" aria-label="Ordenar por">
-      <span class="etiqueta-filtro">Ordenar</span>
-      <button type="button" [class.on]="filtroActivo === 'rating'" (click)="aplicarFiltro('rating')">Mejor valoradas</button>
-      <button type="button" [class.on]="filtroActivo === 'recientes'" (click)="aplicarFiltro('recientes')">Más recientes</button>
-      <button type="button" [class.on]="filtroActivo === 'alfabetico'" (click)="aplicarFiltro('alfabetico')">A–Z</button>
-    </div>
-
-    <div class="generos" role="group" aria-label="Filtrar por género">
-      <button type="button" class="genero" [class.on]="generoSeleccionado === 'todos'" (click)="filtrarPorGenero('todos')">
-        Todos <small>{{ contarPeliculasPorGenero('todos') }}</small>
-      </button>
-      <button type="button" class="genero" *ngFor="let genero of generosDisponibles"
-              [class.on]="generoSeleccionado === genero"
+  <div class="filtros">
+    <div class="chips deslizable" role="group" aria-label="Filtrar por género">
+      <button type="button" class="chip" [class.on]="generoSeleccionado === 'todos'" [attr.aria-pressed]="generoSeleccionado === 'todos'" (click)="filtrarPorGenero('todos')">Todos</button>
+      <button type="button" class="chip" *ngFor="let genero of generosDisponibles"
+              [class.on]="generoSeleccionado === genero" [attr.aria-pressed]="generoSeleccionado === genero"
               [disabled]="contarPeliculasPorGenero(genero) === 0 && generoSeleccionado !== genero"
               (click)="filtrarPorGenero(genero)">
         {{ genero }} <small>{{ contarPeliculasPorGenero(genero) }}</small>
       </button>
     </div>
 
-    <p class="resumen" *ngIf="hayFiltrosActivos()">
-      {{ peliculas.length || 0 }} resultados
-      <span *ngIf="filtroActivo !== 'ninguno'">· {{ getNombreFiltro() }}</span>
-      <span *ngIf="generoSeleccionado !== 'todos'">· {{ getNombreGenero() }}</span>
-      <button type="button" class="btn-link-sutil" (click)="limpiarFiltros()">Quitar filtros</button>
-    </p>
+    <div class="orden" role="group" aria-label="Ordenar por">
+      <button type="button" [class.on]="filtroActivo === 'rating'" [attr.aria-pressed]="filtroActivo === 'rating'" (click)="aplicarFiltro('rating')">Mejor valoradas</button>
+      <button type="button" [class.on]="filtroActivo === 'recientes'" [attr.aria-pressed]="filtroActivo === 'recientes'" (click)="aplicarFiltro('recientes')">Más recientes</button>
+      <button type="button" [class.on]="filtroActivo === 'alfabetico'" [attr.aria-pressed]="filtroActivo === 'alfabetico'" (click)="aplicarFiltro('alfabetico')">A–Z</button>
+      <button type="button" class="enlace-sutil quitar-filtros" *ngIf="hayFiltrosActivos()" (click)="limpiarFiltros()">Quitar filtros</button>
+    </div>
   </div>
 
   <!-- Rejilla -->
   <div class="rejilla-posters" *ngIf="peliculas && peliculas.length > 0">
-    <article class="item" *ngFor="let pelicula of peliculas">
-      <div class="marco">
-        <a class="enlace-poster" (click)="verPelicula(pelicula.idx ?? 0)" (keydown.enter)="verPelicula(pelicula.idx ?? 0)" tabindex="0" role="link" [attr.aria-label]="'Ver ' + pelicula.titulo">
-          <img class="poster" [src]="pelicula.poster" [alt]="'Póster de ' + pelicula.titulo" loading="lazy">
-        </a>
-        <button type="button" class="fav"
-                [class.on]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
-                [disabled]="isFavoriteLoading(pelicula.id ?? pelicula.idx ?? 0)"
-                (click)="toggleFavorite(pelicula.id ?? pelicula.idx ?? 0, $event)"
-                [attr.aria-pressed]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
-                [attr.aria-label]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0) ? 'Quitar de favoritas' : 'Agregar a favoritas'">
-          <i class="fas fa-heart" aria-hidden="true"></i>
-        </button>
-      </div>
-      <h2 class="titulo" (click)="verPelicula(pelicula.idx ?? 0)">{{ pelicula.titulo }}</h2>
-      <p class="datos">{{ pelicula.genero }} · {{ pelicula.duracion }}
-        <span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i> {{ pelicula.rating | number:'1.1-1' }}</span>
+    <article class="peli" *ngFor="let pelicula of peliculas">
+      <a class="peli-marco" appViajaPoster (click)="verPelicula(pelicula.idx ?? 0)" (keydown.enter)="verPelicula(pelicula.idx ?? 0)" tabindex="0" role="link" [attr.aria-label]="'Ver ' + pelicula.titulo">
+        <img class="poster" [src]="pelicula.poster" alt="" loading="lazy">
+      </a>
+      <button type="button" class="fav"
+              [class.on]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
+              [disabled]="isFavoriteLoading(pelicula.id ?? pelicula.idx ?? 0)"
+              (click)="toggleFavorite(pelicula.id ?? pelicula.idx ?? 0, $event)"
+              [attr.aria-pressed]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)"
+              [attr.aria-label]="(isInFavorites(pelicula.id ?? pelicula.idx ?? 0) ? 'Quitar de favoritas: ' : 'Agregar a favoritas: ') + pelicula.titulo">
+        <i class="fa-heart" [class.fas]="isInFavorites(pelicula.id ?? pelicula.idx ?? 0)" [class.far]="!isInFavorites(pelicula.id ?? pelicula.idx ?? 0)" aria-hidden="true"></i>
+      </button>
+      <h2 class="peli-titulo">{{ pelicula.titulo }}</h2>
+      <p class="peli-datos"><span>{{ pelicula.genero }}, {{ pelicula.duracion }}</span>
+        <span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i>{{ pelicula.rating | number:'1.1-1' }}</span>
       </p>
     </article>
   </div>
 
   <!-- Sin resultados -->
-  <div class="vacio" *ngIf="!peliculas || peliculas.length === 0">
-    <h2 class="h3">No hay películas con estos filtros</h2>
-    <p class="text-muted" *ngIf="generoSeleccionado !== 'todos'">No encontramos películas del género {{ generoSeleccionado }}.</p>
+  <div class="vacio-c" *ngIf="!cargando && (!peliculas || peliculas.length === 0)">
+    <h2>No hay películas con estos filtros</h2>
+    <p *ngIf="generoSeleccionado !== 'todos'">No encontramos películas del género {{ generoSeleccionado }}.</p>
     <button class="btn btn-primary" *ngIf="hayFiltrosActivos()" (click)="limpiarFiltros()">Ver toda la cartelera</button>
   </div>
 </section>

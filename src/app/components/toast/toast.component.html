@@ -1,15 +1,7 @@
-<!-- toast.component.html -->
-<div class="toast-container">
-  <div class="toast-item" 
-       *ngFor="let toast of toasts"
-       [class]="'toast-' + toast.type"
-       [@slideIn]>
-    <div class="toast-content">
-      <i [class]="toast.icon + ' toast-icon'"></i>
-      <span class="toast-message">{{ toast.message }}</span>
-      <button class="toast-close" (click)="closeToast(toast.id)">
-        <i class="fas fa-times"></i>
-      </button>
-    </div>
+<div class="avisos" role="status" aria-live="polite">
+  <div class="aviso-flotante" *ngFor="let toast of toasts" [attr.data-tipo]="toast.type" [@slideIn]>
+    <i [class]="toast.icon" aria-hidden="true"></i>
+    <span>{{ toast.message }}</span>
+    <button type="button" (click)="closeToast(toast.id)" aria-label="Cerrar aviso"><i class="fas fa-times" aria-hidden="true"></i></button>
   </div>
 </div>

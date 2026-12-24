@@ -11,21 +11,21 @@
   <header class="cab" *ngIf="pelicula">
     <img class="poster" [src]="pelicula.poster" [alt]="'Póster de ' + pelicula.titulo">
     <div>
-      <h1 class="h2">{{ pelicula.titulo }}</h1>
-      <p class="text-muted mb-0">{{ pelicula.genero }} · {{ pelicula.duracion }} · {{ pelicula.anio }}</p>
+      <h1>{{ pelicula.titulo }}</h1>
+      <p class="text-muted mb-0">{{ pelicula.genero }}, {{ pelicula.duracion }}</p>
     </div>
   </header>
 
   <p class="text-muted" *ngIf="cargando" aria-busy="true">Cargando funciones…</p>
 
-  <div class="estado" *ngIf="!cargando && errorConexion">
-    <h2 class="h3">No pudimos cargar las funciones</h2>
+  <div class="vacio-c" *ngIf="!cargando && errorConexion">
+    <h2>No pudimos cargar las funciones</h2>
     <p class="text-muted">Revisa tu conexión e inténtalo de nuevo.</p>
     <button class="btn btn-primary" (click)="reintentarConexion()">Reintentar</button>
   </div>
 
-  <div class="estado" *ngIf="!cargando && !errorConexion && funcionesFuturas.length === 0">
-    <h2 class="h3">Sin funciones programadas</h2>
+  <div class="vacio-c" *ngIf="!cargando && !errorConexion && funcionesFuturas.length === 0">
+    <h2>Sin funciones programadas</h2>
     <p class="text-muted">Esta película no tiene funciones próximas. Prueba con otra de la cartelera.</p>
     <a class="btn btn-primary" [routerLink]="['/movies']">Ver cartelera</a>
   </div>
@@ -34,23 +34,20 @@
 
     <!-- Funciones como boletos -->
     <div class="funciones">
-      <h2 class="h3">Elige una función</h2>
+      <h2>Elige una función</h2>
 
       <section class="dia" *ngFor="let grupo of gruposPorFecha">
         <h3 class="dia-titulo">{{ formatearFecha(grupo.fecha) }}</h3>
         <div class="boletos">
-          <button type="button" class="boleto boleto-funcion"
+          <button type="button" class="funcion"
                   *ngFor="let funcion of grupo.funciones; trackBy: trackFunction"
                   [class.elegido]="funcionSeleccionada?.id === funcion.id"
                   [disabled]="funcion.asientosDisponibles === 0"
                   [attr.aria-pressed]="funcionSeleccionada?.id === funcion.id"
                   (click)="seleccionarFuncion(funcion)">
-            <span class="parte-principal">
-              <span class="boleto-hora">{{ funcion.hora | slice:0:5 }}</span>
-              <span class="boleto-detalle">{{ funcion.formato }} · {{ funcion.sala }}</span>
-            </span>
-            <span class="parte-talon">
-              <b>{{ formatearPrecio(funcion.precio) }}</b>
+            <b>{{ funcion.hora | slice:0:5 }}</b>
+            <span class="f-sala">{{ funcion.formato }}<small>{{ funcion.sala }}</small></span>
+            <span class="f-precio">{{ formatearPrecio(funcion.precio) }}
               <small [ngClass]="getAsientosDisponiblesClass(funcion.asientosDisponibles)">{{ getAsientosDisponiblesTexto(funcion.asientosDisponibles) }}</small>
             </span>
           </button>
@@ -59,10 +56,10 @@
     </div>
 
     <!-- Resumen -->
-    <aside class="resumen sala" *ngIf="funcionSeleccionada; else sinElegir" aria-label="Resumen de tu compra">
-      <h2 class="h3">Tu compra</h2>
-      <p class="resumen-peli">{{ pelicula?.titulo }}</p>
-      <p class="resumen-datos">{{ formatearFecha(funcionSeleccionada.fecha) }} · {{ funcionSeleccionada.hora | slice:0:5 }}<br>{{ funcionSeleccionada.formato }} · {{ funcionSeleccionada.sala }}</p>
+    <aside class="resumen sala boleto" [appTono]="pelicula?.poster" *ngIf="funcionSeleccionada; else sinElegir" aria-label="Resumen de tu compra">
+      <h2 class="resumen-peli">{{ pelicula?.titulo }}</h2>
+      <p class="resumen-hora">{{ funcionSeleccionada.hora | slice:0:5 }}</p>
+      <p class="resumen-datos">{{ formatearFecha(funcionSeleccionada.fecha) }}<br>{{ funcionSeleccionada.sala }}, {{ funcionSeleccionada.formato }}</p>
 
       <div class="aviso" *ngIf="yaEstaEnCarrito()">
         Ya tienes {{ getCantidadEnCarrito() }} entrada(s) de esta función en el carrito.

@@ -1,7 +1,7 @@
 <section class="pagina">
   <div class="pagina-titulo">
     <div>
-      <h1 class="h2">Mis favoritas</h1>
+      <h1>Mis favoritas</h1>
       <p class="subtitulo-c">
         <span *ngIf="!loading">{{ favoritasFiltradas.length }} película{{ favoritasFiltradas.length !== 1 ? 's' : '' }}</span>
         <span *ngIf="loading">Cargando…</span>
@@ -15,7 +15,7 @@
   </div>
 
   <div class="barra-c" *ngIf="favoritas.length > 0">
-    <div class="chips" role="group" aria-label="Filtrar por género">
+    <div class="chips deslizable" role="group" aria-label="Filtrar por género">
       <button *ngFor="let genero of generos" type="button" class="chip" [class.on]="filtroGenero === genero" (click)="filtrarPorGenero(genero)">
         {{ genero === 'todos' ? 'Todos' : genero }}
       </button>
@@ -34,20 +34,18 @@
 
   <!-- Cuadrícula -->
   <div class="rejilla-posters" *ngIf="!loading && vistaActual === 'grid' && favoritasPaginadas.length > 0">
-    <article class="item" *ngFor="let pelicula of favoritasPaginadas">
-      <div class="marco">
-        <a class="enlace-poster" (click)="verPelicula(pelicula.peliculaId)" (keydown.enter)="verPelicula(pelicula.peliculaId)" tabindex="0" role="link" [attr.aria-label]="'Ver ' + pelicula.titulo">
-          <img class="poster" [src]="pelicula.poster" [alt]="'Póster de ' + pelicula.titulo" loading="lazy">
-        </a>
-        <button type="button" class="fav on" (click)="removeFromFavorites(pelicula.peliculaId)" aria-label="Quitar de favoritas">
-          <i class="fas fa-heart" aria-hidden="true"></i>
-        </button>
-      </div>
-      <h2 class="titulo" (click)="verPelicula(pelicula.peliculaId)">{{ pelicula.titulo }}</h2>
-      <p class="datos">{{ pelicula.genero }} · {{ pelicula.anio }}
-        <span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i> {{ pelicula.rating }}</span>
+    <article class="peli" *ngFor="let pelicula of favoritasPaginadas">
+      <a class="peli-marco" appViajaPoster (click)="verPelicula(pelicula.peliculaId)" (keydown.enter)="verPelicula(pelicula.peliculaId)" tabindex="0" role="link" [attr.aria-label]="'Ver ' + pelicula.titulo">
+        <img class="poster" [src]="pelicula.poster" alt="" loading="lazy">
+      </a>
+      <button type="button" class="fav" (click)="removeFromFavorites(pelicula.peliculaId)" [attr.aria-label]="'Quitar de favoritas: ' + pelicula.titulo">
+        <i class="fas fa-heart" aria-hidden="true"></i>
+      </button>
+      <h2 class="peli-titulo">{{ pelicula.titulo }}</h2>
+      <p class="peli-datos"><span>{{ pelicula.genero }}, {{ pelicula.anio }}</span>
+        <span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i>{{ pelicula.rating | number:'1.1-1' }}</span>
       </p>
-      <p class="agregada">Agregada {{ getTimeSinceFavorite(pelicula.fechaAgregada) }}</p>
+      <p class="peli-nota">Agregada {{ getTimeSinceFavorite(pelicula.fechaAgregada) }}</p>
     </article>
   </div>
 
@@ -57,7 +55,7 @@
       <img class="mini" [src]="pelicula.poster" [alt]="'Póster de ' + pelicula.titulo" loading="lazy">
       <div class="fila-c-cuerpo">
         <h2 class="fila-c-titulo">{{ pelicula.titulo }}</h2>
-        <p class="fila-c-meta">{{ pelicula.genero }} · {{ pelicula.anio }} · Agregada {{ getTimeSinceFavorite(pelicula.fechaAgregada) }}</p>
+        <p class="fila-c-meta">{{ pelicula.genero }}, {{ pelicula.anio }}. Agregada {{ getTimeSinceFavorite(pelicula.fechaAgregada) }}</p>
       </div>
       <div class="fila-c-fin">
         <span class="valoracion"><i class="fas fa-star" aria-hidden="true"></i> {{ pelicula.rating }}</span>
