@@ -31,8 +31,7 @@ export interface AjusteMeta {
 export const GRUPOS = [
   { id: 'precios', titulo: 'Precios e impuestos', texto: 'Se aplican a todo lo que se cobra: carrito, pago, asientos y funciones nuevas.', icono: 'fa-ticket' },
   { id: 'puntos', titulo: 'Puntos y recompensas', texto: 'Cuánto ganan los clientes y cuándo se les otorga.', icono: 'fa-star' },
-  { id: 'alertas', titulo: 'Alertas del Resumen', texto: 'Desde qué montos el sistema te avisa en el Resumen del panel.', icono: 'fa-bell' },
-  { id: 'otros', titulo: 'Otros ajustes', texto: '', icono: 'fa-sliders' }
+  { id: 'alertas', titulo: 'Alertas del Resumen', texto: 'Desde qué montos el sistema te avisa en el Resumen del panel.', icono: 'fa-bell' }
 ];
 
 export const META: { [clave: string]: AjusteMeta } = {
@@ -143,7 +142,7 @@ export class AdminConfigComponent implements OnInit {
   }
 
   filasDeGrupo(grupo: string): ConfiguracionSistema[] {
-    return this.configuraciones.filter(c => (META[c.clave]?.grupo || 'otros') === grupo);
+    return this.configuraciones.filter(c => META[c.clave]?.grupo === grupo);
   }
 
   valorEditado(c: ConfiguracionSistema): string {

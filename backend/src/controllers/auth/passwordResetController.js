@@ -78,7 +78,7 @@ const requestPasswordReset = async (req, res) => {
 
         // Sin credenciales de correo no se intenta enviar nada
         if (!correoConfigurado()) {
-            console.warn('✉️  Correo no configurado (EMAIL_USER / EMAIL_PASSWORD). Enlace de recuperación:', resetUrl);
+            console.warn('✉️  Correo no configurado (EMAIL_USER / EMAIL_PASSWORD): el enlace de recuperación se muestra en la pantalla.');
             const respuesta = { success: true, message: MENSAJE_GENERICO };
             if (process.env.NODE_ENV !== 'production') {
                 respuesta.dev_reset_url = resetUrl;

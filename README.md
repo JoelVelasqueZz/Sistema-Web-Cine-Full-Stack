@@ -16,7 +16,7 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 
 **Para el administrador** (`/admin`)
 - Resumen con métricas y alertas generadas por triggers de la base de datos (por ejemplo, un cliente que supera cierto monto de compras).
-- Gestión de películas, estrenos, funciones, bar, recompensas, usuarios y puntos.
+- Gestión de películas, estrenos, funciones, bar, recompensas y usuarios.
 - Configuración real: impuesto, cargo por servicio, multiplicador VIP, puntos por dólar, puntos de bienvenida y umbrales de alertas. Los cambios se aplican en toda la app.
 - Registros de errores y auditoría.
 
