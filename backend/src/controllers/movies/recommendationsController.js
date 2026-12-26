@@ -3,7 +3,6 @@ const Movie = require('../../models/Movie');
 const { query } = require('../../config/database');
 
 const recommendationsController = {
-  
   /**
    * Obtener recomendaciones para un usuario basadas en sus compras
    */
@@ -17,12 +16,9 @@ const recommendationsController = {
           message: 'Usuario no autenticado'
         });
       }
-      
-      console.log(`🎯 Generando recomendaciones para usuario ${userId}`);
-      
+
       // ✅ CORREGIDO: Sin 'this.'
       const purchasedMovies = await getUserPurchasedMovies(userId);
-      console.log(`📚 Usuario ha comprado ${purchasedMovies.length} películas`);
       
       let recommendations = [];
       
@@ -32,21 +28,17 @@ const recommendationsController = {
       } else {
         // Usuario nuevo - mostrar películas populares
         recommendations = await getPopularMovies();
-        console.log('🆕 Usuario nuevo - mostrando películas populares');
       }
       
       // 🔧 MEJORA: Si no hay recomendaciones, usar todas las películas activas
       if (recommendations.length === 0) {
-        console.log('📽️ No hay recomendaciones específicas, usando todas las películas');
         // ✅ CORREGIDO: Sin 'this.'
         recommendations = await getAllActiveMovies();
       }
       
       // Limitar a 8 recomendaciones para el carrusel
       const finalRecommendations = recommendations.slice(0, 8);
-      
-      console.log(`✅ ${finalRecommendations.length} recomendaciones generadas`);
-      
+
       res.json({
         success: true,
         data: finalRecommendations,
@@ -112,7 +104,6 @@ async function getAllActiveMovies() {
     
     const result = await query(sql);
     
-    console.log(`🎬 ${result.rows.length} películas activas obtenidas como fallback`);
     return result.rows;
     
   } catch (error) {
@@ -228,7 +219,6 @@ async function getRecommendationsByGenre(userId, purchasedMovies) {
     
     const result = await query(sql, [favoriteGenres, userId]);
     
-    console.log(`🎭 ${result.rows.length} recomendaciones por género (${favoriteGenres.join(', ')})`);
     return result.rows;
     
   } catch (error) {
@@ -295,7 +285,6 @@ async function getCollaborativeRecommendations(userId, purchasedMovies) {
     
     const result = await query(sql, [movieIds, userId]);
     
-    console.log(`👥 ${result.rows.length} recomendaciones colaborativas`);
     return result.rows;
     
   } catch (error) {
@@ -334,7 +323,6 @@ async function getHighRatedRecommendations(userId) {
     
     const result = await query(sql, [userId]);
     
-    console.log(`⭐ ${result.rows.length} recomendaciones por rating alto`);
     return result.rows;
     
   } catch (error) {
@@ -366,7 +354,6 @@ async function getPopularMovies() {
     
     const result = await query(sql);
     
-    console.log(`🔥 ${result.rows.length} películas populares obtenidas`);
     return result.rows;
     
   } catch (error) {

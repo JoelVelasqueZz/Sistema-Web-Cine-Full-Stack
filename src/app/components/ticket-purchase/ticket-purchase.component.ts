@@ -14,7 +14,6 @@ import { UserService } from '../../services/user.service';
   styleUrls: ['./ticket-purchase.component.css']
 })
 export class TicketPurchaseComponent implements OnInit {
-  
   pelicula: Pelicula | null = null;
   peliculaId: number = -1; 
   funciones: FuncionCine[] = [];
@@ -53,7 +52,6 @@ export class TicketPurchaseComponent implements OnInit {
         next: (pelicula) => {
           if (pelicula) {
             this.pelicula = pelicula;
-            console.log('✅ Película cargada:', pelicula.titulo);
             
             // Agregar al historial
             this.agregarAlHistorial();
@@ -85,14 +83,11 @@ export class TicketPurchaseComponent implements OnInit {
     
     this.functionService.getFunctionsByMovie(this.peliculaId).subscribe({
       next: (funciones) => {
-        console.log('✅ Funciones cargadas desde API:', funciones.length);
         this.funciones = funciones;
         
         // Filtrar solo funciones futuras
         this.funcionesFuturas = funciones.filter(funcion => !this.functionService.isPastFunction(funcion));
-        
-        console.log(`📅 Funciones futuras disponibles: ${this.funcionesFuturas.length}`);
-        
+
         this.cargandoFunciones = false;
         this.cargando = false;
         
@@ -146,7 +141,6 @@ private generarAsientosAutomaticos(cantidad: number): string[] {
   return asientos;
 }
   seleccionarFuncion(funcion: FuncionCine): void {
-    console.log('Función seleccionada:', funcion);
     this.funcionSeleccionada = funcion;
     this.cantidadEntradas = 1; // Reset cantidad
 
@@ -191,8 +185,6 @@ private generarAsientosAutomaticos(cantidad: number): string[] {
     },
     cantidad: this.cantidadEntradas
   };
-
-  console.log('🛒 Agregando al carrito (sin selección manual):', itemParaCarrito);
 
   this.cartService.addToCart(itemParaCarrito).subscribe({
     next: (exito) => {
@@ -252,12 +244,6 @@ seleccionarAsientos(): void {
     this.toastService.showWarning(`Solo hay ${this.funcionSeleccionada.asientosDisponibles} asientos disponibles`);
     return;
   }
-
-  console.log('🪑 Navegando a selección de asientos:', {
-    peliculaId: this.peliculaId,
-    funcionId: this.funcionSeleccionada.id,
-    cantidad: this.cantidadEntradas
-  });
 
   // 🆕 NAVEGACIÓN CORRECTA: Ir a seat-selection
   this.router.navigate([

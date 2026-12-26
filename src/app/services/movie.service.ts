@@ -1,4 +1,3 @@
-import { TarifasService } from './tarifas.service';
 // movie.service.ts - VERSIÓN COMPLETA CON RECOMENDACIONES
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
@@ -10,86 +9,13 @@ import { environment } from '../../environments/environment';
   providedIn: 'root'
 })
 export class MovieService {
-
   // 🔗 API Configuration
   private readonly API_URL = environment.apiUrl;
-
-
-  // 🎬 Datos locales para funciones, asientos y próximos estrenos (se migrarán después)
-  private funcionesCine: { [peliculaId: number]: FuncionCine[] } = {
-    1: [ // Primer película de la BD
-      {
-        id: 'av2-001',
-        fecha: '2024-12-20',
-        hora: '14:30',
-        sala: 'Sala 1 - IMAX',
-        precio: 12.50,
-        asientosDisponibles: 45,
-        formato: 'IMAX 3D'
-      },
-      {
-        id: 'av2-002',
-        fecha: '2024-12-20',
-        hora: '17:45',
-        sala: 'Sala 2',
-        precio: 8.50,
-        asientosDisponibles: 32,
-        formato: '2D'
-      }
-    ],
-    2: [
-      {
-        id: 'tg-001',
-        fecha: '2024-12-20',
-        hora: '16:00',
-        sala: 'Sala 3',
-        precio: 9.00,
-        asientosDisponibles: 38,
-        formato: '2D'
-      }
-    ],
-    3: [
-      {
-        id: 'bp-001',
-        fecha: '2024-12-20',
-        hora: '15:15',
-        sala: 'Sala 4',
-        precio: 8.50,
-        asientosDisponibles: 42,
-        formato: '2D'
-      }
-    ]
-  };
 
   // Sin datos de respaldo: si la API falla es mejor decirlo que anunciar estrenos que ya pasaron
   private proximosEstrenos: ProximoEstreno[] = [];
 
-  private seatMaps: { [salaId: string]: SeatMap } = {
-    'Sala 1 - IMAX': {
-      rows: ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'],
-      seatsPerRow: 12,
-      vipRows: ['E', 'F'],
-      disabledSeats: ['A1', 'A12', 'H1', 'H12'],
-      occupiedSeats: []
-    },
-    'Sala 2': {
-      rows: ['A', 'B', 'C', 'D', 'E', 'F'],
-      seatsPerRow: 10,
-      vipRows: ['D', 'E'],
-      disabledSeats: [],
-      occupiedSeats: ['C5', 'C6', 'D7']
-    },
-    'default': {
-      rows: ['A', 'B', 'C', 'D', 'E', 'F'],
-      seatsPerRow: 10,
-      vipRows: ['D', 'E'],
-      disabledSeats: [],
-      occupiedSeats: []
-    }
-  };
-
-  constructor(private http: HttpClient, private tarifasService: TarifasService) {
-    console.log('🎬 MovieService conectado a API:', this.API_URL);
+  constructor(private http: HttpClient) {
   }
 
   // ==================== MÉTODOS DE RECOMENDACIONES ====================
@@ -102,14 +28,6 @@ export class MovieService {
     
     return this.http.get<ApiResponse<any[]>>(`${this.API_URL}/movies/recommendations`, { headers }).pipe(
       map(response => {
-        console.log('🎯 Recomendaciones obtenidas:', response.data?.length || 0);
-        if (response.meta) {
-          console.log('📊 Metadatos de recomendaciones:', {
-            algorithm: response.meta.algorithm,
-            basedOnPurchases: response.meta.basedOnPurchases,
-            userId: response.meta.userId
-          });
-        }
         return (response.data || []).map(pelicula => this.convertApiToLocal(pelicula));
       }),
       catchError(error => {
@@ -124,8 +42,6 @@ export class MovieService {
    * Obtener recomendaciones de fallback (películas destacadas)
    */
   private getFallbackRecommendations(): Observable<Pelicula[]> {
-    console.log('🔄 Usando recomendaciones de fallback');
-    
     return this.getPeliculas().pipe(
       map(peliculas => {
         // Filtrar y ordenar por rating para fallback
@@ -153,7 +69,6 @@ export class MovieService {
   getPeliculas(): Observable<Pelicula[]> {
     return this.http.get<ApiResponse<any[]>>(`${this.API_URL}/movies`).pipe(
       map(response => {
-        console.log('📡 Películas obtenidas de PostgreSQL:', response.data?.length || 0);
         return (response.data || []).map(pelicula => this.convertApiToLocal(pelicula));
       }),
       catchError(error => {
@@ -170,7 +85,6 @@ export class MovieService {
     return this.http.get<ApiResponse<any>>(`${this.API_URL}/movies/${id}`).pipe(
       map(response => {
         if (response.success && response.data) {
-          console.log('📡 Película obtenida:', response.data.titulo);
           return this.convertApiToLocal(response.data);
         }
         return null;
@@ -189,7 +103,6 @@ export class MovieService {
     const encodedTerm = encodeURIComponent(termino);
     return this.http.get<ApiResponse<any[]>>(`${this.API_URL}/movies/search?q=${encodedTerm}`).pipe(
       map(response => {
-        console.log(`🔍 Resultados para "${termino}":`, response.data?.length || 0);
         return (response.data || []).map(pelicula => this.convertApiToLocal(pelicula));
       }),
       catchError(error => {
@@ -211,7 +124,6 @@ export class MovieService {
     return this.http.post<ApiResponse<any>>(`${this.API_URL}/movies`, apiData, { headers }).pipe(
       map(response => {
         if (response.success) {
-          console.log('✅ Película creada:', response.data?.titulo || 'Sin título');
           return true;
         }
         return false;
@@ -233,7 +145,6 @@ export class MovieService {
     return this.http.put<ApiResponse<any>>(`${this.API_URL}/movies/${id}`, apiData, { headers }).pipe(
       map(response => {
         if (response.success) {
-          console.log('✅ Película actualizada');
           return true;
         }
         return false;
@@ -254,7 +165,6 @@ export class MovieService {
     return this.http.delete<ApiResponse<any>>(`${this.API_URL}/movies/${id}`, { headers }).pipe(
       map(response => {
         if (response.success) {
-          console.log('✅ Película eliminada');
           return true;
         }
         return false;
@@ -330,24 +240,6 @@ export class MovieService {
 
   // ==================== RESTO DE MÉTODOS EXISTENTES ====================
 
-  testComingSoonConnection(): void {
-    console.log('🧪 Probando conexión a API de próximos estrenos...');
-    
-    this.http.get<ApiResponse<any[]>>(`${this.API_URL}/coming-soon`).subscribe(
-      response => {
-        console.log('✅ Conexión exitosa:', response);
-        console.log('📊 Datos recibidos:', response.data?.length || 0, 'estrenos');
-      },
-      error => {
-        console.error('❌ Error de conexión:', error);
-        console.log('🔧 Verificar:');
-        console.log('  - Servidor backend funcionando en', this.API_URL);
-        console.log('  - Ruta /coming-soon agregada en routes/index.js');
-        console.log('  - CORS configurado para localhost:4200');
-      }
-    );
-  }
-
   getPelicula(idx: number): Pelicula | null {
     console.warn('⚠️ Método getPelicula() es obsoleto. Usa getPeliculaById()');
     return null;
@@ -363,7 +255,6 @@ export class MovieService {
   getProximosEstrenosFromAPI(): Observable<ProximoEstreno[]> {
     return this.http.get<ApiResponse<any[]>>(`${this.API_URL}/coming-soon`).pipe(
       map(response => {
-        console.log('📡 Próximos estrenos obtenidos de PostgreSQL:', response.data?.length || 0);
         return (response.data || []).map((estreno, index) => ({
           ...this.convertApiEstrenoToLocal(estreno),
           idx: estreno.id || index // 🆕 AGREGAR idx para compatibilidad
@@ -372,7 +263,6 @@ export class MovieService {
       catchError(error => {
         console.error('❌ Error al obtener próximos estrenos:', error);
         // Fallback a datos locales
-        console.log('🔄 Usando datos locales como fallback');
         return of(this.proximosEstrenos.map((estreno, index) => ({
           ...estreno,
           idx: estreno.id || index // 🆕 AGREGAR idx también en fallback
@@ -385,7 +275,6 @@ export class MovieService {
     return this.http.get<ApiResponse<any>>(`${this.API_URL}/coming-soon/${id}`).pipe(
       map(response => {
         if (response.success && response.data) {
-          console.log('📡 Próximo estreno obtenido:', response.data.titulo);
           return this.convertApiEstrenoToLocal(response.data);
         }
         return null;
@@ -407,7 +296,6 @@ export class MovieService {
     return this.http.post<ApiResponse<any>>(`${this.API_URL}/coming-soon`, apiData, { headers }).pipe(
       map(response => {
         if (response.success) {
-          console.log('✅ Próximo estreno creado:', response.data?.titulo || 'Sin título');
           return true;
         }
         return false;
@@ -441,7 +329,6 @@ export class MovieService {
     return this.http.put<ApiResponse<any>>(`${this.API_URL}/coming-soon/${id}`, apiData, { headers }).pipe(
       map(response => {
         if (response.success) {
-          console.log('✅ Próximo estreno actualizado');
           return true;
         }
         return false;
@@ -459,7 +346,6 @@ export class MovieService {
     return this.http.delete<ApiResponse<any>>(`${this.API_URL}/coming-soon/${id}`, { headers }).pipe(
       map(response => {
         if (response.success) {
-          console.log('✅ Próximo estreno eliminado');
           return true;
         }
         return false;
@@ -479,7 +365,6 @@ export class MovieService {
     const encodedTerm = encodeURIComponent(termino);
     return this.http.get<ApiResponse<any[]>>(`${this.API_URL}/coming-soon/search?q=${encodedTerm}`).pipe(
       map(response => {
-        console.log(`🔍 Próximos estrenos encontrados para "${termino}":`, response.data?.length || 0);
         return (response.data || []).map(estreno => this.convertApiEstrenoToLocal(estreno));
       }),
       catchError(error => {
@@ -509,7 +394,6 @@ export class MovieService {
   getProximosEstrenos(): ProximoEstreno[] {
     // Este método sigue siendo síncrono para compatibilidad
     // Para nuevos desarrollos, usar getProximosEstrenosFromAPI()
-    console.log('⚠️ Usando datos locales. Para API usa getProximosEstrenosFromAPI()');
     return this.proximosEstrenos
       .map((estreno, index) => ({
         ...estreno,
@@ -523,7 +407,6 @@ export class MovieService {
   getProximosEstrenosHybrid(): Observable<ProximoEstreno[]> {
     return this.getProximosEstrenosFromAPI().pipe(
       catchError(() => {
-        console.log('🔄 API no disponible, usando datos locales');
         return of(this.getProximosEstrenos());
       })
     );
@@ -567,97 +450,6 @@ export class MovieService {
       };
     }
     return null;
-  }
-
-  getFuncionesPelicula(peliculaId: number): FuncionCine[] {
-    return this.funcionesCine[peliculaId] || [];
-  }
-
-  getFuncion(funcionId: string): FuncionCine | undefined {
-    for (const peliculaId in this.funcionesCine) {
-      const funcion = this.funcionesCine[peliculaId].find(f => f.id === funcionId);
-      if (funcion) return funcion;
-    }
-    return undefined;
-  }
-
-  getSeatMap(salaName: string): SeatMap {
-    return this.seatMaps[salaName] || this.seatMaps['default'];
-  }
-
-  generateSeatsForFunction(funcionId: string): Seat[] {
-    const funcion = this.getFuncion(funcionId);
-    if (!funcion) return [];
-
-    const seatMap = this.getSeatMap(funcion.sala);
-    const seats: Seat[] = [];
-
-    seatMap.rows.forEach(row => {
-      for (let seatNumber = 1; seatNumber <= seatMap.seatsPerRow; seatNumber++) {
-        const seatId = `${row}${seatNumber}`;
-        const isVip = seatMap.vipRows.includes(row);
-        const isDisabled = seatMap.disabledSeats.includes(seatId);
-        const isOccupied = seatMap.occupiedSeats.includes(seatId);
-
-        seats.push({
-          id: seatId,
-          row: row,
-          number: seatNumber,
-          isVip: isVip,
-          isDisabled: isDisabled,
-          isOccupied: isOccupied,
-          isSelected: false,
-          price: isVip ? this.tarifasService.precioVip(funcion.precio) : funcion.precio
-        });
-      }
-    });
-
-    return seats;
-  }
-
-  updateOccupiedSeats(funcionId: string, seatIds: string[]): void {
-    const funcion = this.getFuncion(funcionId);
-    if (!funcion) return;
-
-    const seatMap = this.getSeatMap(funcion.sala);
-    seatMap.occupiedSeats = [...seatMap.occupiedSeats, ...seatIds];
-  }
-
-  addFuncionToPelicula(peliculaIndex: number, funcion: Omit<FuncionCine, 'id'>): boolean {
-    try {
-      const funcionId = `func-${Date.now()}`;
-      const nuevaFuncion: FuncionCine = { ...funcion, id: funcionId };
-
-      if (!this.funcionesCine[peliculaIndex]) {
-        this.funcionesCine[peliculaIndex] = [];
-      }
-
-      this.funcionesCine[peliculaIndex].push(nuevaFuncion);
-      console.log('✅ Función agregada exitosamente');
-      return true;
-    } catch (error) {
-      console.error('❌ Error al agregar función:', error);
-      return false;
-    }
-  }
-
-  deleteFuncion(funcionId: string): boolean {
-    try {
-      for (const peliculaId in this.funcionesCine) {
-        const funciones = this.funcionesCine[peliculaId];
-        const funcionIndex = funciones.findIndex(f => f.id === funcionId);
-        
-        if (funcionIndex !== -1) {
-          funciones.splice(funcionIndex, 1);
-          console.log('✅ Función eliminada exitosamente');
-          return true;
-        }
-      }
-      return false;
-    } catch (error) {
-      console.error('❌ Error al eliminar función:', error);
-      return false;
-    }
   }
 
   // ==================== VALIDACIÓN ====================

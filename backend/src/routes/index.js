@@ -55,21 +55,7 @@ router.get('/health', (req, res) => {
     success: true,
     message: 'Parky Films API funcionando correctamente',
     timestamp: new Date().toISOString(),
-    version: '1.0.0',
-    services: {
-      auth: 'OK',
-      movies: 'OK',
-      functions: 'OK',
-      favorites: 'OK',
-      history: 'OK',
-      comingSoon: 'OK',
-      bar: 'OK',
-      orders: 'OK',
-      points: 'OK',
-      rewards: 'OK',
-      admin: 'OK',
-      comments: 'OK' // 🆕 NUEVO
-    }
+    version: '1.0.0'
   });
 });
 
@@ -87,8 +73,6 @@ router.get('/config/tarifas', async (req, res) => {
         precio_vip_multiplicador: a.precio_vip_multiplicador,
         puntos_por_dolar: a.puntos_por_dolar,
         puntos_bienvenida: a.puntos_bienvenida,
-        puntos_referido: a.puntos_referido,
-        puntos_nuevo_usuario: a.puntos_nuevo_usuario,
         precio_entrada_base: a.precio_entrada_base
       }
     });
@@ -124,7 +108,7 @@ router.use('/bar', require('./bar'));
 // Rutas de órdenes y checkout
 router.use('/orders', require('./orders'));
 
-// Rutas de puntos y referidos
+// Rutas de puntos
 router.use('/points', require('./points'));
 
 // ==================== RUTAS DE RECOMPENSAS ====================

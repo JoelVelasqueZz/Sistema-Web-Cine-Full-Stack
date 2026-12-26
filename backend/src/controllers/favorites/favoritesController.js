@@ -7,9 +7,7 @@ const { query } = require('../../config/database');
 const getUserFavorites = async (req, res) => {
   try {
     const userId = req.user.id; // Del middleware de autenticación
-    
-    console.log(`📡 Obteniendo favoritas del usuario ID: ${userId}`);
-    
+
     const sql = `
       SELECT 
         f.id,
@@ -29,9 +27,7 @@ const getUserFavorites = async (req, res) => {
     `;
     
     const result = await query(sql, [userId]);
-    
-    console.log(`✅ ${result.rows.length} favoritas encontradas`);
-    
+
     res.json({
       success: true,
       data: result.rows,
@@ -61,8 +57,6 @@ const addToFavorites = async (req, res) => {
       });
     }
 
-    console.log(`📡 Agregando película ${peliculaId} a favoritas del usuario ${userId}`);
-    
     // Verificar que la película existe
     const peliculaExists = await query(
       'SELECT id FROM peliculas WHERE id = $1 AND activo = true',
@@ -97,9 +91,7 @@ const addToFavorites = async (req, res) => {
     `;
     
     const result = await query(insertSql, [userId, peliculaId]);
-    
-    console.log(`✅ Película agregada a favoritas: ID ${result.rows[0].id}`);
-    
+
     res.status(201).json({
       success: true,
       message: 'Película agregada a favoritas',
@@ -129,8 +121,6 @@ const removeFromFavorites = async (req, res) => {
       });
     }
 
-    console.log(`📡 Removiendo película ${peliculaId} de favoritas del usuario ${userId}`);
-    
     // Remover de favoritas
     const deleteSql = `
       DELETE FROM favoritas 
@@ -146,9 +136,7 @@ const removeFromFavorites = async (req, res) => {
         error: 'La película no está en favoritas'
       });
     }
-    
-    console.log(`✅ Película removida de favoritas: ${peliculaId}`);
-    
+
     res.json({
       success: true,
       message: 'Película removida de favoritas',
@@ -206,9 +194,7 @@ const checkIfFavorite = async (req, res) => {
 const clearAllFavorites = async (req, res) => {
   try {
     const userId = req.user.id;
-    
-    console.log(`📡 Limpiando todas las favoritas del usuario ${userId}`);
-    
+
     const deleteSql = `
       DELETE FROM favoritas 
       WHERE usuario_id = $1
@@ -216,9 +202,7 @@ const clearAllFavorites = async (req, res) => {
     `;
     
     const result = await query(deleteSql, [userId]);
-    
-    console.log(`✅ Favoritas limpiadas del usuario ${userId}`);
-    
+
     res.json({
       success: true,
       message: 'Todas las favoritas han sido eliminadas',
@@ -299,8 +283,6 @@ const getUserFavoritesById = async (req, res) => {
       });
     }
 
-    console.log(`📡 [ADMIN] Obteniendo favoritas del usuario ID: ${userId}`);
-    
     const sql = `
       SELECT 
         f.id,
@@ -320,9 +302,7 @@ const getUserFavoritesById = async (req, res) => {
     `;
     
     const result = await query(sql, [userId]);
-    
-    console.log(`✅ [ADMIN] ${result.rows.length} favoritas encontradas para usuario ${userId}`);
-    
+
     res.json({
       success: true,
       data: result.rows,
@@ -352,8 +332,6 @@ const removeFromFavoritesById = async (req, res) => {
       });
     }
 
-    console.log(`📡 [ADMIN] Removiendo película ${peliculaId} de favoritas del usuario ${userId}`);
-    
     // Remover de favoritas
     const deleteSql = `
       DELETE FROM favoritas 
@@ -369,9 +347,7 @@ const removeFromFavoritesById = async (req, res) => {
         error: 'La película no está en favoritas de este usuario'
       });
     }
-    
-    console.log(`✅ [ADMIN] Película removida de favoritas: usuario ${userId}, película ${peliculaId}`);
-    
+
     res.json({
       success: true,
       message: 'Película removida de favoritas',
@@ -406,9 +382,7 @@ const checkIfFavoriteById = async (req, res) => {
     `;
     
     const result = await query(sql, [userId, peliculaId]);
-    
-    console.log(`🔍 [ADMIN] Verificando favorita: usuario ${userId}, película ${peliculaId} = ${result.rows.length > 0}`);
-    
+
     res.json({
       success: true,
       data: {
@@ -439,9 +413,7 @@ const clearAllFavoritesById = async (req, res) => {
         error: 'ID de usuario inválido'
       });
     }
-    
-    console.log(`📡 [ADMIN] Limpiando todas las favoritas del usuario ${userId}`);
-    
+
     const deleteSql = `
       DELETE FROM favoritas 
       WHERE usuario_id = $1
@@ -449,9 +421,7 @@ const clearAllFavoritesById = async (req, res) => {
     `;
     
     const result = await query(deleteSql, [userId]);
-    
-    console.log(`✅ [ADMIN] Favoritas limpiadas del usuario ${userId}`);
-    
+
     res.json({
       success: true,
       message: 'Todas las favoritas han sido eliminadas',

@@ -2,7 +2,6 @@
 const db = require('../config/database');
 
 class Reward {
-  
   // ==================== MÉTODOS DE CONSULTA ====================
 
   /**
@@ -249,21 +248,6 @@ class Reward {
         }
       }
 
-      console.log('📝 Creando recompensa en BD:', {
-        nombre,
-        descripcion,
-        categoria,
-        puntos_requeridos,
-        imagen, // 🔧 Este debe tener la URL
-        disponible,
-        stock: finalStock,
-        tipo,
-        valor,
-        limite_por_usuario,
-        validez_dias,
-        terminos
-      });
-
       const query = `
         INSERT INTO recompensas (
           nombre, descripcion, categoria, puntos_requeridos, imagen,
@@ -278,7 +262,6 @@ class Reward {
       ];
 
       const result = await db.query(query, values);
-      console.log('✅ Recompensa creada exitosamente en BD:', result.rows[0]);
       return result.rows[0];
     } catch (error) {
       console.error('❌ Error en Reward.create:', error);
@@ -339,11 +322,7 @@ class Reward {
         RETURNING *
       `;
 
-      console.log('📝 Actualizando recompensa con query:', query);
-      console.log('📝 Valores:', values);
-
       const result = await db.query(query, values);
-      console.log('✅ Recompensa actualizada exitosamente:', result.rows[0]);
       return result.rows[0];
     } catch (error) {
       console.error('❌ Error en Reward.update:', error);
@@ -507,7 +486,6 @@ class Reward {
       
       if (!tiposConStock.includes(reward.tipo)) {
         // Si el tipo no necesita stock, no hacer nada
-        console.log(`ℹ️ Tipo ${reward.tipo} no requiere stock, no se reduce`);
         return { stock: null };
       }
 

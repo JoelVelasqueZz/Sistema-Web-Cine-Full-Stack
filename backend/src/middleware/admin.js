@@ -11,14 +11,12 @@ const requireAdmin = (req, res, next) => {
 
     // Verificar que el usuario sea admin
     if (req.user.role !== 'admin') {
-      console.log(`⚠️ Acceso denegado para usuario: ${req.user.email} (rol: ${req.user.role})`);
       return res.status(403).json({
         success: false,
         error: 'Acceso denegado. Se requieren permisos de administrador'
       });
     }
 
-    console.log(`✅ Acceso admin autorizado para: ${req.user.email}`);
     next();
     
   } catch (error) {

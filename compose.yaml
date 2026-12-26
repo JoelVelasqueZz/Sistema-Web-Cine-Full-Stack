@@ -1,0 +1,24 @@
+# Base de datos local de Parky Films. Uso: npm run db:up
+# Usuario, contraseña y puerto salen de backend/.env.localdb.
+name: parkyfilms
+
+services:
+  db:
+    image: postgres:17-alpine
+    # Misma zona horaria que el cine: la cartelera y los reportes comparan con la fecha de hoy
+    command: postgres -c timezone=America/Guayaquil
+    environment:
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en backend/.env.localdb}
+    ports:
+      - "127.0.0.1:${DB_PORT:-5442}:5432"
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U ${DB_USER:-postgres}"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  data:

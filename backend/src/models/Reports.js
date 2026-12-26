@@ -250,7 +250,6 @@ class Reports {
                     total_historial,
                     total_compras,
                     total_gastado,
-                    total_referidos,
                     CASE 
                         WHEN total_gastado > 200 THEN 'VIP'
                         WHEN total_gastado > 100 THEN 'Premium'
@@ -271,7 +270,6 @@ class Reports {
                 totalCompras: result.rows.reduce((sum, u) => sum + (parseInt(u.total_compras) || 0), 0),
                 totalGastado: result.rows.reduce((sum, u) => sum + (parseFloat(u.total_gastado) || 0), 0),
                 totalPuntos: result.rows.reduce((sum, u) => sum + (parseInt(u.puntos_actuales) || 0), 0),
-                totalReferidos: result.rows.reduce((sum, u) => sum + (parseInt(u.total_referidos) || 0), 0),
                 promedioGasto: 0,
                 promedioCompras: 0
             };

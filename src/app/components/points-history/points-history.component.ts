@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
-import { PointsService, PointsTransaction, ReferralRecord } from '../../services/points.service';
+import { PointsService, PointsTransaction } from '../../services/points.service';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../services/toast.service';
 
@@ -11,17 +11,11 @@ import { ToastService } from '../../services/toast.service';
   styleUrls: ['./points-history.component.css']
 })
 export class PointsHistoryComponent implements OnInit {
-
   transactions: PointsTransaction[] = [];
-  referrals: ReferralRecord[] = [];
   currentUserPoints: number = 0;
-  referralCode: string = '';
   
   // Estados
   loading: boolean = true;
-  loadingReferrals: boolean = true;
-  applyingReferralCode: boolean = false;
-  copyingCode: boolean = false;
   
   // Paginación
   currentPage: number = 1;
@@ -30,12 +24,7 @@ export class PointsHistoryComponent implements OnInit {
   
   // Filtros
   filterType: string = 'all'; // 'all', 'ganancia', 'uso'
-  showApplyReferralForm: boolean = false;
-  newReferralCode: string = '';
   
-  // Tabs
-  activeTab: string = 'transactions'; // 'transactions', 'referrals'
-
   constructor(
     private pointsService: PointsService,
     private authService: AuthService,
@@ -57,8 +46,6 @@ export class PointsHistoryComponent implements OnInit {
   loadData(): void {
     this.loadUserPoints();
     this.loadTransactions();
-    this.loadReferrals();
-    this.loadReferralCode();
   }
 
   loadUserPoints(): void {
@@ -88,7 +75,6 @@ export class PointsHistoryComponent implements OnInit {
         this.currentPage = page;
         this.loading = false;
         
-        console.log(`✅ ${transactions.length} transacciones cargadas (página ${page})`);
       },
       error: (error) => {
         console.error('❌ Error cargando historial:', error);
@@ -98,139 +84,10 @@ export class PointsHistoryComponent implements OnInit {
     });
   }
 
-  loadReferrals(): void {
-    this.loadingReferrals = true;
-    
-    this.pointsService.getUserReferrals().subscribe({
-      next: (referrals) => {
-        this.referrals = referrals;
-        this.loadingReferrals = false;
-        console.log(`✅ ${referrals.length} referidos cargados`);
-      },
-      error: (error) => {
-        console.error('❌ Error cargando referidos:', error);
-        this.loadingReferrals = false;
-        this.toastService.showError('Error al cargar referidos');
-      }
-    });
-  }
-
-  loadReferralCode(): void {
-    this.pointsService.getReferralCode().subscribe({
-      next: (code) => {
-        this.referralCode = code;
-        console.log('✅ Código de referido cargado:', code);
-      },
-      error: (error) => {
-        console.error('❌ Error cargando código de referido:', error);
-        // Crear código si no existe
-        this.createReferralCode();
-      }
-    });
-  }
-
   loadMoreTransactions(): void {
     if (this.hasMoreTransactions && !this.loading) {
       this.loadTransactions(this.currentPage + 1);
     }
-  }
-
-  // ==================== GESTIÓN DE REFERIDOS ====================
-
-  createReferralCode(): void {
-    this.pointsService.createReferralCode().subscribe({
-      next: (code) => {
-        this.referralCode = code;
-        this.toastService.showSuccess('Código de referido creado');
-      },
-      error: (error) => {
-        console.error('❌ Error creando código:', error);
-        this.toastService.showError('Error al crear código de referido');
-      }
-    });
-  }
-
-  copyReferralCode(): void {
-    this.copyingCode = true;
-    
-    navigator.clipboard.writeText(this.referralCode).then(() => {
-      this.toastService.showSuccess('¡Código copiado al portapapeles!');
-      this.copyingCode = false;
-    }).catch(() => {
-      // Fallback para navegadores que no soportan clipboard API
-      const textArea = document.createElement('textarea');
-      textArea.value = this.referralCode;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
-      
-      this.toastService.showSuccess('¡Código copiado al portapapeles!');
-      this.copyingCode = false;
-    });
-  }
-
-  shareReferralCode(): void {
-    const shareText = `¡Únete a Parky Films con mi código de referido y obtén puntos gratis! 🎬🍿\n\nCódigo: ${this.referralCode}\n\n¡Disfruta del mejor cine!`;
-    
-    if (navigator.share) {
-      navigator.share({
-        title: 'Código de Referido - Parky Films',
-        text: shareText,
-        url: window.location.origin
-      }).then(() => {
-        this.toastService.showSuccess('Código compartido exitosamente');
-      }).catch(() => {
-        this.fallbackShare(shareText);
-      });
-    } else {
-      this.fallbackShare(shareText);
-    }
-  }
-
-  private fallbackShare(text: string): void {
-    navigator.clipboard.writeText(text).then(() => {
-      this.toastService.showSuccess('Mensaje de referido copiado al portapapeles');
-    }).catch(() => {
-      const textArea = document.createElement('textarea');
-      textArea.value = text;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
-      
-      this.toastService.showSuccess('Mensaje de referido copiado al portapapeles');
-    });
-  }
-
-  applyReferralCode(): void {
-    if (!this.newReferralCode.trim()) {
-      this.toastService.showWarning('Ingresa un código de referido');
-      return;
-    }
-
-    this.applyingReferralCode = true;
-    
-    this.pointsService.applyReferralCode(this.newReferralCode.trim()).subscribe({
-      next: (result) => {
-        if (result.success) {
-          this.toastService.showSuccess(
-            `¡Código aplicado! Ganaste ${result.puntosGanados} puntos `
-          );
-          this.newReferralCode = '';
-          this.showApplyReferralForm = false;
-          this.loadData(); // Recargar datos
-        } else {
-          this.toastService.showError(result.message);
-        }
-        this.applyingReferralCode = false;
-      },
-      error: (error) => {
-        console.error('❌ Error aplicando código:', error);
-        this.toastService.showError('Error al aplicar código de referido');
-        this.applyingReferralCode = false;
-      }
-    });
   }
 
   // ==================== MÉTODOS DE FILTRADO ====================
@@ -271,17 +128,6 @@ export class PointsHistoryComponent implements OnInit {
     return tipo === 'ganancia' ? 'Ganancia' : 'Uso';
   }
 
-  setActiveTab(tab: string): void {
-    this.activeTab = tab;
-  }
-
-  toggleApplyReferralForm(): void {
-    this.showApplyReferralForm = !this.showApplyReferralForm;
-    if (!this.showApplyReferralForm) {
-      this.newReferralCode = '';
-    }
-  }
-
   // ==================== ESTADÍSTICAS ====================
 
   getTotalEarned(): number {
@@ -294,21 +140,6 @@ export class PointsHistoryComponent implements OnInit {
     return this.transactions
       .filter(t => t.tipo === 'uso')
       .reduce((sum, t) => sum + t.puntos, 0);
-  }
-
-  getTotalReferralPoints(): number {
-    return this.transactions
-      .filter(t => t.tipo === 'ganancia' && t.concepto.toLowerCase().includes('referido'))
-      .reduce((sum, t) => sum + t.puntos, 0);
-  }
-
-  getRecentTransactionsCount(): number {
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-    
-    return this.transactions.filter(t => 
-      new Date(t.fecha) >= thirtyDaysAgo
-    ).length;
   }
 
   // ==================== MÉTODOS PARA METADATA ====================
@@ -326,10 +157,6 @@ export class PointsHistoryComponent implements OnInit {
 
   trackByTransactionId(index: number, transaction: PointsTransaction): number {
     return transaction.id;
-  }
-
-  trackByReferralId(index: number, referral: ReferralRecord): number {
-    return referral.id;
   }
 
   // ==================== NAVEGACIÓN ====================

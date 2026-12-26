@@ -103,7 +103,6 @@ export class RewardsComponent implements OnInit, OnDestroy {
       this.pointsService.getUserPoints().subscribe({
         next: (response) => {
           this.userPoints = response.puntosActuales;
-          console.log('✅ Puntos del usuario cargados:', this.userPoints);
         },
         error: (error) => {
           console.error('❌ Error cargando puntos:', error);
@@ -114,25 +113,16 @@ export class RewardsComponent implements OnInit, OnDestroy {
   }
 
   private loadRewards(): void {
-    console.log('🔍 Iniciando carga de recompensas...');
-    
     this.subscriptions.add(
       this.rewardsService.getAllRewards().subscribe({
         next: (rewards) => {
-          console.log('🔍 Respuesta cruda del servicio:', rewards);
-          console.log('🔍 Tipo de datos recibidos:', typeof rewards, Array.isArray(rewards));
-          console.log('🔍 Primera recompensa (si existe):', rewards[0]);
-          
           // 🔧 CORRECCIÓN: Procesar recompensas para normalizar tipos de datos
           this.allRewards = this.processRewards(rewards);
           this.applyFilters();
           this.cargando = false;
-          console.log('✅ Recompensas procesadas y cargadas:', this.allRewards.length);
-          console.log('✅ Recompensas filtradas:', this.filteredRewards.length);
         },
         error: (error) => {
           console.error('❌ Error cargando recompensas:', error);
-          console.error('❌ Error completo:', JSON.stringify(error, null, 2));
           this.cargando = false;
           this.toastService.showError('Error al cargar las recompensas');
         }
@@ -158,13 +148,6 @@ export class RewardsComponent implements OnInit, OnDestroy {
         validez_dias: this.ensureNumber(reward.validez_dias, 30),
         disponible: Boolean(reward.disponible)
       };
-
-      console.log('🔧 Recompensa procesada:', {
-        nombre: processed.nombre,
-        valor_original: reward.valor,
-        valor_procesado: processed.valor,
-        tipo_valor: typeof processed.valor
-      });
 
       return processed;
     });
@@ -193,7 +176,6 @@ export class RewardsComponent implements OnInit, OnDestroy {
       this.rewardsService.getCategories().subscribe({
         next: (categories) => {
           this.categories = ['todas', ...categories];
-          console.log('✅ Categorías cargadas:', this.categories);
         },
         error: (error) => {
           console.error('❌ Error cargando categorías:', error);
@@ -209,7 +191,6 @@ export class RewardsComponent implements OnInit, OnDestroy {
         next: (redemptions) => {
           this.userRedemptions = redemptions;
           this.activeRedemptions = redemptions.filter(r => !r.usado && !this.isExpired(r.fecha_vencimiento));
-          console.log('✅ Canjes del usuario cargados:', redemptions.length);
         },
         error: (error) => {
           console.error('❌ Error cargando canjes:', error);
@@ -221,15 +202,11 @@ export class RewardsComponent implements OnInit, OnDestroy {
   // ==================== FILTRADO Y BÚSQUEDA ====================
   
   applyFilters(): void {
-    console.log('🔍 Aplicando filtros...');
-    console.log('🔍 Recompensas antes de filtrar:', this.allRewards.length);
-    
     let filtered = [...this.allRewards];
 
     // Filtro por categoría
     if (this.selectedCategory !== 'todas') {
       filtered = filtered.filter(reward => reward.categoria === this.selectedCategory);
-      console.log(`🔍 Después de filtro categoría "${this.selectedCategory}":`, filtered.length);
     }
 
     // Filtro por término de búsqueda
@@ -239,20 +216,15 @@ export class RewardsComponent implements OnInit, OnDestroy {
         reward.nombre.toLowerCase().includes(searchTerm) ||
         reward.descripcion.toLowerCase().includes(searchTerm)
       );
-      console.log(`🔍 Después de filtro búsqueda "${this.searchTerm}":`, filtered.length);
     }
 
     // Filtro por asequibles
     if (this.showOnlyAffordable) {
-      const before = filtered.length;
       filtered = filtered.filter(reward => reward.puntos_requeridos <= this.userPoints);
-      console.log(`🔍 Después de filtro asequibles (${this.userPoints} puntos):`, before, '->', filtered.length);
     }
 
     // Solo mostrar recompensas disponibles
-    const beforeAvailable = filtered.length;
     filtered = filtered.filter(reward => reward.disponible);
-    console.log(`🔍 Después de filtro disponibles:`, beforeAvailable, '->', filtered.length);
 
     // Ordenamiento
     switch (this.sortBy) {
@@ -271,7 +243,6 @@ export class RewardsComponent implements OnInit, OnDestroy {
     }
 
     this.filteredRewards = filtered;
-    console.log('✅ Filtros aplicados. Resultado final:', this.filteredRewards.length);
   }
 
   onSearchChange(): void {
@@ -721,22 +692,6 @@ export class RewardsComponent implements OnInit, OnDestroy {
   }
 
   /**
-   * 🔧 CORREGIDO: Debug de datos de recompensa
-   */
-  debugRewardData(reward: Reward): void {
-    console.log('🔍 Debug reward data:', {
-      nombre: reward.nombre,
-      valor: reward.valor,
-      tipoValor: typeof reward.valor,
-      esNull: reward.valor === null,
-      esUndefined: reward.valor === undefined,
-      esNaN: isNaN(reward.valor as any),
-      valorProcesado: this.ensureNumber(reward.valor),
-      rewardCompleto: reward
-    });
-  }
-
-  /**
    * 🔧 CORREGIDO: Obtiene el valor formateado con validación de tipo
    * @param reward - La recompensa
    * @returns String con el valor formateado
@@ -790,25 +745,9 @@ export class RewardsComponent implements OnInit, OnDestroy {
    * Maneja errores de imagen de recompensa
    * @param event - Evento de error de imagen
    */
-  onRewardImageError(event: any, reward?: Reward): void {
-  const img = event.target;
-  
-  // Evitar bucle infinito
-  if (img.getAttribute('data-fallback-attempted') === 'true') {
-    // Último recurso: imagen SVG inline
-    img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjhmOWZhIi8+PGcgZmlsbD0iIzZjNzU3ZCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4Ij48dGV4dCB4PSI1MCUiIHk9IjQ1JSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+🎁</dGV4dD48dGV4dCB4PSI1MCUiIHk9IjYwJSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UmVjb21wZW5zYTwvdGV4dD48L2c+PC9zdmc+';
-    return;
-  }
-  
-  // Marcar que ya intentamos fallback
-  img.setAttribute('data-fallback-attempted', 'true');
-  
-  // Intentar con imagen por defecto según categoría
-  if (reward) {
-    img.src = this.getDefaultImageByCategory(reward.categoria);
-  } else {
-    img.src = 'assets/recompensas/default.png';
-  }
+  onRewardImageError(event: any): void {
+  // Sin imagen: queda el fondo de la tarjeta
+  event.target.style.visibility = 'hidden';
 }
 irAAdminRewards(): void {
   if (!this.authService.isAdmin()) {
@@ -908,23 +847,7 @@ getRewardImageUrl(reward: Reward): string {
     return (reward as any).imagen;
   }
   
-  // Generar ruta local basada en ID
-  if (reward.id) {
-    return `assets/recompensas/${reward.id}.png`;
-  }
-  
-  // Fallback a imagen por categoría
-  return this.getDefaultImageByCategory(reward.categoria);
-}
-private getDefaultImageByCategory(categoria: string): string {
-  const defaultImages: { [key: string]: string } = {
-    'peliculas': 'assets/recompensas/default-movies.png',
-    'bar': 'assets/recompensas/default-bar.png',
-    'especial': 'assets/recompensas/default-special.png',
-    'descuentos': 'assets/recompensas/default-discount.png'
-  };
-  
-  return defaultImages[categoria] || 'assets/recompensas/default.png';
+  return '';
 }
 
   /**

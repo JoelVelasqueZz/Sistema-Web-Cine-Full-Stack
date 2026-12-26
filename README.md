@@ -8,16 +8,16 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 
 **Para el cliente**
 - Cartelera, estrenos, búsqueda y detalle de película con tráiler y reseñas.
-- Compra de entradas: elegir función, asientos (con zona VIP) y pagar con tarjeta o PayPal.
+- Compra de entradas: elegir función, asientos (con zona VIP) y pagar con tarjeta o PayPal (los dos pagos son simulados).
 - Bar con combos, tamaños y extras; carrito único para entradas y productos.
-- Puntos por compra, código de referido y catálogo de recompensas.
+- Puntos por compra y catálogo de recompensas.
 - Perfil, favoritas, historial de actividad, historial de compras y de puntos, sugerencias.
 - Recuperación de contraseña por correo.
 
 **Para el administrador** (`/admin`)
 - Resumen con métricas y alertas generadas por triggers de la base de datos (por ejemplo, un cliente que supera cierto monto de compras).
-- Gestión de películas, estrenos, funciones, bar, recompensas, usuarios y puntos.
-- Configuración real: impuesto, cargo por servicio, multiplicador VIP, puntos por dólar, puntos de bienvenida y de referido, y umbrales de alertas. Los cambios se aplican en toda la app.
+- Gestión de películas, estrenos, funciones, bar, recompensas y usuarios.
+- Configuración real: impuesto, cargo por servicio, multiplicador VIP, puntos por dólar, puntos de bienvenida y umbrales de alertas. Los cambios se aplican en toda la app.
 - Registros de errores y auditoría.
 
 ## Tecnologías
@@ -25,67 +25,84 @@ Proyecto académico de 5.º semestre (Tecnologías Web), hecho en Machala, Ecuad
 | Capa | Tecnología |
 |---|---|
 | Frontend | Angular 19, TypeScript, Bootstrap 5 |
-| Backend | Node.js, Express, JWT, Passport (OAuth), Nodemailer |
-| Base de datos | PostgreSQL 14 o superior (probado con 17) |
+| Backend | Node.js, Express, JWT, Passport (Google), Nodemailer |
+| Base de datos | PostgreSQL 17 en Docker |
 | Correo | Gmail/SMTP (recuperación de contraseña) y EmailJS (confirmación de compra) |
 
 ## Probarlo en tu computador
 
-Necesitas **Node.js 18 o superior** y **PostgreSQL** instalado y en marcha.
+Necesitas **Node.js 18.19 o superior** y **Docker Desktop** abierto. Todos los comandos se ejecutan desde la raíz del proyecto.
+
+### 1. Descargar e instalar
 
 ```bash
-# 1. Descargar el proyecto
 git clone https://github.com/JoelVelasqueZz/Sistema-Web-Cine-Full-Stack.git
 cd Sistema-Web-Cine-Full-Stack
-
-# 2. Instalar dependencias (frontend y backend)
 npm install
-cd backend && npm install
-```
-
-### Base de datos
-
-En `backend/`, copia la plantilla de configuración y ajusta usuario, contraseña y puerto de **tu** PostgreSQL:
-
-```bash
-cp .env.localdb.example .env.localdb        # en Windows: copy .env.localdb.example .env.localdb
-```
-
-Luego crea la base con un solo comando:
-
-```bash
-npm run db:setup
-```
-
-Esto crea la base `cine_local` (si no existe), aplica el esquema `backend/db/schema.sql` y carga datos de prueba: usuarios, películas con funciones de los próximos 7 días, bar, recompensas y pedidos de ejemplo para el panel de administración. Se puede repetir sin problema. Con `npm run db:setup -- --sin-demo` no se cargan los pedidos y alertas de ejemplo.
-
-Los usuarios de prueba (administrador y cliente) están en el arreglo `USERS` de `backend/db/seed.js`. Son solo para desarrollo local.
-
-> ¿Prefieres hacerlo a mano o usar tus propios datos? Los archivos están en `backend/db/` y se explican en [`backend/db/README.md`](backend/db/README.md).
-
-### Arrancar
-
-Abre dos terminales.
-
-```bash
-# Terminal 1: backend en http://localhost:3000
 cd backend
-npm run local
-
-# Terminal 2: frontend en http://localhost:4200
-npm run dev
+npm install
+cd ..
 ```
 
-Abre <http://localhost:4200>.
+### 2. Configurar
 
-`npm run local` usa solo `backend/.env.localdb` y **nunca** lee `backend/.env`, así que no puede tocar una base de producción por accidente.
+Copia la plantilla de configuración:
+
+```bash
+cp backend/.env.localdb.example backend/.env.localdb        # en Windows (cmd): copy backend\.env.localdb.example backend\.env.localdb
+```
+
+En `backend/.env.localdb` cambia estos tres valores, que en la plantilla dicen `cambiar`:
+
+- `DB_PASSWORD`: la contraseña que tendrá tu base local. Elígela antes de crearla.
+- `JWT_SECRET` y `SESSION_SECRET`: dos claves largas y distintas. Genera cada una con:
+
+  ```bash
+  node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+  ```
+
+Si falta alguna de las dos claves, el backend no arranca e indica cuál completar.
+
+### 3. Crear la base de datos
+
+```bash
+npm run db:up       # levanta PostgreSQL en Docker (puerto 5442)
+npm run db:setup    # crea las tablas y los datos de prueba
+```
+
+`db:setup` carga usuarios, cartelera con funciones para 14 días, bar, recompensas y compras de ejemplo. Repetirlo no borra nada.
+
+Cuando se acaben las funciones, renueva la cartelera con `npm run db:cartelera`. **Reemplaza las películas, las funciones, las compras y los puntos**; los usuarios se conservan.
+
+Los usuarios de prueba (administrador y cliente) están en el arreglo `USERS` de `backend/db/seed.js`.
+
+### 4. Arrancar
+
+Abre dos terminales:
+
+```bash
+npm run backend     # terminal 1: API en http://localhost:3100
+npm start           # terminal 2: aplicación en http://localhost:4200
+```
+
+Abre <http://localhost:4200>. Para detener la base sin perder los datos: `npm run db:down`.
+
+Más detalles de la base, las migraciones y los scripts en [`backend/db/README.md`](backend/db/README.md).
+
+## Pruebas y compilación
+
+```bash
+npm run test:ci             # pruebas de Angular (necesita Chrome)
+npm --prefix backend test   # pruebas del backend
+npm run build               # compilación optimizada
+```
 
 ## Correos
 
 El proyecto envía correos en dos lugares y **ninguno viene configurado en el repositorio**. Así, quien lo descargue no usa las cuentas de nadie más.
 
 **Recuperación de contraseña** (backend, Nodemailer)
-- Sin configurar: al pedir "Olvidé mi contraseña" la pantalla muestra el enlace de recuperación directamente (solo fuera de producción). Todo el flujo se puede probar sin correo.
+- Sin configurar: al pedir "Olvidé mi contraseña" la pantalla muestra el enlace de recuperación directamente. Todo el flujo se puede probar sin correo.
 - Para enviar correos reales con Gmail: activa la verificación en dos pasos, crea una *contraseña de aplicación* y añade en `backend/.env.localdb`:
   ```
   EMAIL_SERVICE=gmail
@@ -99,19 +116,12 @@ El proyecto envía correos en dos lugares y **ninguno viene configurado en el re
   1. Crea una cuenta en [emailjs.com](https://www.emailjs.com) y conecta un servicio de correo (por ejemplo Gmail).
   2. Crea una plantilla. Los parámetros que usa están en `src/app/services/email.service.ts` (`to_email`, `to_name`, `order_id`, `total_amount`, `movies_details`, etc.).
   3. Copia tu *Public Key*, el *Service ID* y el *Template ID*.
-  4. **En local:** pégalos en `emailjs` dentro de `src/environments/environment.ts`. No subas ese archivo con tus claves a un repositorio público.
-  5. **En producción:** define las variables `EMAILJS_PUBLIC_KEY`, `EMAILJS_SERVICE_ID` y `EMAILJS_TEMPLATE_ID` en tu plataforma antes de `npm run build`. El script `scripts/emailjs-env.js` las escribe en `environment.prod.ts` durante el build.
+  4. Pégalos en `emailjs` dentro de `src/environments/environment.ts`. No subas ese archivo con tus claves a un repositorio público.
 
-## Limitaciones en local
+## Limitaciones
 
-- El inicio de sesión con Google, Facebook y GitHub no funciona sin credenciales OAuth propias (en local vienen deshabilitadas). El registro y login con correo funcionan normal.
-- Los pagos con PayPal requieren `PAYPAL_CLIENT_ID` y `PAYPAL_CLIENT_SECRET` (modo `sandbox`).
-
-## Despliegue
-
-1. **Base de datos:** crea una PostgreSQL (Railway, Supabase, etc.) y carga `backend/db/schema.sql`. Si ya tienes una base anterior, aplica solo las migraciones que falten en `backend/db/migrations/` (`001`, `002`, `003`; son idempotentes).
-2. **Backend:** copia `backend/.env.example` a `backend/.env` en el servidor y rellena los valores (base, `JWT_SECRET`, URLs, correo). Define `FRONTEND_URL` con la dirección pública del frontend: de ahí sale el enlace del correo de recuperación.
-3. **Frontend:** edita `src/environments/environment.prod.ts` con la URL de tu backend y compila con `npm run build`. Si quieres el correo de confirmación de compra, define antes `EMAILJS_PUBLIC_KEY`, `EMAILJS_SERVICE_ID` y `EMAILJS_TEMPLATE_ID` (ver *Correos*).
+- El inicio de sesión con Google necesita credenciales propias (`GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET`). El registro y el login con correo funcionan sin configurar nada.
+- Los pagos no cobran dinero real: la tarjeta no se envía a ningún banco y PayPal abre una ventana simulada.
 
 ## Estructura
 
@@ -128,6 +138,5 @@ backend/
 
 ## Seguridad
 
-- `backend/.env` y `backend/.env.localdb` están en `.gitignore`: nunca se suben credenciales.
+- `backend/.env.localdb` está en `.gitignore`: no se suben credenciales.
 - Los usuarios y contraseñas de `backend/db/seed.js` son de prueba. No los uses en un servidor real.
-- Si publicas tu propia versión, genera `JWT_SECRET` y `SESSION_SECRET` nuevos y largos.

@@ -2,12 +2,9 @@
 const { query } = require('../config/database');
 
 class ComingSoon {
-  
   // ==================== CREAR PRÓXIMO ESTRENO ====================
   static async create(estrenoData) {
     try {
-      console.log('📡 Creando próximo estreno:', estrenoData.titulo);
-      
       // ✅ SOPORTAR AMBOS FORMATOS: camelCase Y snake_case
       const {
         titulo,
@@ -46,7 +43,6 @@ class ComingSoon {
         actores
       ]);
       
-      console.log('✅ Próximo estreno creado:', result.rows[0]);
       return result.rows[0];
       
     } catch (error) {
@@ -58,8 +54,6 @@ class ComingSoon {
   // ==================== OBTENER TODOS LOS PRÓXIMOS ESTRENOS ====================
   static async findAll() {
     try {
-      console.log('📡 Obteniendo todos los próximos estrenos');
-      
       const sql = `
         SELECT 
           id,
@@ -82,7 +76,6 @@ class ComingSoon {
       
       const result = await query(sql);
       
-      console.log(`✅ ${result.rows.length} próximos estrenos encontrados`);
       return result.rows;
       
     } catch (error) {
@@ -94,8 +87,6 @@ class ComingSoon {
   // ==================== OBTENER POR ID ====================
   static async findById(id) {
     try {
-      console.log('📡 Buscando próximo estreno por ID:', id);
-      
       const sql = `
         SELECT 
           id,
@@ -118,11 +109,9 @@ class ComingSoon {
       const result = await query(sql, [id]);
       
       if (result.rows.length === 0) {
-        console.log('⚠️ Próximo estreno no encontrado:', id);
         return null;
       }
       
-      console.log('✅ Próximo estreno encontrado:', result.rows[0].titulo);
       return result.rows[0];
       
     } catch (error) {
@@ -134,8 +123,6 @@ class ComingSoon {
   // ==================== ACTUALIZAR PRÓXIMO ESTRENO ====================
   static async update(id, estrenoData) {
     try {
-      console.log('📡 Actualizando próximo estreno ID:', id);
-      
       // Construir query dinámicamente
       const updates = [];
       const values = [];
@@ -180,11 +167,9 @@ class ComingSoon {
       const result = await query(sql, values);
       
       if (result.rows.length === 0) {
-        console.log('⚠️ Próximo estreno no encontrado para actualizar:', id);
         return null;
       }
       
-      console.log('✅ Próximo estreno actualizado:', result.rows[0].titulo);
       return result.rows[0];
       
     } catch (error) {
@@ -196,8 +181,6 @@ class ComingSoon {
   // ==================== ELIMINAR (SOFT DELETE) ====================
   static async delete(id) {
     try {
-      console.log('📡 Eliminando próximo estreno ID:', id);
-      
       const sql = `
         UPDATE proximos_estrenos 
         SET activo = false
@@ -208,11 +191,9 @@ class ComingSoon {
       const result = await query(sql, [id]);
       
       if (result.rows.length === 0) {
-        console.log('⚠️ Próximo estreno no encontrado para eliminar:', id);
         return null;
       }
       
-      console.log('✅ Próximo estreno eliminado:', result.rows[0].titulo);
       return result.rows[0];
       
     } catch (error) {
@@ -224,8 +205,6 @@ class ComingSoon {
   // ==================== BUSCAR POR TEXTO ====================
   static async search(searchTerm) {
     try {
-      console.log('🔍 Buscando próximos estrenos:', searchTerm);
-      
       const sql = `
         SELECT 
           id,
@@ -253,7 +232,6 @@ class ComingSoon {
       
       const result = await query(sql, [`%${searchTerm}%`]);
       
-      console.log(`✅ ${result.rows.length} próximos estrenos encontrados en búsqueda`);
       return result.rows;
       
     } catch (error) {

@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { appTestingModule } from '../../../testing/test-providers';
 import { TicketPurchaseComponent } from './ticket-purchase.component';
 
 describe('TicketPurchaseComponent', () => {
@@ -7,9 +8,7 @@ describe('TicketPurchaseComponent', () => {
   let fixture: ComponentFixture<TicketPurchaseComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [TicketPurchaseComponent]
-    })
+    await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
     fixture = TestBed.createComponent(TicketPurchaseComponent);

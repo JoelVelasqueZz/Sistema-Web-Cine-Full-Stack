@@ -26,9 +26,7 @@ export class SearchComponent implements OnInit {
 
   ngOnInit(): void {
     this.activatedRoute.params.subscribe(params => {
-      console.log('Parámetros recibidos:', params);
       this.termino = params['termino'];
-      console.log('Término de búsqueda:', this.termino);
       this.buscarPeliculas();
       this.scrollToTop();
     });
@@ -45,22 +43,16 @@ export class SearchComponent implements OnInit {
 
   this.buscando = true;
   this.errorBusqueda = false;
-  
-  console.log('🔍 Buscando películas para:', this.termino);
 
   // Usar el método actualizado de MovieService que ya maneja la API
   this.movieService.buscarPeliculas(this.termino).subscribe({
     next: (peliculas) => {
-      console.log('✅ Búsqueda exitosa desde BD:', peliculas.length, 'resultados');
       this.peliculas = peliculas;
       this.buscando = false;
       this.usingApi = true;
       this.errorBusqueda = false;
       
       // Log para debugging
-      if (peliculas.length > 0) {
-        console.log('🎬 Primera película encontrada:', peliculas[0].titulo);
-      }
     },
     error: (error) => {
       console.error('❌ Error en búsqueda desde BD:', error);
@@ -95,7 +87,6 @@ export class SearchComponent implements OnInit {
   verPelicula(pelicula: Pelicula) {
   // Usar el ID de la base de datos si existe, sino usar idx
   const movieId = pelicula.id || pelicula.idx;
-  console.log('🎬 Viendo película:', pelicula.titulo, 'con ID:', movieId);
   this.router.navigate(['/movie', movieId]);
 }
 

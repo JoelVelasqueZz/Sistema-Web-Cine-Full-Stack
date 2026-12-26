@@ -96,11 +96,6 @@
             <span class="cifra-etiqueta">Puntos disponibles</span>
             <span class="cifra-nota">Equivalen a ${{ getPointsValue().toFixed(2) }}</span>
           </div>
-          <div class="cifra">
-            <span class="cifra-valor">{{ pointsStats?.totalReferidos || 0 }}</span>
-            <span class="cifra-etiqueta">Amigos referidos</span>
-            <span class="cifra-nota">+{{ (pointsStats?.totalReferidos || 0) * getPointsConfig().puntosReferido }} puntos ganados</span>
-          </div>
         </div>
 
         <div class="progreso">
@@ -112,20 +107,6 @@
             <i [style.width.%]="getProgressToNextReward()"></i>
           </div>
           <p class="progreso-nota">Te faltan <b>{{ getNextRewardPoints() - userPoints }}</b> puntos.</p>
-        </div>
-      </section>
-
-      <section class="panel-oscuro">
-        <div>
-          <h2 class="panel-titulo">Invita a un amigo</h2>
-          <p class="invita-texto">Tú recibes {{ getPointsConfig().puntosReferido }} puntos y tu amigo {{ getPointsConfig().puntosNuevoUsuario }} al registrarse con tu código.</p>
-        </div>
-        <div class="codigo">
-          <input type="text" [value]="referralCode" readonly aria-label="Tu código de referido">
-          <button type="button" class="btn btn-outline-light" (click)="copyReferralCode()" [disabled]="copyingCode">
-            {{ copyingCode ? 'Copiando…' : 'Copiar' }}
-          </button>
-          <button type="button" class="btn btn-primary" (click)="shareReferralCode()">Compartir</button>
         </div>
       </section>
 
@@ -150,7 +131,7 @@
 
         <div *ngIf="!loadingUserComments && userComments.length > 0">
           <article class="comentario" *ngFor="let comment of userComments; trackBy: trackByCommentId">
-            <img [src]="comment.usuario_avatar || currentUser?.avatar || 'assets/images/default-avatar.png'" [alt]="" class="comentario-avatar">
+            <span class="comentario-avatar" aria-hidden="true">{{ (currentUser?.nombre || '?').charAt(0) }}<img *ngIf="comment.usuario_avatar || currentUser?.avatar" [src]="comment.usuario_avatar || currentUser?.avatar" alt="" (error)="$any($event.target).style.visibility = 'hidden'"></span>
             <div class="comentario-cuerpo">
               <header class="comentario-cab">
                 <h3 class="comentario-titulo">{{ comment.titulo }}</h3>
@@ -212,7 +193,6 @@
             <div class="cifra"><span class="cifra-valor">{{ userPoints }}</span><span class="cifra-etiqueta">Disponibles</span></div>
             <div class="cifra"><span class="cifra-valor">{{ pointsStats?.totalGanados || 0 }}</span><span class="cifra-etiqueta">Ganados</span></div>
             <div class="cifra"><span class="cifra-valor">{{ pointsStats?.totalUsados || 0 }}</span><span class="cifra-etiqueta">Usados</span></div>
-            <div class="cifra"><span class="cifra-valor">{{ pointsStats?.totalReferidos || 0 }}</span><span class="cifra-etiqueta">Referidos</span></div>
           </div>
           <div class="progreso">
             <div class="progreso-cab"><span>Siguiente recompensa</span><b>{{ getProgressToNextReward() }}%</b></div>

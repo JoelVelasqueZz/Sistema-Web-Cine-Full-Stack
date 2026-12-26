@@ -23,7 +23,6 @@ const SECCIONES: [string, string[]][] = [
   styleUrl: './bar-list.component.css'
 })
 export class BarListComponent implements OnInit, OnDestroy {
-
   productos: ProductoBar[] = [];
   productosOriginales: ProductoBar[] = [];
   productosFiltrados: ProductoBar[] = [];
@@ -71,7 +70,6 @@ export class BarListComponent implements OnInit, OnDestroy {
       // 🔧 FIX: Solo aplicar filtros sin cambiar el estado del toggle
       this.aplicarFiltrosCombinados();
       this.cargando = false;
-      console.log('Productos del bar cargados:', this.productos.length);
     },
     error: (error) => {
       console.error('Error al cargar productos:', error);
@@ -292,10 +290,7 @@ export class BarListComponent implements OnInit, OnDestroy {
     });
   }
 
-
   // ==================== MÉTODOS DE ADMINISTRACIÓN ====================
-  
-
 
   // ==================== MÉTODOS AUXILIARES ====================
 

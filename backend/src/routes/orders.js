@@ -71,29 +71,6 @@ router.post('/checkout/apply-points',
 );
 
 /**
- * @route POST /api/orders/checkout/paypal/simulate
- * @desc Simular proceso de PayPal
- * @access Private
- */
-router.post('/checkout/paypal/simulate',
-  [
-    body('orderData.total')
-      .isFloat({ min: 0.01 })
-      .withMessage('Total de orden requerido'),
-    body('returnUrl')
-      .optional()
-      .isURL()
-      .withMessage('URL de retorno inválida'),
-    body('cancelUrl')
-      .optional()
-      .isURL()
-      .withMessage('URL de cancelación inválida')
-  ],
-  validation,
-  checkoutController.simulatePayPal
-);
-
-/**
  * @route POST /api/orders/checkout/process
  * @desc Procesar pago y crear orden
  * @access Private
@@ -270,43 +247,6 @@ router.post('/:orderId/cancel',
 );
 
 // ==================== RUTAS DE ADMINISTRACIÓN ====================
-
-/**
- * @route GET /api/orders/admin/all
- * @desc Obtener todas las órdenes (solo admin)
- * @access Admin
- */
-router.get('/admin/all',
-  requireAdmin,
-  [
-    query('page')
-      .optional()
-      .isInt({ min: 1 })
-      .withMessage('Página debe ser un número mayor a 0'),
-    query('limit')
-      .optional()
-      .isInt({ min: 1, max: 100 })
-      .withMessage('Límite debe estar entre 1 y 100'),
-    query('estado')
-      .optional()
-      .isIn(['pendiente', 'completada', 'cancelada', 'reembolsada'])
-      .withMessage('Estado inválido'),
-    query('metodo_pago')
-      .optional()
-      .isIn(['Tarjeta de Crédito', 'PayPal'])
-      .withMessage('Método de pago inválido')
-  ],
-  validation,
-  async (req, res) => {
-    // Esta ruta necesitaría un método específico en el controlador
-    // Por ahora responde con un placeholder
-    res.json({
-      success: true,
-      message: 'Ruta de administración - implementar en orderController',
-      data: []
-    });
-  }
-);
 
 /**
  * @route GET /api/orders/admin/stats

@@ -3,7 +3,6 @@ const Comment = require('../../models/Comment');
 const { validationResult } = require('express-validator');
 
 class CommentController {
-    
     // ==================== MÉTODOS PÚBLICOS ====================
 
     /**
@@ -34,14 +33,6 @@ class CommentController {
 
             const { tipo, pelicula_id, titulo, contenido, puntuacion } = req.body;
             const usuario_id = req.user.id;
-
-            console.log('📝 Datos del comentario:', {
-                usuario_id,
-                tipo,
-                pelicula_id,
-                titulo: titulo?.substring(0, 50),
-                puntuacion
-            });
 
             if (tipo === 'pelicula' && (!puntuacion || puntuacion < 1 || puntuacion > 5)) {
                 return res.status(400).json({
@@ -110,12 +101,6 @@ class CommentController {
             const { comentario_id } = req.params;
             const { contenido } = req.body;
             const usuario_id = req.user.id;
-
-            console.log('💬 Creando respuesta:', {
-                comentario_id,
-                usuario_id,
-                contenido: contenido?.substring(0, 50)
-            });
 
             // Verificar que el comentario padre existe
             const comentarioPadre = await Comment.findById(comentario_id);
@@ -483,7 +468,6 @@ class CommentController {
 
         const errors = validationResult(req);
         if (!errors.isEmpty()) {
-            console.log('❌ Errores de validación:', errors.array());
             return res.status(400).json({
                 success: false,
                 message: 'Datos inválidos',
@@ -494,15 +478,6 @@ class CommentController {
         const { id } = req.params;
         const { titulo, contenido, puntuacion } = req.body;
         const usuario_id = req.user.id;
-
-        console.log('📝 Actualizando comentario:', {
-            id,
-            usuario_id,
-            titulo: titulo?.substring(0, 30),
-            contenido: contenido?.substring(0, 50),
-            puntuacion,
-            puntuacionType: typeof puntuacion
-        });
 
         // 🔥 OBTENER EL COMENTARIO EXISTENTE PARA VERIFICAR TIPO
         const comentarioExistente = await Comment.findById(id);
@@ -541,8 +516,6 @@ class CommentController {
             // Para sugerencias/sistema, puntuación siempre es null
             updateData.puntuacion = null;
         }
-
-        console.log('🔄 Datos finales para actualización:', updateData);
 
         const comentarioActualizado = await Comment.update(id, usuario_id, updateData);
 

@@ -202,8 +202,6 @@ const refreshToken = async (req, res) => {
       role: user.role
     });
 
-    console.log(`✅ Token refrescado para usuario: ${user.nombre}`);
-
     res.json({
       success: true,
       message: 'Token refrescado exitosamente',

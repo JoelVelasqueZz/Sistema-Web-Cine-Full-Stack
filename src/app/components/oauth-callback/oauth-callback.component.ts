@@ -95,8 +95,6 @@ export class OAuthCallbackComponent implements OnInit {
   }
 
   private manejarExito(token: string, userData?: string): void {
-    console.log('✅ Procesando callback OAuth exitoso');
-    
     const callbackSuccess = this.authService.handleOAuthCallback(token, userData);
     
     if (callbackSuccess) {

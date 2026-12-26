@@ -1,29 +1,23 @@
 import { TarifasService } from './tarifas.service';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { Observable, of, from, throwError } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { CartItem } from './cart.service';
 import { AuthService } from './auth.service';
-import { PayPalResult, PaypalSimulationService } from './paypal-simulation.service';
 import { environment } from '../../environments/environment';
-
 
 @Injectable({
   providedIn: 'root'
 })
 export class OrderService {
-
   private readonly API_URL = `${environment.apiUrl}/orders`;
 
   constructor(
     private http: HttpClient,
     private authService: AuthService,
-    private paypalService: PaypalSimulationService,
     private tarifasService: TarifasService
   ) {
-    console.log('🆕 OrderService inicializado con autenticación completa');
-    console.log('📡 OrderService conectado a API:', this.API_URL);
   }
 
   // ==================== MÉTODOS DE AUTENTICACIÓN ====================
@@ -141,38 +135,6 @@ export class OrderService {
           message: error.error?.message || 'Error al aplicar puntos'
         });
       })
-    );
-  }
-
-  /**
-   * Simular proceso de PayPal
-   */
-  simulatePayPal(paypalOrderData: any): Observable<any> {
-    return from(new Promise((resolve) => {
-      console.log('🎯 Simulando PayPal con datos:', paypalOrderData);
-      
-      this.paypalService.simulatePayPalRedirect(paypalOrderData)
-        .then((result: PayPalResult) => {
-          console.log('✅ PayPal exitoso:', result);
-          resolve({
-            success: true,
-            message: 'Pago con PayPal completado exitosamente',
-            transactionId: result.transactionId,
-            payerId: result.payerId,
-            paymentStatus: result.paymentStatus,
-            timestamp: result.timestamp
-          });
-        })
-        .catch((error) => {
-          console.error('❌ Error en PayPal:', error);
-          resolve({
-            success: false,
-            message: error.error || 'Error en el proceso de PayPal',
-            error: error
-          });
-        });
-    })).pipe(
-      map(result => result)
     );
   }
 
@@ -356,13 +318,7 @@ export class OrderService {
   // 🔧 CORRECCIÓN: Sumar las cantidades reales, no contar registros
   const totalEntradas = order.total_entradas || 0;
   const totalProductosBar = order.total_productos_bar || 0;
-  
-  console.log(`📊 Calculando items para orden ${order.id}:`, {
-    entradas: totalEntradas,
-    productosBar: totalProductosBar,
-    total: totalEntradas + totalProductosBar
-  });
-  
+
   return totalEntradas + totalProductosBar;
 }
 
@@ -412,29 +368,6 @@ export class OrderService {
   }
 
   // ==================== MÉTODOS PARA REPORTES (ADMIN) ====================
-
-  /**
-   * Obtener todas las órdenes (solo admin)
-   */
-  getAllOrders(page: number = 1, limit: number = 50): Observable<Order[]> {
-    if (!this.authService.isAdmin()) {
-      return of([]);
-    }
-
-    const headers = this.getAuthHeaders();
-    const params = { 
-      page: page.toString(), 
-      limit: limit.toString() 
-    };
-    
-    return this.http.get<ApiResponse<Order[]>>(`${this.API_URL}/admin/all`, { headers, params }).pipe(
-      map(response => response.success ? response.data : []),
-      catchError(error => {
-        console.error('❌ Error obteniendo todas las órdenes:', error);
-        return of([]);
-      })
-    );
-  }
 
   /**
    * Obtener estadísticas generales (solo admin)

@@ -5,8 +5,6 @@ const { generateSeatsData } = require('./seatController'); // 🔧 IMPORTAR FUNC
 // Obtener todas las funciones
 const getAllFunctions = async (req, res) => {
   try {
-    console.log('📡 Obteniendo todas las funciones de cine');
-    
     const sql = `
       SELECT 
         f.id,
@@ -31,9 +29,7 @@ const getAllFunctions = async (req, res) => {
     `;
     
     const result = await query(sql);
-    
-    console.log(`✅ ${result.rows.length} funciones encontradas`);
-    
+
     res.json({
       success: true,
       data: result.rows,
@@ -60,9 +56,7 @@ const getFunctionsByMovie = async (req, res) => {
         error: 'ID de película inválido'
       });
     }
-    
-    console.log(`📡 Obteniendo funciones para película ID: ${peliculaId}`);
-    
+
     const sql = `
       SELECT 
         f.id,
@@ -88,9 +82,7 @@ const getFunctionsByMovie = async (req, res) => {
     `;
     
     const result = await query(sql, [peliculaId]);
-    
-    console.log(`✅ ${result.rows.length} funciones encontradas para película ${peliculaId}`);
-    
+
     res.json({
       success: true,
       data: result.rows,
@@ -109,9 +101,7 @@ const getFunctionsByMovie = async (req, res) => {
 const getFunctionById = async (req, res) => {
   try {
     const { funcionId } = req.params;
-    
-    console.log(`📡 Obteniendo función ID: ${funcionId}`);
-    
+
     const sql = `
       SELECT 
         f.id,
@@ -144,9 +134,7 @@ const getFunctionById = async (req, res) => {
         error: 'Función no encontrada'
       });
     }
-    
-    console.log(`✅ Función encontrada: ${result.rows[0].pelicula_titulo}`);
-    
+
     res.json({
       success: true,
       data: result.rows[0]
@@ -198,9 +186,7 @@ const createFunction = async (req, res) => {
         error: 'Ya existe una función programada en esa sala, fecha y hora'
       });
     }
-    
-    console.log(`📡 Creando función para película: ${peliculaExists.rows[0].titulo}`);
-    
+
     const insertSql = `
       INSERT INTO funciones_cine 
       (pelicula_id, fecha, hora, sala, precio, formato, asientos_disponibles)
@@ -213,21 +199,13 @@ const createFunction = async (req, res) => {
     ]);
     
     const funcionId = result.rows[0].id;
-    console.log(`✅ Función creada con ID: ${funcionId}`);
     
     // 🔧 GENERACIÓN AUTOMÁTICA DE ASIENTOS CORREGIDA
-    console.log('🪑 Generando asientos automáticamente...');
     
     try {
       // 🔧 USAR LA FUNCIÓN PURA DIRECTAMENTE
       const asientosResult = await generateSeatsData(funcionId);
-      
-      console.log('✅ Asientos generados automáticamente:', {
-        total: asientosResult.totalAsientos,
-        disponibles: asientosResult.asientosDisponibles,
-        vip: asientosResult.asientosVip
-      });
-      
+
       // Devolver respuesta con información de asientos
       res.status(201).json({
         success: true,
@@ -247,7 +225,6 @@ const createFunction = async (req, res) => {
       console.error('⚠️ Error al generar asientos automáticamente:', seatError);
       
       // 🔧 DEVOLVER FUNCIÓN CREADA PERO SIN ASIENTOS
-      console.log('⚠️ Función creada sin asientos - se pueden generar manualmente después');
       
       res.status(201).json({
         success: true,
@@ -276,10 +253,7 @@ const updateFunction = async (req, res) => {
   try {
     const { funcionId } = req.params;
     const { fecha, hora, sala, precio, formato, asientosDisponibles, activo } = req.body;
-    
-    console.log(`📡 Actualizando función ID: ${funcionId}`);
-    console.log('📝 Datos recibidos:', req.body);
-    
+
     // Verificar que la función existe
     const funcionExists = await query(
       'SELECT id FROM funciones_cine WHERE id = $1',
@@ -358,14 +332,9 @@ const updateFunction = async (req, res) => {
       WHERE id = $${paramCount}
       RETURNING id, pelicula_id, fecha, hora, sala, precio, formato, asientos_disponibles, activo
     `;
-    
-    console.log('🔧 Query SQL construido:', updateSql);
-    console.log('🔧 Valores:', values);
-    
+
     const result = await query(updateSql, values);
-    
-    console.log(`✅ Función actualizada: ${funcionId}`);
-    
+
     res.json({
       success: true,
       message: 'Función actualizada exitosamente',
@@ -385,9 +354,7 @@ const updateFunction = async (req, res) => {
 const deleteFunction = async (req, res) => {
   try {
     const { funcionId } = req.params;
-    
-    console.log(`📡 Eliminando función ID: ${funcionId}`);
-    
+
     // En lugar de eliminar, marcar como inactiva
     const updateSql = `
       UPDATE funciones_cine 
@@ -404,9 +371,7 @@ const deleteFunction = async (req, res) => {
         error: 'Función no encontrada'
       });
     }
-    
-    console.log(`✅ Función marcada como inactiva: ${funcionId}`);
-    
+
     res.json({
       success: true,
       message: 'Función eliminada exitosamente',
@@ -425,9 +390,7 @@ const deleteFunction = async (req, res) => {
 const getFunctionsByDate = async (req, res) => {
   try {
     const { fecha } = req.params;
-    
-    console.log(`📡 Obteniendo funciones para fecha: ${fecha}`);
-    
+
     const sql = `
       SELECT 
         f.id,
@@ -449,9 +412,7 @@ const getFunctionsByDate = async (req, res) => {
     `;
     
     const result = await query(sql, [fecha]);
-    
-    console.log(`✅ ${result.rows.length} funciones encontradas para ${fecha}`);
-    
+
     res.json({
       success: true,
       data: result.rows,

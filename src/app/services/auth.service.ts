@@ -12,7 +12,6 @@ import { environment } from '../../environments/environment';
   providedIn: 'root'
 })
 export class AuthService {
-
   // 🔗 API Configuration
   private readonly API_URL = environment.apiUrl;
 
@@ -43,8 +42,6 @@ export class AuthService {
     // 🛡️ REMOVER ToastService del constructor para evitar dependencia circular
     // @Optional() private toastService?: ToastService
   ) {
-    console.log('🔐 AuthService conectado a API:', this.API_URL);
-    
     // 🛡️ SOLO inicializar en el navegador
     if (isPlatformBrowser(this.platformId)) {
       this.initializeService();
@@ -54,13 +51,10 @@ export class AuthService {
   // 🛡️ NUEVO: Método de inicialización segura
   private initializeService(): void {
     if (this.isInitialized) {
-      console.log('⚠️ AuthService ya inicializado, saltando...');
       return;
     }
 
     try {
-      console.log('🚀 Inicializando AuthService...');
-      
       // 🛡️ Prevenir inicialización múltiple
       this.isInitialized = true;
 
@@ -78,8 +72,6 @@ export class AuthService {
   // 🛡️ NUEVO: Realizar inicialización después de hidratación
   private performInitialization(): void {
     try {
-      console.log('🔧 Ejecutando inicialización diferida...');
-      
       // 1. Limpieza preventiva
       this.preventiveCleanup();
       
@@ -88,11 +80,8 @@ export class AuthService {
       
       // 3. Iniciar monitoreo si hay sesión
       if (this.isLoggedIn()) {
-        console.log('✅ Sesión detectada, iniciando monitoreo...');
         this.startTokenMonitoring();
       }
-
-      console.log('✅ AuthService inicializado correctamente');
 
     } catch (error) {
       console.error('❌ Error en inicialización diferida:', error);
@@ -102,7 +91,6 @@ export class AuthService {
 
   // 🛡️ NUEVO: Manejar errores de inicialización
   private handleInitializationError(): void {
-    console.log('🧹 Limpiando datos por error de inicialización...');
     this.clearAuthData();
     this.isInitialized = false;
   }
@@ -110,7 +98,6 @@ export class AuthService {
   // 🛡️ NUEVO: Método para inyectar ToastService después de la inicialización
   public setToastService(toastService: any): void {
     this.toastService = toastService;
-    console.log('📧 ToastService conectado al AuthService');
   }
 
   // 🛡️ MEJORADO: Verificación más robusta de plataforma
@@ -120,24 +107,19 @@ export class AuthService {
 
   private preventiveCleanup(): void {
     if (!this.isBrowser()) {
-      console.log('⚠️ No es navegador, saltando limpieza preventiva');
       return;
     }
 
     try {
-      console.log('🔍 Ejecutando limpieza preventiva...');
-      
       // 1. Verificar si hay tokens obviamente expirados
       const token = this.getStorageItem('auth_token');
       if (token) {
         if (!this.isValidJWTFormat(token)) {
-          console.log('🧹 Token con formato inválido detectado - limpiando');
           this.clearAuthData();
           return;
         }
         
         if (this.isTokenExpiredLocally(token)) {
-          console.log('🧹 Token expirado detectado - limpiando');
           this.clearAuthData();
           return;
         }
@@ -148,7 +130,6 @@ export class AuthService {
       const isAuth = this.getStorageItem('is_authenticated');
       
       if ((token && !userStr) || (userStr && !token) || (token && isAuth !== 'true')) {
-        console.log('🧹 Datos inconsistentes detectados - limpiando');
         this.clearAuthData();
         return;
       }
@@ -158,19 +139,15 @@ export class AuthService {
         try {
           const user = JSON.parse(userStr);
           if (!user.id || !user.email || !user.nombre) {
-            console.log('🧹 Datos de usuario incompletos - limpiando');
             this.clearAuthData();
             return;
           }
         } catch (parseError) {
-          console.log('🧹 Datos de usuario corruptos - limpiando');
           this.clearAuthData();
           return;
         }
       }
-      
-      console.log('✅ Limpieza preventiva completada - datos válidos');
-      
+
     } catch (error) {
       console.error('❌ Error en limpieza preventiva:', error);
       // En caso de error, limpiar por seguridad
@@ -263,12 +240,6 @@ export class AuthService {
       const currentTime = Date.now() / 1000;
       const isExpired = payload.exp < currentTime;
 
-      if (isExpired) {
-        const expDate = new Date(payload.exp * 1000);
-        const now = new Date();
-        console.log(`⏰ Token expirado desde: ${expDate.toLocaleString()} (actual: ${now.toLocaleString()})`);
-      }
-
       return isExpired;
     } catch (error) {
       console.error('❌ Error verificando expiración:', error);
@@ -302,7 +273,6 @@ export class AuthService {
 
       // Si queda menos del umbral dinámico, limpiar ahora
       if (timeUntilExpiration <= cleanupThreshold) {
-        console.log(`⚠️ Token expira en ${Math.round(timeUntilExpiration/60000)} minutos (umbral: ${Math.round(cleanupThreshold/60000)}min) - limpiando ahora`);
         this.handleTokenExpiration();
         return;
       }
@@ -311,11 +281,8 @@ export class AuthService {
       const timeoutDuration = timeUntilExpiration - cleanupThreshold;
       
       setTimeout(() => {
-        console.log('⏰ Token próximo a expirar - ejecutando limpieza automática');
         this.handleTokenExpiration();
       }, timeoutDuration);
-
-      console.log(`⏰ Auto-limpieza programada en ${Math.round(timeoutDuration / 1000 / 60)} minutos (expira en ${Math.round(timeUntilExpiration / 1000 / 60)}min)`);
 
     } catch (error) {
       console.error('❌ Error configurando auto-limpieza:', error);
@@ -323,8 +290,6 @@ export class AuthService {
   }
 
   private handleTokenExpiration(): void {
-    console.log('⏰ Manejando expiración de token...');
-    
     // Mostrar notificación al usuario SI tenemos ToastService
     if (this.toastService && this.toastService.showWarning) {
       this.toastService.showWarning('⏰ Tu sesión ha expirado. Por favor, inicia sesión nuevamente.');
@@ -359,14 +324,12 @@ export class AuthService {
       
       // Si el token fue emitido para un entorno diferente, limpiarlo
       if (tokenIssuer && tokenIssuer !== 'parkyfilms-api') {
-        console.log('🧹 Token de entorno diferente detectado - limpiando');
         this.clearAuthData();
         return;
       }
       
       // Verificar dominio
       if (currentDomain.includes('localhost') && payload.aud !== 'parkyfilms-app') {
-        console.log('🧹 Token incompatible con entorno local - limpiando');
         this.clearAuthData();
         return;
       }
@@ -377,7 +340,6 @@ export class AuthService {
   }
 
   public checkAndCleanIfNeeded(): void {
-    console.log('🔍 Verificación manual de token solicitada');
     this.preventiveCleanup();
     
     if (this.getToken()) {
@@ -440,14 +402,10 @@ export class AuthService {
     this.tokenMonitorInterval = setInterval(() => {
       if (this.isLoggedIn()) {
         const minutesLeft = this.getTokenTimeRemaining();
-        
-        console.log(`⏰ Token expira en ${minutesLeft} minutos`);
-        
+
         if (minutesLeft <= 30 && minutesLeft > 0) {
-          console.log('⚠️ Token próximo a expirar, renovando...');
           this.refreshTokenAutomatically();
         } else if (minutesLeft <= 0) {
-          console.log('❌ Token expirado, cerrando sesión...');
           this.logout();
         }
       } else {
@@ -456,7 +414,6 @@ export class AuthService {
       }
     }, 5 * 60 * 1000); // Cada 5 minutos
 
-    console.log('🔄 Monitoreo automático de token iniciado');
   }
 
   /**
@@ -466,7 +423,6 @@ export class AuthService {
     if (this.tokenMonitorInterval) {
       clearInterval(this.tokenMonitorInterval);
       this.tokenMonitorInterval = null;
-      console.log('⏹️ Monitoreo automático de token detenido');
     }
   }
 
@@ -480,9 +436,7 @@ export class AuthService {
           // Actualizar el token
           this.authToken = response.data.token;
           this.saveAuthToStorage();
-          console.log('✅ Token renovado automáticamente');
         } else {
-          console.log('❌ No se pudo renovar el token');
           this.logout();
         }
       },
@@ -504,7 +458,6 @@ export class AuthService {
 
     return this.http.post<any>(`${this.API_URL}/auth/refresh`, {}, { headers }).pipe(
       map(response => {
-        console.log('🔍 Respuesta de refresh:', response);
         return response;
       }),
       catchError(error => {
@@ -532,8 +485,6 @@ export class AuthService {
 
     return this.http.post<any>(`${this.API_URL}/auth/register`, body).pipe(
       map(response => {
-        console.log('🔍 Respuesta de registro:', response);
-        
         if (response.success && response.data) {
           this.handleAuthSuccess(response.data);
           return {
@@ -562,8 +513,6 @@ export class AuthService {
 
     return this.http.post<any>(`${this.API_URL}/auth/login`, body).pipe(
       map(response => {
-        console.log('🔍 Respuesta de login:', response);
-        
         if (response.success && response.data) {
           this.handleAuthSuccess(response.data);
           return {
@@ -590,29 +539,8 @@ export class AuthService {
    * 🔗 Iniciar autenticación con Google
    */
   loginWithGoogle(): void {
-    console.log('🔗 Iniciando autenticación con Google...');
     if (this.isBrowser()) {
       window.location.href = `${this.API_URL}/auth/google`;
-    }
-  }
-
-  /**
-   * 🔗 Iniciar autenticación con Facebook
-   */
-  loginWithFacebook(): void {
-    console.log('🔗 Iniciando autenticación con Facebook...');
-    if (this.isBrowser()) {
-      window.location.href = `${this.API_URL}/auth/facebook`;
-    }
-  }
-
-  /**
-   * 🔗 Iniciar autenticación con GitHub
-   */
-  loginWithGitHub(): void {
-    console.log('🔗 Iniciando autenticación con GitHub...');
-    if (this.isBrowser()) {
-      window.location.href = `${this.API_URL}/auth/github`;
     }
   }
 
@@ -634,7 +562,6 @@ export class AuthService {
         try {
           const parsedUser = JSON.parse(decodeURIComponent(userData));
           this.currentUser = this.convertApiUser(parsedUser);
-          console.log('✅ Usuario OAuth procesado:', this.currentUser);
         } catch (parseError) {
           console.warn('⚠️ Error parseando datos de usuario OAuth:', parseError);
         }
@@ -668,8 +595,6 @@ export class AuthService {
 
     return this.http.post<any>(`${this.API_URL}/auth/forgot-password`, body).pipe(
       map(response => {
-        console.log('🔍 Respuesta de forgot password:', response);
-        
         if (response.success) {
           return {
             success: true,
@@ -694,7 +619,6 @@ export class AuthService {
   validateResetToken(token: string): Observable<{success: boolean, message: string, data?: any}> {
     return this.http.get<any>(`${this.API_URL}/auth/validate-reset-token/${token}`).pipe(
       map(response => {
-        console.log('🔍 Respuesta de validate token:', response);
         return response;
       }),
       catchError(error => {
@@ -715,8 +639,6 @@ export class AuthService {
 
     return this.http.post<any>(`${this.API_URL}/auth/reset-password`, body).pipe(
       map(response => {
-        console.log('🔍 Respuesta de reset password:', response);
-        
         if (response.success) {
           return {
             success: true,
@@ -750,8 +672,6 @@ export class AuthService {
       retry(2), // Reintentar 2 veces
       delay(100), // Delay de 100ms
       map(response => {
-        console.log('🔍 Respuesta de verify:', response);
-        
         if (response.success && response.data) {
           this.currentUser = this.convertApiUser(response.data.user);
           this.isAuthenticated = true;
@@ -780,7 +700,6 @@ export class AuthService {
     // Llamar al endpoint de logout (opcional)
     const headers = this.getAuthHeaders();
     this.http.post(`${this.API_URL}/auth/logout`, {}, { headers }).subscribe({
-      next: () => console.log('✅ Logout exitoso'),
       error: (error) => console.error('⚠️ Error en logout:', error)
     });
 
@@ -802,7 +721,6 @@ export class AuthService {
     return this.http.post<ApiResponse<any>>(`${this.API_URL}/auth/change-password`, body, { headers }).pipe(
       map(response => {
         if (response.success) {
-          console.log('✅ Contraseña cambiada exitosamente');
           return true;
         }
         throw new Error(response.message || 'Error al cambiar contraseña');
@@ -900,7 +818,6 @@ export class AuthService {
     // 🛡️ NUEVO: Configurar auto-limpieza para el nuevo token
     this.setupAutoCleanup();
 
-    console.log('✅ Autenticación exitosa:', this.currentUser.nombre);
   }
 
   /**
@@ -962,7 +879,6 @@ export class AuthService {
       }
       this.setStorageItem('is_authenticated', 'true');
       
-      console.log('💾 Datos de autenticación guardados');
     } catch (error) {
       console.error('❌ Error al guardar datos de auth:', error);
     }
@@ -993,38 +909,21 @@ export class AuthService {
       const userStr = this.getStorageItem('current_user');
       const isAuth = this.getStorageItem('is_authenticated') === 'true';
 
-      console.log('🔍 Cargando desde localStorage:', {
-        hasToken: !!token,
-        hasUser: !!userStr,
-        isAuth
-      });
-
       if (token && userStr && isAuth) {
         this.authToken = token;
         this.currentUser = JSON.parse(userStr);
         this.isAuthenticated = true;
         this.updateAuthState();
 
-        console.log('✅ Datos cargados desde localStorage:', this.currentUser?.nombre);
-
         // 🛡️ VERIFICACIÓN DIFERIDA: Verificar token con el servidor después de un delay
         setTimeout(() => {
           this.verifyToken().subscribe({
-            next: (isValid) => {
-              if (!isValid) {
-                console.log('⚠️ Token inválido detectado durante verificación diferida');
-              } else {
-                console.log('✅ Token verificado correctamente');
-              }
-            },
             error: (error) => {
               console.warn('⚠️ Error en verificación diferida:', error);
             }
           });
         }, 1000); // Verificar después de 1 segundo
 
-      } else {
-        console.log('ℹ️ No hay datos de autenticación válidos en localStorage');
       }
     } catch (error) {
       console.error('❌ Error al cargar datos de auth:', error);
@@ -1036,8 +935,6 @@ export class AuthService {
    * 🛡️ MEJORADO: Limpiar todos los datos de autenticación
    */
   private clearAuthData(): void {
-    console.log('🧹 Limpiando datos de autenticación...');
-    
     this.currentUser = null;
     this.authToken = null;
     this.isAuthenticated = false;
@@ -1056,7 +953,6 @@ export class AuthService {
     // Actualizar observables
     this.updateAuthState();
 
-    console.log('🧹 Datos de autenticación limpiados');
   }
 
   // ==================== MÉTODOS DE COMPATIBILIDAD ====================
@@ -1068,11 +964,6 @@ export class AuthService {
     console.warn('⚠️ loginSync() es obsoleto. Usa login() Observable');
     
     this.login(email, password).subscribe({
-      next: (response) => {
-        if (response.success) {
-          console.log('✅ Login exitoso (sync)');
-        }
-      },
       error: (error) => {
         console.error('❌ Error en login (sync):', error);
       }
@@ -1081,73 +972,12 @@ export class AuthService {
     return false; // Siempre retorna false ya que es asíncrono
   }
 
-  // ==================== MÉTODOS PARA ADMIN SERVICE ====================
-
-  /**
-   * Obtener todos los usuarios registrados (para AdminService)
-   */
-  getAllRegisteredUsers(): Usuario[] {
-    // Por ahora retorna array con el usuario actual
-    // En el futuro conectarías con una API de usuarios
-    const currentUser = this.getCurrentUser();
-    if (currentUser) {
-      return [{ ...currentUser, isActive: true }];
-    }
-    
-    // Usuarios de ejemplo para el admin
-    return [
-      {
-        id: 1,
-        nombre: 'Admin Sistema',
-        email: 'admin@parkyfilms.com',
-        role: 'admin',
-        avatar: 'https://ui-avatars.com/api/?name=Admin+Sistema&background=FF5722&color=fff&size=128&bold=true',
-        fechaRegistro: '2024-01-01',
-        isActive: true
-      },
-      {
-        id: 2,
-        nombre: 'Usuario Demo',
-        email: 'demo@parkyfilms.com',
-        role: 'cliente',
-        avatar: 'https://ui-avatars.com/api/?name=Usuario+Demo&background=4CAF50&color=fff&size=128&bold=true',
-        fechaRegistro: '2024-02-15',
-        isActive: true
-      }
-    ];
-  }
-
-  /**
-   * Buscar usuario por ID (para AdminService)
-   */
-  findUserById(userId: number): Usuario | null {
-    const usuarios = this.getAllRegisteredUsers();
-    return usuarios.find(u => u.id === userId) || null;
-  }
-
   // ==================== 🛡️ MÉTODOS PÚBLICOS PARA DEBUGGING ====================
-
-  /**
-   * 🛡️ NUEVO: Método para debugging manual
-   */
-  public debugAuthState(): void {
-    console.log('🔍 === DEBUG AUTH STATE ===');
-    console.log('isAuthenticated:', this.isAuthenticated);
-    console.log('currentUser:', this.currentUser);
-    console.log('authToken:', this.authToken ? 'Present' : 'Null');
-    console.log('localStorage token:', this.getStorageItem('auth_token') ? 'Present' : 'Null');
-    console.log('localStorage user:', this.getStorageItem('current_user') ? 'Present' : 'Null');
-    console.log('localStorage isAuth:', this.getStorageItem('is_authenticated'));
-    console.log('isLoggedIn():', this.isLoggedIn());
-    console.log('Token time remaining:', this.getTokenTimeRemaining(), 'minutes');
-    console.log('=========================');
-  }
 
   /**
    * 🛡️ NUEVO: Forzar re-inicialización
    */
   public forceReinitialization(): void {
-    console.log('🔄 Forzando re-inicialización del AuthService...');
     this.isInitialized = false;
     this.stopTokenMonitoring();
     

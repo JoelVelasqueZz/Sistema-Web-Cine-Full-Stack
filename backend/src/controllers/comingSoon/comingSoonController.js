@@ -4,8 +4,6 @@ const ComingSoon = require('../../models/ComingSoon');
 // ==================== OBTENER TODOS LOS PRÓXIMOS ESTRENOS ====================
 const getAllComingSoon = async (req, res) => {
   try {
-    console.log('📡 Obteniendo todos los próximos estrenos');
-    
     const estrenos = await ComingSoon.findAll();
     
     res.json({
@@ -36,9 +34,7 @@ const getComingSoonById = async (req, res) => {
         error: 'ID de próximo estreno inválido'
       });
     }
-    
-    console.log(`📡 Obteniendo próximo estreno ID: ${id}`);
-    
+
     const estreno = await ComingSoon.findById(parseInt(id));
     
     if (!estreno) {
@@ -66,9 +62,7 @@ const getComingSoonById = async (req, res) => {
 const createComingSoon = async (req, res) => {
   try {
     const estrenoData = req.body;
-    
-    console.log('📡 Creando nuevo próximo estreno:', estrenoData.titulo);
-    
+
     // Validar datos
     const validation = ComingSoon.validateData(estrenoData, false);
     if (!validation.valid) {
@@ -119,9 +113,7 @@ const updateComingSoon = async (req, res) => {
         error: 'ID de próximo estreno inválido'
       });
     }
-    
-    console.log(`📡 Actualizando próximo estreno ID: ${id}`);
-    
+
     // Validar datos
     const validation = ComingSoon.validateData(estrenoData, true);
     if (!validation.valid) {
@@ -169,9 +161,7 @@ const deleteComingSoon = async (req, res) => {
         error: 'ID de próximo estreno inválido'
       });
     }
-    
-    console.log(`📡 Eliminando próximo estreno ID: ${id}`);
-    
+
     // Eliminar próximo estreno (soft delete)
     const estrenoEliminado = await ComingSoon.delete(parseInt(id));
     
@@ -211,12 +201,9 @@ const searchComingSoon = async (req, res) => {
     }
 
     const searchTerm = q.trim();
-    console.log(`🔍 Buscando próximos estrenos con término: ${searchTerm}`);
 
     // Buscar en la base de datos
     const estrenos = await ComingSoon.search(searchTerm);
-
-    console.log(`✅ ${estrenos.length} próximos estrenos encontrados`);
 
     res.json({
       success: true,
@@ -238,9 +225,7 @@ const searchComingSoon = async (req, res) => {
 const getComingSoonByGenero = async (req, res) => {
   try {
     const { genero } = req.params;
-    
-    console.log(`📡 Obteniendo próximos estrenos del género: ${genero}`);
-    
+
     const estrenos = await ComingSoon.findByGenero(genero);
     
     res.json({
@@ -263,9 +248,7 @@ const getComingSoonByGenero = async (req, res) => {
 const getUpcomingDays = async (req, res) => {
   try {
     const { days = 30 } = req.query;
-    
-    console.log(`📡 Obteniendo estrenos de los próximos ${days} días`);
-    
+
     const estrenos = await ComingSoon.getUpcoming(parseInt(days));
     
     res.json({
@@ -287,8 +270,6 @@ const getUpcomingDays = async (req, res) => {
 // ==================== OBTENER ESTADÍSTICAS ====================
 const getComingSoonStats = async (req, res) => {
   try {
-    console.log('📊 Obteniendo estadísticas de próximos estrenos');
-    
     const stats = await ComingSoon.getStats();
     
     res.json({
@@ -317,9 +298,7 @@ const toggleComingSoonStatus = async (req, res) => {
         error: 'ID de próximo estreno inválido'
       });
     }
-    
-    console.log(`📡 Cambiando estado del próximo estreno ID: ${id}`);
-    
+
     // Obtener estreno actual
     const estrenoActual = await ComingSoon.findById(parseInt(id));
     if (!estrenoActual) {

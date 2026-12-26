@@ -47,8 +47,6 @@ export class LoginComponent implements OnInit {
     // Usar el método Observable
     this.authService.login(this.loginData.email, this.loginData.password).subscribe({
       next: (response) => {
-        console.log('🔍 Respuesta de login:', response);
-        
         if (response.success) {
           this.toastService.showSuccess(response.message || '¡Bienvenido de vuelta!');
           this.mensajeExito = response.message || '¡Bienvenido de vuelta!';
@@ -97,27 +95,15 @@ export class LoginComponent implements OnInit {
   loginWithGoogle() {
     if (this.cargando) return;
     
-    console.log('🔗 Iniciando login con Google...');
     this.toastService.showInfo('Redirigiendo a Google...');
     
     // Guardar URL de redirección si existe
-    this.guardarUrlRedirect();
     
     // Llamar al servicio
     this.authService.loginWithGoogle();
   }
 
   // ==================== MÉTODOS AUXILIARES ====================
-  /**
-   * Guardar URL de redirección para después del OAuth
-   */
-  private guardarUrlRedirect() {
-    const redirectUrl = localStorage.getItem('redirectUrl');
-    if (redirectUrl) {
-      // Ya hay una URL guardada, mantenerla
-      console.log('🔄 URL de redirección ya guardada:', redirectUrl);
-    }
-  }
 
   /**
    * Limpiar mensajes de error/éxito

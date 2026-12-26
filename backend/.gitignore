@@ -51,5 +51,5 @@ Thumbs.db
 # Archivos de backup
 *.bak
 *.backup
-# Base local de desarrollo (db/seed.js, db/run-local.js)
+# Base local de desarrollo (npm run db:up)
 .env.localdb

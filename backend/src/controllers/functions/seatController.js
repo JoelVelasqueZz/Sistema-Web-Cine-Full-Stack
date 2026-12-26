@@ -5,8 +5,6 @@ const { obtenerAjustes } = require('../../config/ajustes');
 // 🔧 FUNCIÓN PURA para generar asientos (sin req/res) - LA QUE FALTABA
 const generateSeatsData = async (funcionId) => {
   try {
-    console.log(`📡 Generando asientos para función: ${funcionId}`);
-    
     // Verificar que la función existe
     const funcionResult = await query(
       'SELECT * FROM funciones_cine WHERE id = $1 AND activo = true',
@@ -34,13 +32,8 @@ const generateSeatsData = async (funcionId) => {
     
     const asientosGenerados = [];
     const { precio_vip_multiplicador } = await obtenerAjustes();
-    const totalMatriz = salaConfig.filas * salaConfig.asientosPorFila;
     let asientoCount = 0;
-    
-    console.log(`🪑 Configuración: ${salaConfig.filas} filas x ${salaConfig.asientosPorFila} asientos = ${totalMatriz} total`);
-    console.log(`🪑 Asientos disponibles: ${funcion.asientos_disponibles}`);
-    console.log(`🪑 Asientos que se marcarán como no disponibles: ${totalMatriz - funcion.asientos_disponibles}`);
-    
+
     // Generar TODA la matriz
     for (let row = 0; row < salaConfig.filas; row++) {
       const fila = String.fromCharCode(65 + row); // A, B, C, etc.
@@ -96,9 +89,7 @@ const generateSeatsData = async (funcionId) => {
       },
       asientos: asientosGenerados
     };
-    
-    console.log(`✅ Matriz generada:`, resultado);
-    
+
     return resultado;
 
   } catch (error) {
@@ -149,9 +140,7 @@ const generateSeatsForFunction = async (req, res) => {
 const getSeatsForFunction = async (req, res) => {
   try {
     const { funcionId } = req.params;
-    
-    console.log(`📡 Obteniendo asientos de función: ${funcionId}`);
-    
+
     // Verificar si la función existe
     const funcionExists = await query(
       'SELECT id, sala, asientos_disponibles FROM funciones_cine WHERE id = $1 AND activo = true',
@@ -170,16 +159,11 @@ const getSeatsForFunction = async (req, res) => {
       'SELECT COUNT(*) as count FROM asientos WHERE funcion_id = $1',
       [funcionId]
     );
-    
-    console.log(`🪑 Asientos existentes: ${existingSeats.rows[0].count}`);
-    
+
     if (parseInt(existingSeats.rows[0].count) === 0) {
-      console.log('🪑 No hay asientos, generando automáticamente...');
-      
       try {
         // 🔧 USAR LA FUNCIÓN PURA QUE AHORA SÍ EXISTE
         await generateSeatsData(funcionId);
-        console.log('✅ Asientos generados automáticamente');
       } catch (error) {
         console.error('❌ Error generando asientos automáticamente:', error);
         return res.status(500).json({
@@ -206,9 +190,7 @@ const getSeatsForFunction = async (req, res) => {
     `;
     
     const result = await query(sql, [funcionId]);
-    
-    console.log(`✅ ${result.rows.length} asientos encontrados`);
-    
+
     res.json({
       success: true,
       data: result.rows,
@@ -236,9 +218,7 @@ const reserveSeats = async (req, res) => {
         error: 'Se requiere un array de IDs de asientos'
       });
     }
-    
-    console.log(`📡 Reservando ${seatIds.length} asientos en función ${funcionId}`);
-    
+
     // Verificar que todos los asientos existen y están disponibles
     const checkSql = `
       SELECT id, fila, numero, esta_ocupado, esta_deshabilitado
@@ -276,9 +256,7 @@ const reserveSeats = async (req, res) => {
     
     // Calcular total
     const totalPrecio = result.rows.reduce((sum, seat) => sum + parseFloat(seat.precio), 0);
-    
-    console.log(`✅ ${result.rows.length} asientos reservados`);
-    
+
     res.json({
       success: true,
       message: `${result.rows.length} asientos reservados exitosamente`,
@@ -303,9 +281,7 @@ const releaseSeats = async (req, res) => {
   try {
     const { funcionId } = req.params;
     const { seatIds } = req.body;
-    
-    console.log(`📡 Liberando ${seatIds.length} asientos en función ${funcionId}`);
-    
+
     const updateSql = `
       UPDATE asientos 
       SET esta_ocupado = false 
@@ -314,9 +290,7 @@ const releaseSeats = async (req, res) => {
     `;
     
     const result = await query(updateSql, [seatIds, funcionId]);
-    
-    console.log(`✅ ${result.rows.length} asientos liberados`);
-    
+
     res.json({
       success: true,
       message: `${result.rows.length} asientos liberados`,
@@ -407,16 +381,7 @@ function getSalaConfiguration(nombreSala, totalAsientos) {
   // Ajustar filas VIP según el número total de filas
   const letrasFilas = Array.from({ length: mejorConfig.filas }, (_, i) => String.fromCharCode(65 + i));
   const filasVip = letrasFilas.slice(-Math.min(3, Math.ceil(mejorConfig.filas / 3)));
-  
-  console.log(`🎭 Configuración calculada para ${nombreSala}:`, {
-    filas: mejorConfig.filas,
-    asientosPorFila: mejorConfig.asientosPorFila,
-    totalMatriz: mejorConfig.totalMatriz,
-    asientosDisponibles: totalAsientos,
-    asientosDeshabilitados: mejorConfig.totalMatriz - totalAsientos,
-    filasVip
-  });
-  
+
   return {
     filas: mejorConfig.filas,
     asientosPorFila: mejorConfig.asientosPorFila,

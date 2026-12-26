@@ -117,11 +117,6 @@ export class CheckoutComponent implements OnInit {
     this.userPoints = data.points.available;
     this.pointsToEarn = data.points.toEarn;
 
-    console.log('✅ Checkout inicializado:', {
-      total: this.total,
-      puntos: this.userPoints,
-      puntosAGanar: this.pointsToEarn
-    });
   }
 
   private fallbackToLocalCalculation(): void {
@@ -197,7 +192,6 @@ export class CheckoutComponent implements OnInit {
     }
   });
 }
-
 
   quitarPuntos(): void {
     this.usandoPuntos = false;
@@ -337,8 +331,7 @@ getPointsValueText(): string {
           }
         } else {
           this.procesandoPago = false;
-          this.toastService.showError('Algunos items ya no están disponibles');
-          console.log('Items no disponibles:', validation.errors);
+          this.toastService.showError(validation.errors.join('. ') || 'Algunos items ya no están disponibles');
         }
       },
       error: (error) => {
@@ -353,7 +346,6 @@ getPointsValueText(): string {
   }
 
   procesarTarjeta(): void {
-    console.log('Procesando pago con tarjeta...');
     this.toastService.showInfo('Procesando pago con tarjeta...');
     
     setTimeout(() => {
@@ -362,8 +354,6 @@ getPointsValueText(): string {
   }
 
   procesarPayPal(): void {
-    console.log('🚀 Iniciando proceso PayPal...');
-    
     // Verificar si PayPal está disponible
     if (!this.paypalService.isPayPalAvailable()) {
       this.procesandoPago = false;
@@ -384,7 +374,6 @@ getPointsValueText(): string {
     // Llamar directamente al servicio de PayPal
     this.paypalService.simulatePayPalRedirect(paypalOrderData)
       .then((result: PayPalResult) => {
-        console.log('✅ PayPal completado:', result);
         this.toastService.showSuccess('Pago con PayPal exitoso!');
         
         // Finalizar pago con los datos de PayPal
@@ -396,7 +385,6 @@ getPointsValueText(): string {
         });
       })
       .catch((error) => {
-        console.error('❌ Error en PayPal:', error);
         this.procesandoPago = false;
         
         if (error.error?.includes('popup')) {
@@ -448,9 +436,6 @@ getPointsValueText(): string {
       };
     }
 
-    // 🔧 DEBUG: Log para verificar datos que se envían
-    console.log('📦 Datos finales enviados al backend:', JSON.stringify(paymentData, null, 2));
-
     this.orderService.processPayment(paymentData).subscribe({
       next: (response) => {
         if (response.success) {
@@ -487,11 +472,6 @@ getPointsValueText(): string {
             'Content-Type': 'application/json'
           }
         }).subscribe({
-          next: (response: any) => {
-            if (response.success) {
-              console.log(`✅ Historial guardado: ${item.pelicula!.titulo} - comprada`);
-            }
-          },
           error: (error) => {
             console.error(`❌ Error guardando historial para ${item.pelicula!.titulo}:`, error);
           }
@@ -531,6 +511,9 @@ getPointsValueText(): string {
   }
 
   private enviarEmail(paymentResponse: any, paypalData?: any): void {
+    // Sin claves de EmailJS no se envía ni se anuncia ningún correo
+    if (!this.emailService.isConfigured()) return;
+
     this.toastService.showInfo('Enviando confirmación por email...');
 
     const orderData = {
@@ -551,11 +534,6 @@ getPointsValueText(): string {
         paypalStatus: paypalData.paymentStatus
       })
     };
-
-    if (!this.emailService.isConfigured()) {
-      this.toastService.showSuccess(`Compra exitosa. Orden: ${paymentResponse.orderId}`);
-      return;
-    }
 
     this.emailService.sendTicketEmail(orderData, this.cartItems)
       .then((success) => {
@@ -578,10 +556,7 @@ getPointsValueText(): string {
   // ==================== 🔧 NUEVO MÉTODO: FORMATEAR ASIENTOS ====================
   
   private formatSeatsForAPI(asientos: any): string[] {
-    console.log('🔍 Formateando asientos para API:', asientos);
-    
     if (!asientos) {
-      console.log('✅ No hay asientos, retornando array vacío');
       return [];
     }
     
@@ -596,7 +571,6 @@ getPointsValueText(): string {
         })
         .map(asiento => asiento.toString());
       
-      console.log('✅ Asientos válidos formateados:', validSeats);
       return validSeats;
     }
     
@@ -612,7 +586,6 @@ getPointsValueText(): string {
           return isValid;
         });
       
-      console.log('✅ Asientos desde string formateados:', seats);
       return seats;
     }
     

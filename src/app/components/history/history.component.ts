@@ -11,7 +11,6 @@ import { ToastService } from '../../services/toast.service';
   styleUrls: ['./history.component.css']
 })
 export class HistoryComponent implements OnInit {
-  
   currentUser: Usuario | null = null;
   historial: HistorialItem[] = [];
   loading: boolean = true;
@@ -73,7 +72,6 @@ export class HistoryComponent implements OnInit {
       this.hasMore = historial.length === this.itemsPorPagina;
       this.loading = false;
       
-      console.log('📡 Historial cargado del usuario actual:', historial.length, 'items');
     },
     error: (error) => {
       console.error('❌ Error al cargar historial:', error);
@@ -142,11 +140,6 @@ export class HistoryComponent implements OnInit {
           fechaVista: new Date().toISOString(),
           tipoAccion: 'vista'
         }).subscribe({
-          next: (success) => {
-            if (success) {
-              console.log('✅ Película agregada al historial');
-            }
-          },
           error: (error) => {
             console.error('❌ Error al agregar al historial:', error);
           }

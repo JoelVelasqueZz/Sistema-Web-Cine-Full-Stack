@@ -12,7 +12,6 @@ import { ToastService } from '../../services/toast.service';
   styleUrls: ['./favorites.component.css']
 })
 export class FavoritesComponent implements OnInit {
-  
   currentUser: Usuario | null = null;
   favoritas: PeliculaFavorita[] = [];
   loading: boolean = true;
@@ -53,7 +52,6 @@ export class FavoritesComponent implements OnInit {
       this.favoritas = favoritas;
       this.extraerGeneros();
       this.loading = false;
-      console.log('📡 Favoritas cargadas del usuario actual:', favoritas.length);
     },
     error: (error) => {
       console.error('❌ Error al cargar favoritas:', error);

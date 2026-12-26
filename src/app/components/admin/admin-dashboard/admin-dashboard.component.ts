@@ -9,8 +9,6 @@ import { SystemService, SystemMetrics, SystemAlert, AlertSummary, TriggerTestRes
 import { HttpClient } from '@angular/common/http';
 import { forkJoin } from 'rxjs';
 import { environment } from '../../../../environments/environment';
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
 
 @Component({
   selector: 'app-admin-dashboard',
@@ -19,7 +17,6 @@ import autoTable from 'jspdf-autotable';
   styleUrls: ['./admin-dashboard.component.css']
 })
 export class AdminDashboardComponent implements OnInit, OnDestroy {
-
   stats: AdminStats = {
     totalPeliculas: 0,
     totalUsuarios: 0,
@@ -79,7 +76,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   private initialLoadCompleted: boolean = false;
 
   constructor(
-    private adminService: AdminService,
+    public adminService: AdminService,
     private authService: AuthService,
     private toastService: ToastService,
     private router: Router,
@@ -94,7 +91,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       return;
     }
 
-    console.debug('🔄 Cargando dashboard administrativo con sistema de auditoría...');
     this.cargarEstadisticasConDiagnostico();
     this.cargarMetricasSistema();
 
@@ -128,11 +124,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     if (!silencioso) {
       this.loadingSystemMetrics = true;
     }
-    
-    if (!silencioso) {
-      console.log('📊 Cargando métricas del sistema de auditoría...');
-    }
-    
+
     forkJoin({
       metrics: this.systemService.getDashboardMetrics(),
       alerts: this.systemService.getSystemAlerts(1, 5, undefined, false),
@@ -144,22 +136,11 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         this.alertsSummary = summary;
         this.loadingSystemMetrics = false;
         
-        if (!silencioso) {
-          console.debug('✅ Sistema de auditoría cargado correctamente');
-          console.log('✅ Métricas del sistema cargadas:', {
-            ordenesHoy: metrics.ordenes_hoy,
-            ingresosHoy: metrics.ingresos_hoy,
-            alertasPendientes: metrics.alertas_pendientes
-          });
-        }
       },
       error: (error) => {
         console.error('❌ Error cargando métricas del sistema:', error);
         this.loadingSystemMetrics = false;
         
-        if (!silencioso) {
-          console.debug('⚠️ Sistema de auditoría no disponible - usando datos básicos');
-        }
       }
     });
   }
@@ -168,16 +149,12 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.systemService.testTriggers().subscribe({
       next: (result) => {
         this.triggerTestResult = result;
-        if (result.success) {
-          console.log('✅ Sistema de triggers funcionando:', result);
-        } else {
+        if (!result.success) {
           console.warn('⚠️ Problemas con triggers:', result);
-          console.debug('⚠️ Algunos triggers del sistema no están funcionando correctamente');
         }
       },
       error: (error) => {
         console.error('❌ Error probando triggers:', error);
-        console.debug('❌ No se pudo verificar el sistema de triggers');
       }
     });
   }
@@ -220,7 +197,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       this.systemService.runSystemCleanup().subscribe({
         next: (result) => {
           this.runningCleanup = false;
-          console.log('✅ Limpieza completada:', result.resultado);
           
           setTimeout(() => {
             alert(`🧹 Limpieza del Sistema Completada:\n\n${result.resultado}`);
@@ -249,12 +225,10 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         ).join('\n\n');
         
         alert(`🚨 ALERTAS DEL SISTEMA (${response.data.length}):\n\n${alertsInfo}`);
-        console.log('📋 TODAS LAS ALERTAS:', response.data);
       },
       error: (error) => {
         console.error('❌ Error cargando alertas:', error);
         this.loadingAlerts = false;
-        console.debug('❌ Error al cargar alertas');
       }
     });
   }
@@ -262,9 +236,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   verLogDeAuditoria(): void {
     this.systemService.getRecentAuditActivity(20).subscribe({
       next: (auditLogs) => {
-        console.log('📋 LOGS DE AUDITORÍA RECIENTES:');
-        console.table(auditLogs);
-        
         const auditInfo = auditLogs.map(log => 
           `${log.fecha_accion}: ${log.accion} en ${log.tabla_afectada} por ${log.usuario_nombre || 'Sistema'}`
         ).join('\n');
@@ -274,8 +245,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         } else {
           alert('📋 No hay logs de auditoría recientes');
         }
-        
-        this.toastService.showInfo('Logs de auditoría mostrados en consola del navegador');
       },
       error: (error) => {
         console.error('❌ Error obteniendo logs:', error);
@@ -297,34 +266,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         console.error('❌ Error marcando alerta:', error);
       }
     });
-  }
-
-  crearAlertasDePrueba(): void {
-    const confirmTest = confirm(
-      '¿Crear alertas de prueba?\n\n' +
-      'Esto insertará algunas alertas de ejemplo en la base de datos para probar el sistema.'
-    );
-    
-    if (confirmTest) {
-      this.toastService.showInfo('Debes ejecutar el SQL en la base de datos para crear alertas de prueba');
-      
-      const sqlQuery = `
--- Ejecutar en PostgreSQL:
-INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
-('actividad_sospechosa', 'Usuario ha realizado 6 órdenes en 1 hora', 'alta'),
-('orden_grande', 'Orden de $299.50 detectada', 'media'),
-('sistema', 'Sistema funcionando correctamente', 'baja'),
-('seguridad', 'Intento de acceso no autorizado detectado', 'critica');
-      `;
-      
-      console.log('🧪 SQL PARA CREAR ALERTAS DE PRUEBA:');
-      console.log(sqlQuery);
-      
-      setTimeout(() => {
-        this.cargarMetricasSistema();
-        this.toastService.showInfo('Recargando métricas para ver nuevas alertas...');
-      }, 3000);
-    }
   }
 
   getSeverityClass(severidad: string): string {
@@ -361,11 +302,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
       this.errorCargaDatos = false;
       this.mensajeEstado = 'Conectando con la base de datos...';
     }
-    
-    if (!silencioso) {
-      console.log('📊 Iniciando carga de estadísticas con diagnóstico...');
-    }
-    
+
     this.adminService.getAdminStats().subscribe({
       next: (stats) => {
         this.stats = stats;
@@ -376,7 +313,6 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
         // 🆕 Marcar que la carga inicial está completa
         setTimeout(() => {
           this.initialLoadCompleted = true;
-          console.log('✅ Carga inicial completada - cache activado');
         }, 2000); // Dar tiempo para que se rendericen los datos
         
         if (stats.totalUsuarios > 0 || stats.totalPeliculas > 0) {
@@ -385,27 +321,13 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
           this.mensajeEstado = 'Datos cargados exitosamente';
           this.tipoError = '';
           
-          if (!silencioso) {
-            console.debug('✅ Dashboard cargado con datos disponibles');
-          }
         } else {
           this.datosRealesDisponibles = false;
           this.usoFallback = true;
           this.mensajeEstado = 'Dashboard cargado - Sin datos en el sistema';
           
-          if (!silencioso) {
-            console.debug('⚠️ Dashboard cargado pero sin datos en el sistema');
-          }
         }
         
-        if (!silencioso) {
-          console.log('✅ Estadísticas cargadas:', {
-            peliculas: this.stats.totalPeliculas,
-            usuarios: this.stats.totalUsuarios,
-            ventas: this.stats.totalVentas,
-            fuente: this.datosRealesDisponibles ? 'BD/Servicios' : 'Vacío'
-          });
-        }
       },
       error: (error) => {
         console.error('❌ Error al cargar estadísticas:', error);
@@ -417,7 +339,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
         if (error.status === 0) {
           this.tipoError = 'CONEXION';
           this.mensajeEstado = 'Error de conexión - Backend no disponible';
-          this.toastService.showError('Backend no disponible en localhost:3000');
+          this.toastService.showError('Backend no disponible en localhost:3100');
           this.mostrarSolucionesBackend();
         } else if (error.status === 404) {
           this.tipoError = 'RUTA';
@@ -436,9 +358,9 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
     setTimeout(() => {
       this.toastService.showInfo(`
         Soluciones posibles:
-        1. Verificar que el backend esté ejecutándose: cd backend && npm start
-        2. Comprobar que PostgreSQL esté activo
-        3. Revisar la URL de la API: http://localhost:3000
+        1. Verificar que el backend esté ejecutándose: npm run backend
+        2. Comprobar que PostgreSQL esté activo: npm run db:up
+        3. Revisar la URL de la API: http://localhost:3100
       `);
     }, 2000);
   }
@@ -449,9 +371,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
     
     // 🆕 SIEMPRE obtener datos frescos en la primera carga O si no hay cache
     if (!this.initialLoadCompleted || !this.barStatsCache) {
-      console.log('🔄 Obteniendo datos frescos del bar...');
       const freshData = this.fetchBarStatsFromService();
-      console.log('📊 Datos del bar obtenidos:', freshData);
       return freshData;
     }
     
@@ -467,10 +387,8 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
   // 🆕 Método auxiliar para obtener datos del bar
   private fetchBarStatsFromService(): any {
     const barStats = this.adminService.getBarStats();
-    console.log('🔍 AdminService.getBarStats() devolvió:', barStats);
     
     if (!barStats || barStats.totalProductos === 0) {
-      console.log('⚠️ No hay productos en el bar o respuesta vacía');
       this.barStatsCache = {
         totalProductos: 0,
         productosDisponibles: 0,
@@ -484,7 +402,6 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
         mensaje: 'No hay productos en el bar'
       };
     } else {
-      console.log('✅ Productos encontrados:', barStats.totalProductos);
       const productosPopulares = barStats.productosPopularesBar || [];
       
       this.barStatsCache = {
@@ -501,9 +418,11 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
       };
     }
 
-    this.lastBarStatsUpdate = Date.now();
-    console.log('💾 Cache del bar actualizado:', this.barStatsCache);
-    return this.barStatsCache;
+    // Sin productos puede ser que el servidor aún no responda: no se guarda para volver a preguntar
+    const datos = this.barStatsCache;
+    if (datos.datosReales) this.lastBarStatsUpdate = Date.now();
+    else this.barStatsCache = null;
+    return datos;
   }
 
   // 🔧 FIX: Método getActividadRecienteCombinada optimizado
@@ -512,9 +431,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
     
     // 🆕 SIEMPRE obtener datos frescos en la primera carga O si no hay cache
     if (!this.initialLoadCompleted || this.actividadCache.length === 0) {
-      console.log('🔄 Obteniendo actividad fresca...');
       const freshActivity = this.fetchActivityFromService();
-      console.log('📊 Actividad obtenida:', freshActivity.length, 'items');
       return freshActivity;
     }
     
@@ -554,9 +471,6 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
     this.lastActivityUpdate = Date.now();
     
     // Solo log una vez cuando se actualiza el cache Y es primera carga
-    if (!this.initialLoadCompleted) {
-      console.log('📊 Actividad reciente combinada:', this.actividadCache.length, 'items');
-    }
     
     return this.actividadCache;
   }
@@ -615,30 +529,6 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
     }));
   }
 
-  getTendenciasBar(): any {
-    const barStats = this.adminService.getBarStats();
-    const tendencias = barStats.tendenciasBar;
-    
-    if (!tendencias) {
-      return {
-        ventasUltimos7Dias: 0,
-        ingresoUltimos7Dias: 0,
-        ventasUltimos30Dias: 0,
-        ingresoUltimos30Dias: 0,
-        productoMasVendido: 'Sin datos',
-        categoriaMasPopular: 'Sin datos',
-        promedioVentaDiaria: 0,
-        promedioIngresoDiario: 0,
-        datosReales: false
-      };
-    }
-    
-    return {
-      ...tendencias,
-      datosReales: true
-    };
-  }
-
   irAGestionBar(): void {
     this.router.navigate(['/admin/bar']);
   }
@@ -654,6 +544,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
 
   // 🆕 Método para limpiar caches
   private clearCaches(): void {
+    this.adminService.invalidateCache();
     this.actividadCache = [];
     this.barStatsCache = null;
     this.lastActivityUpdate = 0;
@@ -715,20 +606,13 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
   }
 
   private mostrarInstruccionesBackend(): void {
-    console.log('🛠️ INSTRUCCIONES PARA SOLUCIONAR:');
-    console.log('1. Abrir terminal en la carpeta del backend');
-    console.log('2. Ejecutar: npm install');
-    console.log('3. Ejecutar: npm start');
-    console.log('4. Verificar que PostgreSQL esté ejecutándose');
-    console.log('5. Comprobar que el backend responda en http://localhost:3000');
-    
     setTimeout(() => {
       this.toastService.showInfo(`
         Para solucionar:
-        1. Abrir terminal en carpeta backend
-        2. Ejecutar: npm start
-        3. Verificar PostgreSQL activo
-        4. Comprobar http://localhost:3000
+        1. Abrir terminal en la carpeta del proyecto
+        2. Ejecutar: npm run backend
+        3. Verificar PostgreSQL: npm run db:up
+        4. Comprobar http://localhost:3100
       `);
     }, 1000);
   }
@@ -745,8 +629,6 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
     
     this.adminService.getDataStatus().subscribe({
       next: (status) => {
-        console.log('📊 Estado del sistema:', status);
-        
         const mensaje = `
           📊 Estado del Sistema:
           • Películas: ${status.totalPeliculas}
@@ -763,41 +645,6 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
         this.toastService.showError('Error al verificar estado del sistema');
       }
     });
-  }
-
-  mostrarInfoCompleta(): void {
-    const info = {
-      estado: {
-        datosReales: this.datosRealesDisponibles,
-        usoFallback: this.usoFallback,
-        errorCarga: this.errorCargaDatos,
-        tipoError: this.tipoError,
-        mensaje: this.mensajeEstado
-      },
-      estadisticas: {
-        peliculas: this.stats.totalPeliculas,
-        usuarios: this.stats.totalUsuarios,
-        ventas: this.stats.totalVentas,
-        ingresos: this.stats.ingresosMes
-      },
-      sistema: {
-        ordenesHoy: this.systemMetrics.ordenes_hoy,
-        ingresosHoy: this.systemMetrics.ingresos_hoy,
-        alertasPendientes: this.systemMetrics.alertas_pendientes
-      },
-      bar: this.getBarStats(),
-      ultimaActualizacion: this.ultimaActualizacion,
-      timestamp: new Date().toLocaleString('es-ES')
-    };
-    
-    console.log('=== INFORMACIÓN COMPLETA DEL SISTEMA ===');
-    console.table(info.estado);
-    console.table(info.estadisticas);
-    console.table(info.sistema);
-    console.log('Bar:', info.bar);
-    console.log('========================================');
-    
-    this.toastService.showSuccess('ℹInformación del sistema mostrada en consola del navegador');
   }
 
   // ==================== UTILIDADES DE FECHA Y FORMATO ====================
@@ -953,123 +800,4 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
     });
   }
 
-  // ==================== ACCIONES RÁPIDAS MEJORADAS ====================
-
-  viewSystemLogs(): void {
-    const logs = [
-      { fecha: new Date().toISOString(), nivel: 'INFO', mensaje: `Sistema iniciado - Estado: ${this.mensajeEstado}` },
-      { fecha: new Date().toISOString(), nivel: this.errorCargaDatos ? 'ERROR' : 'SUCCESS', mensaje: `Carga de datos: ${this.errorCargaDatos ? 'Fallida' : 'Exitosa'}` },
-      { fecha: new Date().toISOString(), nivel: 'INFO', mensaje: `Datos reales: ${this.datosRealesDisponibles ? 'Disponibles' : 'No disponibles'}` },
-      { fecha: new Date().toISOString(), nivel: 'INFO', mensaje: `Fallback activo: ${this.usoFallback ? 'Sí' : 'No'}` },
-      { fecha: new Date().toISOString(), nivel: 'INFO', mensaje: `Películas: ${this.stats.totalPeliculas}, Usuarios: ${this.stats.totalUsuarios}` },
-      { fecha: new Date().toISOString(), nivel: 'INFO', mensaje: `Alertas pendientes: ${this.systemMetrics.alertas_pendientes}` },
-      { fecha: new Date().toISOString(), nivel: 'INFO', mensaje: `Sistema de triggers: ${this.triggerTestResult?.success ? 'OK' : 'ERROR'}` }
-    ];
-    
-    console.log('=== LOGS DEL SISTEMA CON DIAGNÓSTICO Y AUDITORÍA ===');
-    console.table(logs);
-    console.log('=================================================');
-    
-    this.toastService.showInfo('Logs del sistema mostrados en consola del navegador');
-  }
-
-  systemBackup(): void {
-    const confirmBackup = confirm(
-      '¿Realizar backup del sistema en PDF?\n\n' +
-      `Estado actual:\n` +
-      `• Películas: ${this.stats.totalPeliculas}\n` +
-      `• Usuarios: ${this.stats.totalUsuarios}\n` +
-      `• Ventas: ${this.stats.totalVentas}\n` +
-      `• Productos Bar: ${this.getBarStats().totalProductos}\n` +
-      `• Alertas pendientes: ${this.systemMetrics.alertas_pendientes}\n` +
-      `• Fuente: ${this.datosRealesDisponibles ? 'Datos disponibles' : 'Sistema vacío'}`
-    );
-    
-    if (confirmBackup) {
-      this.toastService.showInfo('Generando backup del sistema en PDF...');
-      
-      setTimeout(() => {
-        try {
-          this.generateSystemBackupPDF();
-          this.toastService.showSuccess('Backup completado y descargado en PDF');
-        } catch (error) {
-          console.error('Error generando backup PDF:', error);
-          this.toastService.showError('Error al generar backup PDF');
-        }
-      }, 1000);
-    }
-  }
-
-  private generateSystemBackupPDF(): void {
-    const doc = new jsPDF();
-    const fechaBackup = new Date().toLocaleDateString('es-ES');
-    const horaBackup = new Date().toLocaleTimeString('es-ES');
-    
-    let yPosition = 20;
-    const pageWidth = doc.internal.pageSize.width;
-    const margin = 20;
-
-    // Header
-    doc.setFillColor(52, 73, 94);
-    doc.rect(0, 0, pageWidth, 50, 'F');
-    
-    doc.setFontSize(24);
-    doc.setTextColor(255, 255, 255);
-    doc.setFont('helvetica', 'bold');
-    doc.text('BACKUP DEL SISTEMA PARKYFILMS', pageWidth / 2, 25, { align: 'center' });
-    
-    doc.setFontSize(14);
-    doc.text('Copia de Seguridad Completa con Sistema de Auditoría', pageWidth / 2, 35, { align: 'center' });
-    
-    doc.setFontSize(12);
-    doc.text(`Generado el: ${fechaBackup} a las ${horaBackup}`, pageWidth / 2, 45, { align: 'center' });
-    
-    yPosition = 65;
-
-    // Información general
-    doc.setTextColor(0, 0, 0);
-    doc.setFontSize(16);
-    doc.setFont('helvetica', 'bold');
-    doc.text('INFORMACIÓN GENERAL DEL SISTEMA', margin, yPosition);
-    yPosition += 15;
-
-    const infoGeneral = [
-      ['Fecha del Backup', `${fechaBackup} ${horaBackup}`],
-      ['Versión del Sistema', '2.1.0 + Auditoría'],
-      ['Estado de Datos', this.datosRealesDisponibles ? 'Datos Reales Disponibles' : 'Datos Locales'],
-      ['Modo de Operación', this.usoFallback ? 'Modo Fallback' : 'Modo Normal'],
-      ['Estado de Conexión', this.errorCargaDatos ? 'Error de Conexión' : 'Conexión OK'],
-      ['Última Actualización', this.ultimaActualizacion || 'No disponible'],
-      ['Usuario Admin', this.authService.getCurrentUser()?.nombre || 'Administrador'],
-      ['Mensaje de Estado', this.mensajeEstado || 'Sistema normal'],
-      ['Alertas Pendientes', this.systemMetrics.alertas_pendientes.toString()],
-      ['Órdenes Hoy', this.systemMetrics.ordenes_hoy.toString()],
-      ['Ingresos Hoy', `${this.systemMetrics.ingresos_hoy.toFixed(2)}`],
-      ['Sistema de Triggers', this.triggerTestResult?.success ? 'Funcionando' : 'Con problemas']
-    ];
-
-    autoTable(doc, {
-      head: [['Parámetro', 'Valor']],
-      body: infoGeneral,
-      startY: yPosition,
-      theme: 'striped',
-      headStyles: { 
-        fillColor: [52, 73, 94],
-        textColor: [255, 255, 255],
-        fontSize: 12,
-        fontStyle: 'bold'
-      },
-      styles: { 
-        fontSize: 10,
-        cellPadding: { top: 4, right: 6, bottom: 4, left: 6 }
-      },
-      columnStyles: {
-        0: { cellWidth: 60, fontStyle: 'bold' },
-        1: { cellWidth: 110 }
-      }
-    });
-
-    const fileName = `backup-sistema-parkyfilms-auditoria-${new Date().toISOString().split('T')[0]}-${new Date().toTimeString().split(' ')[0].replace(/:/g, '')}.pdf`;
-    doc.save(fileName);
-  }
 }

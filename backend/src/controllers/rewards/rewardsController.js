@@ -15,9 +15,7 @@ class RewardsController {
   async getAllRewards(req, res) {
     try {
       const { categoria, limite } = req.query;
-      
-      console.log('🎁 Obteniendo todas las recompensas disponibles');
-      
+
       let rewards;
       if (categoria) {
         rewards = await Reward.getByCategory(categoria);
@@ -62,9 +60,7 @@ class RewardsController {
           error: 'ID de recompensa inválido'
         });
       }
-      
-      console.log(`🔍 Obteniendo recompensa ${rewardId}`);
-      
+
       const reward = await Reward.getById(rewardId);
       if (!reward) {
         return res.status(404).json({
@@ -106,8 +102,6 @@ class RewardsController {
    */
   async getCategories(req, res) {
     try {
-      console.log('📂 Obteniendo categorías de recompensas');
-      
       const categories = await Reward.getCategories();
       
       res.json(categories);
@@ -137,9 +131,7 @@ class RewardsController {
           error: 'ID de recompensa inválido'
         });
       }
-      
-      console.log(`🎁 Usuario ${userId} canjeando recompensa ${rewardId}`);
-      
+
       // Verificar si el usuario puede canjear
       const canRedeem = await Reward.canUserRedeem(userId, rewardId);
       if (!canRedeem.canRedeem) {
@@ -156,9 +148,7 @@ class RewardsController {
       
       // Crear el canje
       const redemption = await Redemption.create(userId, rewardId, reward.puntos_requeridos);
-      
-      console.log(`✅ Canje exitoso - Código: ${redemption.codigo_canje}`);
-      
+
       res.json({
         success: true,
         message: '¡Recompensa canjeada exitosamente!',
@@ -203,9 +193,7 @@ class RewardsController {
     try {
       const userId = req.user?.id;
       const { incluir_usados = 'true' } = req.query;
-      
-      console.log(`📋 Obteniendo canjes del usuario ${userId}`);
-      
+
       const includeUsed = incluir_usados.toLowerCase() === 'true';
       const redemptions = await Redemption.getUserRedemptions(userId, includeUsed);
       
@@ -254,9 +242,7 @@ class RewardsController {
           message: 'Código de canje requerido'
         });
       }
-      
-      console.log(`🔍 Validando código de canje: ${codigo}`);
-      
+
       const validation = await Redemption.validateCode(codigo.trim().toUpperCase());
       
       res.json({
@@ -286,9 +272,7 @@ class RewardsController {
           message: 'Código de canje requerido'
         });
       }
-      
-      console.log(`✅ Marcando código como usado: ${codigo}`);
-      
+
       const result = await Redemption.markAsUsed(codigo.trim().toUpperCase());
       
       res.json({
@@ -324,9 +308,7 @@ class RewardsController {
   async createReward(req, res) {
   try {
     const rewardData = req.body;
-    
-    console.log('📝 Datos recibidos del frontend:', rewardData);
-    
+
     // Validaciones básicas
     if (!rewardData.nombre || !rewardData.descripcion || !rewardData.categoria) {
       return res.status(400).json({
@@ -399,9 +381,6 @@ class RewardsController {
       processedData.stock = null;
     }
 
-    console.log('📝 Datos procesados para BD:', processedData);
-    console.log(`📝 Admin ${req.user.id} creando nueva recompensa: ${processedData.nombre}`);
-    
     const newReward = await Reward.create(processedData);
     
     // 🔧 CORRECCIÓN: Mapear imagen de vuelta a imagen_url para el frontend
@@ -440,9 +419,7 @@ class RewardsController {
         error: 'ID de recompensa inválido'
       });
     }
-    
-    console.log('📝 Datos de actualización recibidos:', rewardData);
-    
+
     // 🔧 CORRECCIÓN: Procesamiento similar al create
     const processedData = { ...rewardData };
 
@@ -492,9 +469,6 @@ class RewardsController {
       }
     }
 
-    console.log('📝 Datos procesados para actualización:', processedData);
-    console.log(`📝 Admin ${req.user.id} actualizando recompensa ${rewardId}`);
-    
     const updatedReward = await Reward.update(rewardId, processedData);
     
     if (!updatedReward) {
@@ -539,9 +513,7 @@ class RewardsController {
           error: 'ID de recompensa inválido'
         });
       }
-      
-      console.log(`🗑️ Admin ${req.user.id} eliminando recompensa ${rewardId}`);
-      
+
       const deletedReward = await Reward.delete(rewardId);
       
       if (!deletedReward) {
@@ -571,8 +543,6 @@ class RewardsController {
    */
   async getRewardsStats(req, res) {
     try {
-      console.log('📊 Obteniendo estadísticas de recompensas');
-      
       const [rewardsStats, redemptionsStats] = await Promise.all([
         Reward.getStats(),
         Redemption.getStats()
@@ -583,9 +553,7 @@ class RewardsController {
         totalRecompensas: rewardsStats.total_recompensas || 0,
         recompensasActivas: rewardsStats.recompensas_disponibles || 0,
         totalCanjes: redemptionsStats.total_canjes || 0,
-        puntosCanjeados: redemptionsStats.total_puntos_canjeados || 0,
-        categoriaPopular: 'Películas', // Placeholder
-        recompensaPopular: 'Entrada gratis' // Placeholder
+        puntosCanjeados: redemptionsStats.total_puntos_canjeados || 0
       };
       
       res.json({
@@ -608,9 +576,7 @@ class RewardsController {
   async getAllRedemptions(req, res) {
     try {
       const { page = 1, limit = 20, recompensa_id } = req.query;
-      
-      console.log('📋 Admin obteniendo todos los canjes');
-      
+
       let redemptions;
       if (recompensa_id) {
         redemptions = await Redemption.getByReward(parseInt(recompensa_id));

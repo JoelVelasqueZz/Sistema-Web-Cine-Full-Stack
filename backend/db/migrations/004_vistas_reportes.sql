@@ -1,12 +1,14 @@
 -- Corrige las vistas de reportes del panel. Idempotente.
 --
--- 1. vista_estadisticas_usuarios sumaba el total de cada orden una vez por cada favorita, visita y
---    referido del usuario (producto cartesiano de los JOIN), así que el gasto salía inflado.
+-- 1. vista_estadisticas_usuarios sumaba el total de cada orden una vez por cada favorita y
+--    visita del usuario (producto cartesiano de los JOIN), así que el gasto salía inflado.
 -- 2. vista_peliculas_populares contaba filas de la orden en lugar de entradas, y sumaba también
 --    las órdenes canceladas o reembolsadas.
 -- 3. vista_productos_bar_populares sumaba también las órdenes canceladas o reembolsadas.
 
-CREATE OR REPLACE VIEW public.vista_estadisticas_usuarios AS
+-- Se borra antes de crearla porque CREATE OR REPLACE no puede quitar columnas de una versión anterior
+DROP VIEW IF EXISTS public.vista_estadisticas_usuarios;
+CREATE VIEW public.vista_estadisticas_usuarios AS
 SELECT u.id,
     u.nombre,
     u.email,
@@ -15,8 +17,7 @@ SELECT u.id,
     (SELECT count(*) FROM public.favoritas f WHERE f.usuario_id = u.id) AS total_favoritas,
     (SELECT count(*) FROM public.historial h WHERE h.usuario_id = u.id) AS total_historial,
     COALESCE(o.compras, 0::bigint) AS total_compras,
-    COALESCE(o.gastado, 0::numeric) AS total_gastado,
-    (SELECT count(DISTINCT r.referido_id) FROM public.referidos r WHERE r.referidor_id = u.id) AS total_referidos
+    COALESCE(o.gastado, 0::numeric) AS total_gastado
 FROM public.usuarios u
 LEFT JOIN public.puntos_usuario pu ON pu.usuario_id = u.id
 LEFT JOIN (

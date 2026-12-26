@@ -223,12 +223,9 @@ const searchMovies = async (req, res) => {
     }
 
     const searchTerm = q.trim();
-    console.log('🔍 Buscando películas con término:', searchTerm);
 
     // Buscar en la base de datos
     const movies = await Movie.search(searchTerm);
-
-    console.log('✅ Películas encontradas:', movies.length);
 
     res.json({
       success: true,

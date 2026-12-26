@@ -59,16 +59,13 @@ export class LogsService {
   private apiUrl = `${environment.apiUrl}/logs`;
 
   constructor(private http: HttpClient) {
-    console.log('📋 LogsService conectado a API:', this.apiUrl);
   }
 
   // 🔧 MÉTODO CORREGIDO: Obtener headers con autenticación
   private getAuthHeaders(): HttpHeaders {
     // 🔧 FIX: Usar la misma clave que otros servicios
     const token = localStorage.getItem('auth_token');
-    
-    console.log('🔐 Token para logs:', token ? 'Token presente' : 'Token NO encontrado');
-    
+
     if (!token) {
       console.warn('⚠️ No hay token de autenticación para LogsService');
       return new HttpHeaders({
@@ -86,10 +83,7 @@ export class LogsService {
   getRecentActivity(limit: number = 50, offset: number = 0): Observable<any> {
     const headers = this.getAuthHeaders();
     const url = `${this.apiUrl}/activity?limit=${limit}&offset=${offset}`;
-    
-    console.log('📡 Solicitando actividad reciente desde:', url);
-    console.log('🔐 Headers enviados:', headers.get('Authorization') ? 'Authorization presente' : 'Sin Authorization');
-    
+
     return this.http.get(url, { headers });
   }
 
@@ -97,9 +91,7 @@ export class LogsService {
   getOrderLogs(limit: number = 20): Observable<any> {
     const headers = this.getAuthHeaders();
     const url = `${this.apiUrl}/orders?limit=${limit}`;
-    
-    console.log('📡 Solicitando logs de órdenes desde:', url);
-    
+
     return this.http.get(url, { headers });
   }
 
@@ -107,9 +99,7 @@ export class LogsService {
   getUserLogs(limit: number = 20): Observable<any> {
     const headers = this.getAuthHeaders();
     const url = `${this.apiUrl}/users?limit=${limit}`;
-    
-    console.log('📡 Solicitando logs de usuarios desde:', url);
-    
+
     return this.http.get(url, { headers });
   }
 
@@ -117,9 +107,7 @@ export class LogsService {
   getErrorLogs(): Observable<any> {
     const headers = this.getAuthHeaders();
     const url = `${this.apiUrl}/errors`;
-    
-    console.log('📡 Solicitando logs de errores desde:', url);
-    
+
     return this.http.get(url, { headers });
   }
 
@@ -127,9 +115,7 @@ export class LogsService {
   getSystemStats(): Observable<any> {
     const headers = this.getAuthHeaders();
     const url = `${this.apiUrl}/stats`;
-    
-    console.log('📡 Solicitando estadísticas del sistema desde:', url);
-    
+
     return this.http.get(url, { headers });
   }
 

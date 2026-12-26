@@ -19,10 +19,7 @@ const {
 } = require('../controllers/auth/passwordResetController');
 
 // 🆕 IMPORTAR CONTROLADOR DE OAUTH
-const {
-  handleOAuthSuccess,
-  handleOAuthError
-} = require('../controllers/auth/oauthController');
+const { handleOAuthSuccess } = require('../controllers/auth/oauthController');
 
 // ==================== RUTAS PÚBLICAS ====================
 
@@ -55,34 +52,6 @@ router.get('/google',
 // GET /api/auth/google/callback - Callback de Google
 router.get('/google/callback',
   passport.authenticate('google', { failureRedirect: '/login' }),
-  handleOAuthSuccess
-);
-
-// 🔗 FACEBOOK OAUTH
-// GET /api/auth/facebook - Iniciar autenticación con Facebook
-router.get('/facebook',
-  passport.authenticate('facebook', { 
-    scope: ['email'] 
-  })
-);
-
-// GET /api/auth/facebook/callback - Callback de Facebook
-router.get('/facebook/callback',
-  passport.authenticate('facebook', { failureRedirect: '/login' }),
-  handleOAuthSuccess
-);
-
-// 🔗 GITHUB OAUTH
-// GET /api/auth/github - Iniciar autenticación con GitHub
-router.get('/github',
-  passport.authenticate('github', { 
-    scope: ['user:email'] 
-  })
-);
-
-// GET /api/auth/github/callback - Callback de GitHub
-router.get('/github/callback',
-  passport.authenticate('github', { failureRedirect: '/login' }),
   handleOAuthSuccess
 );
 

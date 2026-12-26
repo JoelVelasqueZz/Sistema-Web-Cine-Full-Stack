@@ -14,7 +14,6 @@ import { TarifasService } from '../../services/tarifas.service';
   styleUrls: ['./profile.component.css']
 })
 export class ProfileComponent implements OnInit {
-  
   currentUser: Usuario | null = null;
   userStats: UserStats | null = null;
   pointsStats: PointsStats | null = null;
@@ -39,11 +38,8 @@ export class ProfileComponent implements OnInit {
   loading: boolean = false;
   showAvatarOptions: boolean = false;
   
-  // 🆕 NUEVAS PROPIEDADES PARA PUNTOS Y REFERIDOS
+  // 🆕 NUEVAS PROPIEDADES PARA PUNTOS
   userPoints: number = 0;
-  referralCode: string = '';
-  showReferralCode: boolean = false;
-  copyingCode: boolean = false;
   
   // Opciones de avatares predefinidos
   private static readonly COLORES_AVATAR = ['4CAF50', '2196F3', 'FF9800', '9C27B0', 'F44336', '00BCD4'];
@@ -78,7 +74,6 @@ export class ProfileComponent implements OnInit {
       this.userService.getUserStats(this.currentUser.id).subscribe({
         next: (stats) => {
           this.userStats = stats;
-          console.log('📊 Estadísticas de usuario cargadas:', stats);
         },
         error: (error) => {
           console.error('❌ Error al cargar estadísticas de usuario:', error);
@@ -99,22 +94,9 @@ export class ProfileComponent implements OnInit {
             totalGanados: response.totalGanados,
             totalUsados: response.totalUsados,
             valorEnDolares: response.puntosActuales / 1, // 1 punto = $1
-            ultimaActividad: new Date().toISOString(),
-            totalReferidos: 0 // 🆕 AGREGAR ESTA LÍNEA (por ahora en 0)
+            ultimaActividad: new Date().toISOString()
           };
           this.userPoints = response.puntosActuales;
-
-          // 🆕 CARGAR REFERIDOS SEPARADAMENTE
-          this.pointsService.getUserReferrals().subscribe({
-            next: (referrals) => {
-              if (this.pointsStats) {
-                this.pointsStats.totalReferidos = referrals.length;
-              }
-            },
-            error: (error) => {
-              console.error('❌ Error cargando referidos:', error);
-            }
-          });
         },
         error: (error) => {
           console.error('❌ Error cargando puntos:', error);
@@ -124,30 +106,13 @@ export class ProfileComponent implements OnInit {
             totalGanados: 0,
             totalUsados: 0,
             valorEnDolares: 0,
-            ultimaActividad: null,
-            totalReferidos: 0 // 🆕 AGREGAR ESTA LÍNEA
+            ultimaActividad: null
           };
-        }
-      });
-
-      // 🔧 CORREGIDO: Obtener código de referido
-      this.pointsService.getReferralCode().subscribe({
-        next: (code) => {
-          this.referralCode = code;
-        },
-        error: (error) => {
-          console.error('❌ Error obteniendo código de referido:', error);
-          this.referralCode = '';
         }
       });
 
       // 🔧 CORREGIDO: Dar puntos de bienvenida
       this.pointsService.giveWelcomePoints().subscribe({
-        next: (success) => {
-          if (success) {
-            console.log('✅ Puntos de bienvenida otorgados');
-          }
-        },
         error: (error) => {
           console.error('❌ Error con puntos de bienvenida:', error);
         }
@@ -166,7 +131,6 @@ export class ProfileComponent implements OnInit {
         if (response.success && response.data) {
           this.userComments = response.data.comentarios || [];
           this.userCommentsTotalPages = response.data.pagination?.totalPages || 1;
-          console.log('✅ Comentarios del usuario con reacciones cargados:', this.userComments.length);
         }
         this.loadingUserComments = false;
       },
@@ -281,7 +245,6 @@ getCommentStatusText(estado: string): string {
   };
   return statusMap[estado] || estado;
 }
-
 
   // 🆕 MÉTODO SIMPLE PARA OBTENER EL CONTEO CORRECTO DE FAVORITAS
   getFavoritesCount(): number {
@@ -415,76 +378,7 @@ getCommentStatusText(estado: string): string {
     }
   }
 
-  // 🆕 NUEVOS MÉTODOS PARA SISTEMA DE PUNTOS Y REFERIDOS
-
-  /**
-   * Mostrar/ocultar código de referido
-   */
-  toggleReferralCode(): void {
-    this.showReferralCode = !this.showReferralCode;
-  }
-
-  /**
-   * Copiar código de referido al portapapeles
-   */
-  copyReferralCode(): void {
-    this.copyingCode = true;
-    
-    navigator.clipboard.writeText(this.referralCode).then(() => {
-      this.toastService.showSuccess('¡Código copiado al portapapeles!');
-      this.copyingCode = false;
-    }).catch(() => {
-      // Fallback para navegadores que no soportan clipboard API
-      const textArea = document.createElement('textarea');
-      textArea.value = this.referralCode;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
-      
-      this.toastService.showSuccess('¡Código copiado al portapapeles!');
-      this.copyingCode = false;
-    });
-  }
-
-  /**
-   * Compartir código de referido
-   */
-  shareReferralCode(): void {
-    const shareText = `¡Únete a Parky Films con mi código de referido y obtén puntos gratis! 🎬🍿\n\nCódigo: ${this.referralCode}\n\n¡Disfruta del mejor cine!`;
-    
-    if (navigator.share) {
-      navigator.share({
-        title: 'Código de Referido - Parky Films',
-        text: shareText,
-        url: window.location.origin
-      }).then(() => {
-        this.toastService.showSuccess('Código compartido exitosamente');
-      }).catch(() => {
-        this.fallbackShare(shareText);
-      });
-    } else {
-      this.fallbackShare(shareText);
-    }
-  }
-
-  /**
-   * Fallback para compartir en navegadores sin Web Share API
-   */
-  private fallbackShare(text: string): void {
-    navigator.clipboard.writeText(text).then(() => {
-      this.toastService.showSuccess('Mensaje de referido copiado al portapapeles');
-    }).catch(() => {
-      const textArea = document.createElement('textarea');
-      textArea.value = text;
-      document.body.appendChild(textArea);
-      textArea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textArea);
-      
-      this.toastService.showSuccess('Mensaje de referido copiado al portapapeles');
-    });
-  }
+  // 🆕 NUEVOS MÉTODOS PARA SISTEMA DE PUNTOS
 
   /**
    * 🔧 MÉTODO CORREGIDO: Obtener valor en dólares de los puntos
@@ -508,9 +402,7 @@ getCommentStatusText(estado: string): string {
     const t = this.tarifasService.tarifas;
     return {
       puntosPorDolar: t.puntos_por_dolar,
-      puntosBienvenida: t.puntos_bienvenida,
-      puntosReferido: t.puntos_referido,
-      puntosNuevoUsuario: t.puntos_nuevo_usuario
+      puntosBienvenida: t.puntos_bienvenida
     };
   }
 
@@ -575,7 +467,6 @@ getCommentStatusText(estado: string): string {
     const config = this.getPointsConfig();
     const message = `💰 ¿Cómo ganar puntos?\n\n` +
                    `🎬 Por cada dólar que gastes: ${config.puntosPorDolar} punto\n` +
-                   `👥 Por cada amigo que refiera: ${config.puntosReferido} puntos\n` +
                    `🎁 Puntos de bienvenida: ${config.puntosBienvenida} puntos\n\n` +
                    `¡Compra entradas y productos del bar para acumular puntos!`;
     

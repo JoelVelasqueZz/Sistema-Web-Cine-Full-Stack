@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { appTestingModule } from '../../../testing/test-providers';
 import { HistoryComponent } from './history.component';
 
 describe('HistoryComponent', () => {
@@ -7,9 +8,7 @@ describe('HistoryComponent', () => {
   let fixture: ComponentFixture<HistoryComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [HistoryComponent]
-    })
+    await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
     fixture = TestBed.createComponent(HistoryComponent);

@@ -94,8 +94,6 @@ export class CommentService {
       });
     }
 
-    console.log('🔑 Enviando comentario con token:', token.substring(0, 20) + '...');
-    
     return new HttpHeaders({
       'Authorization': `Bearer ${token}`,
       'Content-Type': 'application/json'
@@ -109,13 +107,7 @@ export class CommentService {
    */
   create(commentData: CreateCommentData): Observable<ApiResponse<Comment>> {
     const headers = this.getAuthHeaders();
-    
-    console.log('📝 Enviando comentario:', {
-      tipo: commentData.tipo,
-      titulo: commentData.titulo?.substring(0, 30),
-      hasToken: headers.has('Authorization')
-    });
-    
+
     return this.http.post<ApiResponse<Comment>>(`${this.apiUrl}`, commentData, { headers });
   }
 
@@ -197,13 +189,7 @@ export class CommentService {
    */
   createReply(commentId: number, replyData: CreateReplyData): Observable<ApiResponse<CommentReply>> {
     const headers = this.getAuthHeaders();
-    
-    console.log('💬 Enviando respuesta:', {
-      commentId,
-      contenido: replyData.contenido?.substring(0, 30),
-      hasToken: headers.has('Authorization')
-    });
-    
+
     return this.http.post<ApiResponse<CommentReply>>(
       `${this.apiUrl}/${commentId}/replies`, 
       replyData, 
@@ -415,12 +401,4 @@ export class CommentService {
     });
   }
 
-  // 🔥 MÉTODO PARA DEBUGGING
-  debugAuth(): void {
-    console.log('🔍 DEBUG CommentService:', {
-      hasToken: !!localStorage.getItem('auth_token'),
-      isAuthenticated: localStorage.getItem('is_authenticated'),
-      currentUser: localStorage.getItem('current_user') ? 'Present' : 'Missing'
-    });
-  }
 }

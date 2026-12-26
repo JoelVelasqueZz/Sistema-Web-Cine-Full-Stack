@@ -1,35 +1,17 @@
 import { TestBed } from '@angular/core/testing';
-import { RouterModule } from '@angular/router';
+
+import { appTestingModule } from '../testing/test-providers';
 import { AppComponent } from './app.component';
 
 describe('AppComponent', () => {
-  beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      imports: [
-        RouterModule.forRoot([])
-      ],
-      declarations: [
-        AppComponent
-      ],
-    }).compileComponents();
-  });
-
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it(`should have as title 'ProyectoCine'`, () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    expect(app.title).toEqual('ProyectoCine');
-  });
-
-  it('should render title', () => {
+  it('muestra el menú, el contenido, los avisos y el pie', async () => {
+    await TestBed.configureTestingModule(appTestingModule).compileComponents();
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('h1')?.textContent).toContain('Hello, ProyectoCine');
+
+    const page = fixture.nativeElement as HTMLElement;
+    for (const selector of ['app-navbar', 'router-outlet', 'app-toast', 'app-footer']) {
+      expect(page.querySelector(selector)).withContext(selector).not.toBeNull();
+    }
   });
 });

@@ -66,7 +66,6 @@ export interface TriggerTestResult {
   providedIn: 'root'
 })
 export class SystemService {
-
   private readonly API_URL = environment.apiUrl;
 
   constructor(
@@ -74,7 +73,6 @@ export class SystemService {
     private authService: AuthService,
     private toastService: ToastService
   ) { 
-    console.log('🔧 SystemService inicializado para auditoría y alertas');
   }
 
   // ==================== MÉTRICAS DEL SISTEMA ====================
@@ -83,14 +81,11 @@ export class SystemService {
    * Obtener métricas del dashboard del sistema
    */
   getDashboardMetrics(): Observable<SystemMetrics> {
-    console.log('📊 Obteniendo métricas del sistema...');
-    
     const headers = this.getAuthHeaders();
     
     return this.http.get<any>(`${this.API_URL}/admin/system/metrics`, { headers }).pipe(
       map(response => {
         if (response.success) {
-          console.log('✅ Métricas del sistema obtenidas:', response.data);
           return response.data;
         }
         throw new Error('Error obteniendo métricas');
@@ -113,8 +108,6 @@ export class SystemService {
    * Obtener alertas del sistema con paginación
    */
   getSystemAlerts(page: number = 1, limit: number = 20, severidad?: string, revisada?: boolean): Observable<{data: SystemAlert[], pagination: any}> {
-    console.log(`🚨 Obteniendo alertas del sistema (página ${page})`);
-    
     const headers = this.getAuthHeaders();
     let params: any = { page: page.toString(), limit: limit.toString() };
     
@@ -124,7 +117,6 @@ export class SystemService {
     return this.http.get<any>(`${this.API_URL}/admin/system/alerts`, { headers, params }).pipe(
       map(response => {
         if (response.success) {
-          console.log(`✅ ${response.data.length} alertas obtenidas`);
           return {
             data: response.data,
             pagination: response.pagination
@@ -147,15 +139,12 @@ export class SystemService {
    * Marcar alertas como revisadas
    */
   markAlertsAsReviewed(alertIds: number[]): Observable<{updatedCount: number}> {
-    console.log(`✅ Marcando ${alertIds.length} alertas como revisadas`);
-    
     const headers = this.getAuthHeaders();
     const body = { alertIds };
     
     return this.http.post<any>(`${this.API_URL}/admin/system/alerts/mark-reviewed`, body, { headers }).pipe(
       map(response => {
         if (response.success) {
-          console.log(`✅ ${response.data.updatedCount} alertas marcadas como revisadas`);
           this.toastService.showSuccess(response.message);
           return response.data;
         }
@@ -173,14 +162,11 @@ export class SystemService {
    * Obtener resumen de alertas por severidad
    */
   getAlertsSummary(): Observable<AlertSummary[]> {
-    console.log('📋 Obteniendo resumen de alertas...');
-    
     const headers = this.getAuthHeaders();
     
     return this.http.get<any>(`${this.API_URL}/admin/system/alerts/summary`, { headers }).pipe(
       map(response => {
         if (response.success) {
-          console.log('✅ Resumen de alertas obtenido');
           return response.data;
         }
         throw new Error('Error obteniendo resumen');
@@ -208,8 +194,6 @@ export class SystemService {
       fecha_hasta?: string;
     } = {}
   ): Observable<{data: AuditLogEntry[], pagination: any}> {
-    console.log(`🔍 Obteniendo log de auditoría (página ${page})`);
-    
     const headers = this.getAuthHeaders();
     let params: any = { 
       page: page.toString(), 
@@ -226,7 +210,6 @@ export class SystemService {
     return this.http.get<any>(`${this.API_URL}/admin/system/audit`, { headers, params }).pipe(
       map(response => {
         if (response.success) {
-          console.log(`✅ ${response.data.length} entradas de auditoría obtenidas`);
           return {
             data: response.data,
             pagination: response.pagination
@@ -251,14 +234,11 @@ export class SystemService {
    * Ejecutar limpieza del sistema
    */
   runSystemCleanup(): Observable<{resultado: string}> {
-    console.log('🧹 Ejecutando limpieza del sistema...');
-    
     const headers = this.getAuthHeaders();
     
     return this.http.post<any>(`${this.API_URL}/admin/system/cleanup`, {}, { headers }).pipe(
       map(response => {
         if (response.success) {
-          console.log('✅ Limpieza completada:', response.data.resultado);
           this.toastService.showSuccess('' + response.message);
           return response.data;
         }
@@ -278,14 +258,11 @@ export class SystemService {
    * Obtener estadísticas avanzadas del sistema
    */
   getSystemStats(): Observable<SystemStats> {
-    console.log('📈 Obteniendo estadísticas avanzadas del sistema...');
-    
     const headers = this.getAuthHeaders();
     
     return this.http.get<any>(`${this.API_URL}/admin/system/stats`, { headers }).pipe(
       map(response => {
         if (response.success) {
-          console.log('✅ Estadísticas avanzadas obtenidas');
           return response.data;
         }
         throw new Error('Error obteniendo estadísticas');
@@ -312,14 +289,11 @@ export class SystemService {
    * Probar que los triggers del sistema funcionan
    */
   testTriggers(): Observable<TriggerTestResult> {
-    console.log('🧪 Probando funcionamiento de triggers...');
-    
     const headers = this.getAuthHeaders();
     
     return this.http.get<any>(`${this.API_URL}/admin/system/test-triggers`, { headers }).pipe(
       map(response => {
         if (response.success) {
-          console.log('✅ Test de triggers completado:', response.data);
           return response;
         }
         throw new Error('Error probando triggers');
@@ -348,8 +322,6 @@ export class SystemService {
    * Verificar estado del sistema de auditoría
    */
   checkSystemStatus(): Observable<{status: string, issues: string[]}> {
-    console.log('🔍 Verificando estado del sistema...');
-    
     return this.testTriggers().pipe(
       map(result => {
         const issues: string[] = [];

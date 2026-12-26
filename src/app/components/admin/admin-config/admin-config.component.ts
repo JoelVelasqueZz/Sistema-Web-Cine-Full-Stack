@@ -31,8 +31,7 @@ export interface AjusteMeta {
 export const GRUPOS = [
   { id: 'precios', titulo: 'Precios e impuestos', texto: 'Se aplican a todo lo que se cobra: carrito, pago, asientos y funciones nuevas.', icono: 'fa-ticket' },
   { id: 'puntos', titulo: 'Puntos y recompensas', texto: 'Cuánto ganan los clientes y cuándo se les otorga.', icono: 'fa-star' },
-  { id: 'alertas', titulo: 'Alertas del Resumen', texto: 'Desde qué montos el sistema te avisa en el Resumen del panel.', icono: 'fa-bell' },
-  { id: 'otros', titulo: 'Otros ajustes', texto: '', icono: 'fa-sliders' }
+  { id: 'alertas', titulo: 'Alertas del Resumen', texto: 'Desde qué montos el sistema te avisa en el Resumen del panel.', icono: 'fa-bell' }
 ];
 
 export const META: { [clave: string]: AjusteMeta } = {
@@ -48,10 +47,6 @@ export const META: { [clave: string]: AjusteMeta } = {
     ayuda: 'Se otorgan al completar una compra. Para canjear, 100 puntos equivalen a US$1.' },
   puntos_bienvenida: { grupo: 'puntos', etiqueta: 'Puntos al crear la cuenta', unidad: 'pts', min: 0, max: 100000, paso: 1, defecto: '50',
     ayuda: 'Se dan una sola vez, cuando el cliente se registra.' },
-  puntos_referido: { grupo: 'puntos', etiqueta: 'Puntos para quien invita', unidad: 'pts', min: 0, max: 100000, paso: 1, defecto: '100',
-    ayuda: 'Los gana el cliente cuyo código de invitación usa un nuevo registro.' },
-  puntos_nuevo_usuario: { grupo: 'puntos', etiqueta: 'Puntos para quien usa un código', unidad: 'pts', min: 0, max: 100000, paso: 1, defecto: '25',
-    ayuda: 'Los gana la persona que se registra con un código de invitación.' },
   alerta_orden_monto: { grupo: 'alertas', etiqueta: 'Orden de alto valor', unidad: 'US$', min: 1, paso: 5, defecto: '100',
     ayuda: 'Una sola orden igual o mayor a este monto crea una alerta.' },
   alerta_cliente_monto: { grupo: 'alertas', etiqueta: 'Compras acumuladas de un cliente', unidad: 'US$', min: 1, paso: 5, defecto: '100',
@@ -147,7 +142,7 @@ export class AdminConfigComponent implements OnInit {
   }
 
   filasDeGrupo(grupo: string): ConfiguracionSistema[] {
-    return this.configuraciones.filter(c => (META[c.clave]?.grupo || 'otros') === grupo);
+    return this.configuraciones.filter(c => META[c.clave]?.grupo === grupo);
   }
 
   valorEditado(c: ConfiguracionSistema): string {

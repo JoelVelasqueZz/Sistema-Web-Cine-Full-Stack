@@ -122,7 +122,7 @@ function sentar(f, cuantos, vip) {
 
 (async () => {
   const pool = new Pool({
-    host: HOST, port: +(process.env.DB_PORT || 5433), user: process.env.DB_USER || 'postgres',
+    host: HOST, port: +(process.env.DB_PORT || 5442), user: process.env.DB_USER || 'postgres',
     password: process.env.DB_PASSWORD || undefined, database: process.env.DB_NAME || 'cine_local'
   });
   const c = await pool.connect();
@@ -135,7 +135,7 @@ function sentar(f, cuantos, vip) {
     const ajustes = Object.fromEntries((await q('SELECT clave, valor FROM configuracion_sistema')).map(r => [r.clave, +r.valor]));
     const pct = (k, def) => (Number.isFinite(ajustes[k]) ? ajustes[k] : def);
 
-    // Puntos que cada usuario tenía sin contar compras (bienvenida, referidos, carga inicial): se conservan
+    // Puntos que cada usuario tenía sin contar compras (bienvenida, carga inicial): se conservan
     const base = Object.fromEntries((await q(`
       SELECT pu.usuario_id id, GREATEST(pu.total_ganados - COALESCE((SELECT SUM(t.puntos) FROM transacciones_puntos t
         WHERE t.usuario_id = pu.usuario_id AND t.tipo = 'ganancia' AND t.concepto LIKE 'Compra -%'), 0), 0)::int n

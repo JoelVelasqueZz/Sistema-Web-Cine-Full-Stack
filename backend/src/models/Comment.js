@@ -216,16 +216,7 @@ class Comment {
         total_replies: parseInt(row.total_replies) || 0,
         user_reaction: row.user_reaction || null
     }));
-    
-    // 🔥 DEBUG MEJORADO
-    console.log('🔍 Query ejecutada para película:', pelicula_id);
-    console.log('📊 Comentarios procesados:', processedRows.length);
-    
-    processedRows.forEach(row => {
-        const totalReactions = row.total_likes + row.total_dislikes;
-        console.log(`Comentario ${row.id}: ${row.total_likes} likes + ${row.total_dislikes} dislikes = ${totalReactions} total, user: ${row.user_reaction}`);
-    });
-    
+
     return processedRows;
 }
 
@@ -348,12 +339,6 @@ class Comment {
         user_reaction: row.user_reaction || null
     }));
     
-    console.log('🔍 Sugerencias procesadas:', processedRows.length);
-    processedRows.forEach(row => {
-        const totalReactions = row.total_likes + row.total_dislikes;
-        console.log(`Sugerencia ${row.id}: ${row.total_likes} + ${row.total_dislikes} = ${totalReactions} total`);
-    });
-    
     return processedRows;
 }
 
@@ -370,8 +355,6 @@ class Comment {
 
     async getSimpleMovieStats(pelicula_id) {
         try {
-            console.log('📊 Obteniendo estadísticas simples para película:', pelicula_id);
-            
             const query = `
                 SELECT 
                     COUNT(*) as total_comentarios,
@@ -439,8 +422,6 @@ class Comment {
     // ==================== MÉTODOS DE REACCIONES ====================
 
     async addReaction(comentario_id, usuario_id, tipo) {
-    console.log(`🔄 Procesando reacción: comentario ${comentario_id}, usuario ${usuario_id}, tipo ${tipo}`);
-    
     // 🔥 VERIFICAR REACCIÓN EXISTENTE
     const checkQuery = `
         SELECT * FROM comentarios_reacciones 
@@ -460,7 +441,6 @@ class Comment {
                 RETURNING *
             `;
             const result = await db.query(deleteQuery, [comentario_id, usuario_id]);
-            console.log(`❌ Reacción eliminada: ${tipo}`);
             return { action: 'removed', reaction: result.rows[0] };
         } else {
             // 🔥 CAMBIAR TIPO DE REACCIÓN (like <-> dislike)
@@ -471,7 +451,6 @@ class Comment {
                 RETURNING *
             `;
             const result = await db.query(updateQuery, [tipo, comentario_id, usuario_id]);
-            console.log(`🔄 Reacción cambiada de ${currentReaction.tipo} a ${tipo}`);
             return { action: 'updated', reaction: result.rows[0] };
         }
     } else {
@@ -482,7 +461,6 @@ class Comment {
             RETURNING *
         `;
         const result = await db.query(insertQuery, [comentario_id, usuario_id, tipo]);
-        console.log(`✅ Nueva reacción creada: ${tipo}`);
         return { action: 'created', reaction: result.rows[0] };
     }
 }
@@ -506,7 +484,6 @@ class Comment {
         totalReactions: parseInt(stats.totalreactions) || 0
     };
     
-    console.log(`📊 Stats EXACTAS para comentario ${comentario_id}:`, finalStats);
     return finalStats;
 }
     async getUserReaction(comentario_id, usuario_id) {

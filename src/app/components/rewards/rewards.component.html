@@ -114,7 +114,7 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
       </div>
       <div class="modal-body">
-        <img class="modal-foto" [src]="getRewardImageUrl(selectedReward)" alt="" (error)="onRewardImageError($event, selectedReward)">
+        <img class="modal-foto" [src]="getRewardImageUrl(selectedReward)" alt="" (error)="onRewardImageError($event)">
         <p>{{ selectedReward.descripcion }}</p>
         <dl class="cuentas">
           <div><dt>Tienes</dt><dd>{{ userPoints | number }} puntos</dd></div>

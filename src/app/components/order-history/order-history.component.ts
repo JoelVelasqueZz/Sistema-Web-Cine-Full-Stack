@@ -12,7 +12,6 @@ import { ToastService } from '../../services/toast.service';
   styleUrls: ['./order-history.component.css']
 })
 export class OrderHistoryComponent implements OnInit, OnDestroy {
-
   orders: Order[] = [];
   stats: OrderStats | null = null;
   selectedOrder: OrderDetails | null = null;
@@ -97,7 +96,6 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
             this.loadingMore = false;
           }
           
-          console.log(`✅ ${orders.length} órdenes cargadas (página ${page})`);
         },
         error: (error) => {
           console.error('❌ Error cargando órdenes:', error);
@@ -118,7 +116,6 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
         next: (stats) => {
           this.stats = stats;
           this.loadingStats = false;
-          console.log('✅ Estadísticas de órdenes cargadas:', stats);
         },
         error: (error) => {
           console.error('❌ Error cargando estadísticas:', error);
@@ -154,7 +151,6 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
           this.loadingOrderDetails = false;
           
           if (orderDetails) {
-            console.log('✅ Detalles de orden cargados:', orderDetails);
             this.showOrderModal();
           } else {
             this.toastService.showError('No se pudieron cargar los detalles de la orden');
@@ -206,12 +202,6 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
         })
       );
     }
-  }
-
-  reorderItems(order: Order): void {
-    this.toastService.showInfo(
-      `Función de reordenar próximamente disponible para la orden #${order.id.substring(0, 8)}`
-    );
   }
 
   // ==================== MÉTODOS DE FILTRADO ====================
@@ -563,17 +553,5 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
   logOrdersState(): void {
     if (!this.authService.isAdmin()) return;
     
-    console.log('=== ORDER HISTORY COMPONENT STATE ===');
-    console.log('Total Orders:', this.orders.length);
-    console.log('Filtered Orders:', this.getFilteredOrders().length);
-    console.log('Current Page:', this.currentPage);
-    console.log('Has More Orders:', this.hasMoreOrders);
-    console.log('Stats:', this.stats);
-    console.log('Filters:', {
-      status: this.filterStatus,
-      payment: this.filterPaymentMethod,
-      dateRange: this.filterDateRange
-    });
-    console.log('======================================');
   }
 }

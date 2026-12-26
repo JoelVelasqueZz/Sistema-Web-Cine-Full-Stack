@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { appTestingModule } from '../../../testing/test-providers';
 import { MovieDetailComponent } from './movie-detail.component';
 
 describe('MovieDetailComponent', () => {
@@ -7,9 +8,7 @@ describe('MovieDetailComponent', () => {
   let fixture: ComponentFixture<MovieDetailComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [MovieDetailComponent]
-    })
+    await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
     fixture = TestBed.createComponent(MovieDetailComponent);

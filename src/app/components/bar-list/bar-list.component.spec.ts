@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { appTestingModule } from '../../../testing/test-providers';
 import { BarListComponent } from './bar-list.component';
 
 describe('BarListComponent', () => {
@@ -7,9 +8,7 @@ describe('BarListComponent', () => {
   let fixture: ComponentFixture<BarListComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [BarListComponent]
-    })
+    await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
     fixture = TestBed.createComponent(BarListComponent);

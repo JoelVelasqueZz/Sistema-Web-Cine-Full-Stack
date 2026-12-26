@@ -8,9 +8,7 @@ const getUserHistory = async (req, res) => {
   try {
     const userId = req.user.id;
     const { limit = 50, offset = 0, tipoAccion, fechaDesde, fechaHasta } = req.query;
-    
-    console.log(`📡 Obteniendo historial del usuario ID: ${userId}`);
-    
+
     // Construir WHERE clause dinámicamente
     let whereClause = 'h.usuario_id = $1 AND p.activo = true';
     let params = [userId];
@@ -71,9 +69,7 @@ const getUserHistory = async (req, res) => {
     
     const countResult = await query(countSql, params.slice(0, -2)); // Excluir LIMIT y OFFSET
     const total = parseInt(countResult.rows[0]?.total || 0);
-    
-    console.log(`✅ ${result.rows.length} items de historial encontrados (total: ${total})`);
-    
+
     res.json({
       success: true,
       data: result.rows.map(row => ({
@@ -127,8 +123,6 @@ const addToHistory = async (req, res) => {
       });
     }
 
-    console.log(`📡 Agregando al historial: usuario ${userId}, película ${peliculaId}, acción: ${tipoAccion}`);
-    
     // Verificar que la película existe
     const peliculaExists = await query(
       'SELECT id, titulo FROM peliculas WHERE id = $1 AND activo = true',
@@ -160,14 +154,11 @@ const addToHistory = async (req, res) => {
       
       // 🔧 CAMBIO: Solo bloquear primeros 30 segundos
       if (segundosPasados < 30) {
-        console.log(`⚠️ Anti-spam activado: ${segundosPasados} segundos desde la última actividad`);
         return res.status(409).json({
           success: false,
           error: 'Actividad registrada recientemente',
           waitTime: 30 - segundosPasados
         });
-      } else {
-        console.log(`✅ Permitiendo nueva actividad: ${segundosPasados} segundos desde la última`);
       }
     }
     
@@ -179,9 +170,7 @@ const addToHistory = async (req, res) => {
     `;
     
     const result = await query(insertSql, [userId, peliculaId, tipoAccion]);
-    
-    console.log(`✅ Item agregado al historial: ID ${result.rows[0].id} (${tipoAccion})`);
-    
+
     res.status(201).json({
       success: true,
       message: 'Actividad agregada al historial',
@@ -216,18 +205,14 @@ const addToHistory = async (req, res) => {
 const clearUserHistory = async (req, res) => {
   try {
     const userId = req.user.id;
-    
-    console.log(`📡 Limpiando historial del usuario ${userId}`);
-    
+
     const deleteSql = `
       DELETE FROM historial 
       WHERE usuario_id = $1
     `;
     
     const result = await query(deleteSql, [userId]);
-    
-    console.log(`✅ Historial limpiado del usuario ${userId}. Filas eliminadas: ${result.rowCount}`);
-    
+
     res.json({
       success: true,
       message: `Historial eliminado correctamente. ${result.rowCount} elementos eliminados`,
@@ -329,8 +314,6 @@ const getUserHistoryById = async (req, res) => {
       });
     }
 
-    console.log(`📡 [ADMIN] Obteniendo historial del usuario ID: ${userId}`);
-    
     const sql = `
       SELECT 
         h.id,
@@ -361,9 +344,7 @@ const getUserHistoryById = async (req, res) => {
     
     const countResult = await query(countSql, [userId]);
     const total = parseInt(countResult.rows[0]?.total || 0);
-    
-    console.log(`✅ [ADMIN] ${result.rows.length} items de historial encontrados para usuario ${userId}`);
-    
+
     res.json({
       success: true,
       data: result.rows.map(row => ({
@@ -402,18 +383,14 @@ const clearUserHistoryById = async (req, res) => {
         error: 'ID de usuario inválido'
       });
     }
-    
-    console.log(`📡 [ADMIN] Limpiando historial del usuario ${userId}`);
-    
+
     const deleteSql = `
       DELETE FROM historial 
       WHERE usuario_id = $1
     `;
     
     const result = await query(deleteSql, [userId]);
-    
-    console.log(`✅ [ADMIN] Historial limpiado del usuario ${userId}. Filas eliminadas: ${result.rowCount}`);
-    
+
     res.json({
       success: true,
       message: `Historial eliminado correctamente. ${result.rowCount} elementos eliminados`,
@@ -435,8 +412,6 @@ const clearUserHistoryById = async (req, res) => {
 // Obtener estadísticas generales de historial de todos los usuarios (solo admin)
 const getAllUsersHistoryStats = async (req, res) => {
   try {
-    console.log('📊 [ADMIN] Obteniendo estadísticas generales de historial...');
-    
     // Estadísticas generales
     const generalSql = `
       SELECT 

@@ -95,8 +95,6 @@ export class MovieListComponent implements OnInit {
 
     this.movieService.getPeliculas().subscribe({
       next: (peliculas) => {
-        console.log('✅ Películas cargadas:', peliculas.length);
-        
         this.peliculasOriginales = peliculas;
         this.peliculas = [...this.peliculasOriginales];
         this.peliculasFiltradas = [...this.peliculas];
@@ -148,7 +146,6 @@ export class MovieListComponent implements OnInit {
     });
   });
 }
-
 
   reintentarConexion(): void {
     this.toastService.showInfo('Reintentando conexión...');

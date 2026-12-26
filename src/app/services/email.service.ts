@@ -10,7 +10,6 @@ declare var emailjs: any;
   providedIn: 'root'
 })
 export class EmailService {
-
   // Claves de EmailJS: se definen en src/environments (vacías en el repositorio)
   private readonly SERVICE_ID = environment.emailjs.serviceId;
   private readonly TEMPLATE_ID = environment.emailjs.templateId;
@@ -28,8 +27,6 @@ export class EmailService {
       return false;
     }
     try {
-      console.log('📧 Enviando email real con EmailJS CDN...');
-      
       // Verificar que emailjs esté disponible
       if (typeof emailjs === 'undefined') {
         throw new Error('EmailJS no está cargado desde el CDN');
@@ -69,15 +66,12 @@ export class EmailService {
         total_bar_items: barItems.reduce((sum, item) => sum + item.cantidad, 0)
       };
 
-      console.log('📋 Datos a enviar:', templateParams);
-
-      const result = await emailjs.send(
+      await emailjs.send(
         this.SERVICE_ID,
         this.TEMPLATE_ID,
         templateParams
       );
 
-      console.log('✅ Email enviado exitosamente:', result);
       return true;
 
     } catch (error) {
@@ -194,13 +188,12 @@ export class EmailService {
         total_bar_items: 1
       };
 
-      const result = await emailjs.send(
+      await emailjs.send(
         this.SERVICE_ID,
         this.TEMPLATE_ID,
         testParams
       );
 
-      console.log('✅ Email de prueba enviado:', result);
       return true;
     } catch (error) {
       console.error('❌ Error en email de prueba:', error);

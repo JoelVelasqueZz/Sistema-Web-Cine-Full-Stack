@@ -100,9 +100,6 @@ export class AdminComingSoonComponent implements OnInit, OnDestroy {
       return;
     }
 
-    console.log('🧪 Probando conexión a API...');
-    this.movieService.testComingSoonConnection();
-
     this.cargarEstrenos();
     
     this.subscriptions.add(
@@ -128,7 +125,6 @@ export class AdminComingSoonComponent implements OnInit, OnDestroy {
     
     this.movieService.getProximosEstrenosHybrid().subscribe(
       estrenos => {
-        console.log('📡 Próximos estrenos cargados:', estrenos.length);
         this.estrenos = estrenos;
         
         this.aplicarFiltros();
@@ -562,7 +558,7 @@ export class AdminComingSoonComponent implements OnInit, OnDestroy {
 
   getPosterExamples() {
     return [
-      { url: 'assets/coming-soon/ejemplo.png', label: 'Assets', icon: 'fas fa-folder' },
+      { url: 'assets/movies/werwulf.jpg', label: 'Assets', icon: 'fas fa-folder' },
       { url: 'https://via.placeholder.com/300x450/28a745/ffffff?text=Próximo+Estreno', label: 'URL Externa', icon: 'fas fa-globe' }
     ];
   }

@@ -1,18 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { OauthCallbackComponent } from './oauth-callback.component';
+import { appTestingModule } from '../../../testing/test-providers';
+import { OAuthCallbackComponent } from './oauth-callback.component';
 
-describe('OauthCallbackComponent', () => {
-  let component: OauthCallbackComponent;
-  let fixture: ComponentFixture<OauthCallbackComponent>;
+describe('OAuthCallbackComponent', () => {
+  let component: OAuthCallbackComponent;
+  let fixture: ComponentFixture<OAuthCallbackComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [OauthCallbackComponent]
-    })
+    await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
-    fixture = TestBed.createComponent(OauthCallbackComponent);
+    fixture = TestBed.createComponent(OAuthCallbackComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

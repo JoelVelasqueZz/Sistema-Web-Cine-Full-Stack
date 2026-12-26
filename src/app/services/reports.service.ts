@@ -9,11 +9,9 @@ import { environment } from '../../environments/environment';
   providedIn: 'root'
 })
 export class ReportsService {
-
   private readonly API_URL = `${environment.apiUrl}/reports`;
 
   constructor(private http: HttpClient) {
-    console.log('📊 ReportsService conectado a:', this.API_URL);
   }
 
   // ==================== REPORTES INDIVIDUALES ====================
@@ -182,32 +180,6 @@ export class ReportsService {
         return of({
           success: false,
           error: error.message || 'Error al generar reporte ejecutivo',
-          data: null
-        });
-      })
-    );
-  }
-
-  /**
-   * Obtener estadísticas para dashboard (reemplaza AdminService.getAdminStats)
-   */
-  getDashboardStats(): Observable<ReportResponse<DashboardStats>> {
-    return this.http.get<any>(`${this.API_URL}/dashboard`).pipe(
-      map(response => {
-        if (response.success) {
-          return {
-            success: true,
-            data: response.data,
-            meta: response.meta
-          };
-        }
-        throw new Error(response.error || 'Error en estadísticas del dashboard');
-      }),
-      catchError(error => {
-        console.error('❌ Error en dashboard stats:', error);
-        return of({
-          success: false,
-          error: error.message || 'Error al cargar estadísticas del dashboard',
           data: null
         });
       })
@@ -428,7 +400,6 @@ export interface UsuariosReport {
     total_historial: number;
     total_compras: number;
     total_gastado: number;
-    total_referidos: number;
     categoria_cliente: string;
     dias_desde_registro: number;
   }>;
@@ -437,7 +408,6 @@ export interface UsuariosReport {
     totalCompras: number;
     totalGastado: number;
     totalPuntos: number;
-    totalReferidos: number;
     promedioGasto: number;
     promedioCompras: number;
   };
@@ -481,48 +451,3 @@ export interface ReporteEjecutivo {
   generadoEn: string;
 }
 
-export interface DashboardStats {
-  totalPeliculas: number;
-  totalUsuarios: number;
-  totalVentas: number;
-  ingresosMes: number;
-  usuariosActivos: number;
-  ticketPromedio: number;
-  peliculasPopulares: Array<{
-    titulo: string;
-    genero: string;
-    rating: number;
-    vistas: number;
-  }>;
-  generosMasPopulares: Array<{
-    genero: string;
-    cantidad: number;
-    porcentaje: number;
-  }>;
-  ventasRecientes: Array<{
-    usuario: string;
-    pelicula: string;
-    entradas: number;
-    total: number;
-    estado: string;
-    fecha: string;
-  }>;
-  actividadReciente: Array<{
-    tipo: string;
-    descripcion: string;
-    fecha: string;
-    icono: string;
-    color: string;
-  }>;
-  barStats: {
-    totalProductos: number;
-    totalVentas: number;
-    totalIngresos: number;
-    productosPopulares: Array<{
-      nombre: string;
-      categoria: string;
-      ventas: number;
-      ingresos: number;
-    }>;
-  };
-}
