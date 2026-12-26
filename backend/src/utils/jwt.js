@@ -1,7 +1,7 @@
 const jwt = require('jsonwebtoken');
 
-// Clave secreta para firmar tokens (en producción usar variable de entorno)
-const JWT_SECRET = process.env.JWT_SECRET || 'tu_clave_secreta_muy_segura_parkyfilms_2024';
+const { getSecret } = require('../config/secrets');
+
 const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || '2h';
 
 class JWTUtils {
@@ -15,7 +15,7 @@ class JWTUtils {
       role: user.role
     };
 
-    return jwt.sign(payload, JWT_SECRET, {
+    return jwt.sign(payload, getSecret('JWT_SECRET'), {
       expiresIn: JWT_EXPIRES_IN,
       issuer: 'parkyfilms-api',
       audience: 'parkyfilms-app'
@@ -25,7 +25,7 @@ class JWTUtils {
   // Verificar token
   static verifyToken(token) {
     try {
-      return jwt.verify(token, JWT_SECRET, {
+      return jwt.verify(token, getSecret('JWT_SECRET'), {
         issuer: 'parkyfilms-api',
         audience: 'parkyfilms-app'
       });

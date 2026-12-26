@@ -8,8 +8,8 @@ const pool = new Pool({
   // Fallback a variables individuales (para desarrollo local)
   ...(!process.env.DATABASE_URL && !process.env.DATABASE_PUBLIC_URL && {
     host: process.env.DB_HOST || 'localhost',
-    port: process.env.DB_PORT || 5432,
-    database: process.env.DB_NAME || 'parkyfilms',
+    port: process.env.DB_PORT || 5442,
+    database: process.env.DB_NAME || 'cine_local',
     user: process.env.DB_USER || 'postgres',
     password: process.env.DB_PASSWORD
   }),

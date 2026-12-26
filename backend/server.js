@@ -1,8 +1,19 @@
+// La configuración sale siempre de backend/.env.localdb y se carga antes que el resto
+require('dotenv').config({ path: require('path').join(__dirname, '.env.localdb') });
+
+const { checkSecrets, getSecret } = require('./src/config/secrets');
+
+try {
+  checkSecrets();
+} catch (error) {
+  console.error(error.message);
+  process.exit(1);
+}
+
 const express = require('express');
 const cors = require('cors');
 const session = require('express-session'); // 🆕 NUEVO PARA OAUTH
 const passport = require('passport'); // 🆕 NUEVO PARA OAUTH
-require('dotenv').config();
 
 // 🆕 IMPORTAR CONFIGURACIÓN DE PASSPORT
 require('./src/config/passport');
@@ -10,13 +21,12 @@ require('./src/config/passport');
 const { connectDB } = require('./src/config/database');
 const routes = require('./src/routes');
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3100;
 
 // ==================== CONFIGURACIÓN CORS PARA RAILWAY ====================
 // 🌐 Origins permitidos (dinámico según entorno)
 const allowedOrigins = [
   'http://localhost:4200',                                          // Angular dev local
-  'http://localhost:3000',                                          // Backup local
   'http://127.0.0.1:4200',                                          // IP local
   process.env.FRONTEND_URL,                                         // Frontend dinámico
   process.env.BACKEND_URL,                                          // Backend dinámico
@@ -84,7 +94,7 @@ app.use((req, res, next) => {
 
 // 🆕 CONFIGURACIÓN DE SESIONES PARA OAUTH
 app.use(session({
-  secret: process.env.SESSION_SECRET || process.env.JWT_SECRET || 'fallback-secret-key',
+  secret: getSecret('SESSION_SECRET'),
   resave: false,
   saveUninitialized: false,
   cookie: {

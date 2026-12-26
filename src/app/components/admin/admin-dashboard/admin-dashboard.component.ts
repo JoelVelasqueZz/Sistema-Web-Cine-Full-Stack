@@ -417,7 +417,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
         if (error.status === 0) {
           this.tipoError = 'CONEXION';
           this.mensajeEstado = 'Error de conexión - Backend no disponible';
-          this.toastService.showError('Backend no disponible en localhost:3000');
+          this.toastService.showError('Backend no disponible en localhost:3100');
           this.mostrarSolucionesBackend();
         } else if (error.status === 404) {
           this.tipoError = 'RUTA';
@@ -438,7 +438,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
         Soluciones posibles:
         1. Verificar que el backend esté ejecutándose: cd backend && npm start
         2. Comprobar que PostgreSQL esté activo
-        3. Revisar la URL de la API: http://localhost:3000
+        3. Revisar la URL de la API: http://localhost:3100
       `);
     }, 2000);
   }
@@ -720,7 +720,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
     console.log('2. Ejecutar: npm install');
     console.log('3. Ejecutar: npm start');
     console.log('4. Verificar que PostgreSQL esté ejecutándose');
-    console.log('5. Comprobar que el backend responda en http://localhost:3000');
+    console.log('5. Comprobar que el backend responda en http://localhost:3100');
     
     setTimeout(() => {
       this.toastService.showInfo(`
@@ -728,7 +728,7 @@ INSERT INTO alertas_sistema (tipo, mensaje, severidad) VALUES
         1. Abrir terminal en carpeta backend
         2. Ejecutar: npm start
         3. Verificar PostgreSQL activo
-        4. Comprobar http://localhost:3000
+        4. Comprobar http://localhost:3100
       `);
     }, 1000);
   }

@@ -4,11 +4,8 @@ const FacebookStrategy = require('passport-facebook').Strategy;
 const GitHubStrategy = require('passport-github2').Strategy;
 const User = require('../models/User');
 
-// 🔧 FORZAR HTTPS EN CALLBACKS PARA PRODUCCIÓN
 const getCallbackURL = (provider) => {
-  const baseUrl = process.env.NODE_ENV === 'production' 
-    ? process.env.BACKEND_URL // Ya incluye https://
-    : 'http://localhost:3000';
+  const baseUrl = process.env.BACKEND_URL || 'http://localhost:3100';
   
   return `${baseUrl}/api/auth/${provider}/callback`;
 };
@@ -17,7 +14,7 @@ const getCallbackURL = (provider) => {
 passport.use(new GoogleStrategy({
     clientID: process.env.GOOGLE_CLIENT_ID,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    callbackURL: getCallbackURL('google') // 🔧 USAR FUNCIÓN PARA FORZAR HTTPS
+    callbackURL: getCallbackURL('google')
   },
   async (accessToken, refreshToken, profile, done) => {
     try {
@@ -62,7 +59,7 @@ passport.use(new GoogleStrategy({
 passport.use(new FacebookStrategy({
     clientID: process.env.FACEBOOK_CLIENT_ID,
     clientSecret: process.env.FACEBOOK_CLIENT_SECRET,
-    callbackURL: getCallbackURL('facebook'), // 🔧 USAR FUNCIÓN PARA FORZAR HTTPS
+    callbackURL: getCallbackURL('facebook'),
     profileFields: ['id', 'displayName', 'emails', 'photos']
   },
   async (accessToken, refreshToken, profile, done) => {
@@ -110,7 +107,7 @@ passport.use(new FacebookStrategy({
 passport.use(new GitHubStrategy({
     clientID: process.env.GITHUB_CLIENT_ID,
     clientSecret: process.env.GITHUB_CLIENT_SECRET,
-    callbackURL: getCallbackURL('github') // 🔧 USAR FUNCIÓN PARA FORZAR HTTPS
+    callbackURL: getCallbackURL('github')
   },
   async (accessToken, refreshToken, profile, done) => {
     try {

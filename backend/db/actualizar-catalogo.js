@@ -122,7 +122,7 @@ function sentar(f, cuantos, vip) {
 
 (async () => {
   const pool = new Pool({
-    host: HOST, port: +(process.env.DB_PORT || 5433), user: process.env.DB_USER || 'postgres',
+    host: HOST, port: +(process.env.DB_PORT || 5442), user: process.env.DB_USER || 'postgres',
     password: process.env.DB_PASSWORD || undefined, database: process.env.DB_NAME || 'cine_local'
   });
   const c = await pool.connect();

@@ -230,7 +230,7 @@ export class AdminService {
       console.log('🛠️ POSIBLES SOLUCIONES:');
       
       if (error.status === 0) {
-        console.log('1. ❌ El backend no está ejecutándose en localhost:3000');
+        console.log('1. ❌ El backend no está ejecutándose en localhost:3100');
         console.log('2. ❌ Problema de CORS');
       }
       
