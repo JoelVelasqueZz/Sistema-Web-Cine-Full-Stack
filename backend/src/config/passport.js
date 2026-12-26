@@ -16,13 +16,10 @@ passport.use(new GoogleStrategy({
   },
   async (accessToken, refreshToken, profile, done) => {
     try {
-      console.log('🔍 Google Profile:', profile);
-      
       // Buscar usuario existente por OAuth
       let user = await User.findByOAuth('google', profile.id);
       
       if (user) {
-        console.log('✅ Usuario Google existente encontrado:', user.email);
         return done(null, user);
       }
       
@@ -30,7 +27,6 @@ passport.use(new GoogleStrategy({
       const existingUser = await User.findByEmailAll(profile.emails[0].value);
       
       if (existingUser) {
-        console.log('✅ Usuario existente encontrado por email:', existingUser.email);
         return done(null, existingUser);
       }
       
@@ -43,7 +39,6 @@ passport.use(new GoogleStrategy({
         providerId: profile.id
       });
       
-      console.log('✅ Nuevo usuario Google creado:', newUser.email);
       return done(null, newUser);
       
     } catch (error) {

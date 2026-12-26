@@ -10,8 +10,6 @@ const handleOAuthSuccess = async (req, res) => {
       return res.redirect(`${process.env.FRONTEND_URL}/login?error=oauth_failed`);
     }
 
-    console.log('✅ OAuth success for user:', user.email);
-    
     // Generar token JWT
     const token = JWTUtils.generateToken(user);
     
@@ -32,7 +30,6 @@ const handleOAuthSuccess = async (req, res) => {
     // Redirigir al frontend con token y datos de usuario
     const redirectUrl = `${process.env.FRONTEND_URL}/auth/oauth/callback?token=${token}&user=${encodedUserData}&success=true`;
     
-    console.log('🔄 Redirecting to:', redirectUrl);
     res.redirect(redirectUrl);
     
   } catch (error) {

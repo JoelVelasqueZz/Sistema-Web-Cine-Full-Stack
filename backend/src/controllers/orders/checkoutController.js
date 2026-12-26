@@ -19,8 +19,6 @@ class CheckoutController {
   
   async initializeCheckout(req, res) {
     try {
-      console.log('🛒 Inicializando proceso de checkout...');
-      
       const userId = req.user?.id;
       const { cartItems } = req.body;
       
@@ -107,8 +105,6 @@ class CheckoutController {
 
   async validateAvailability(req, res) {
     try {
-      console.log('🔍 Validando disponibilidad...');
-      
       const { cartItems } = req.body;
       
       if (!cartItems || !Array.isArray(cartItems)) {
@@ -143,8 +139,6 @@ class CheckoutController {
 
   async applyPoints(req, res) {
   try {
-    console.log('💰 Aplicando puntos al checkout...');
-    
     const userId = req.user?.id;
     const { puntosAUsar, total } = req.body;
     
@@ -177,9 +171,7 @@ class CheckoutController {
     // 🔧 CÁLCULO CORREGIDO: 100 puntos = $1.00
     const descuento = puntosAUsar / 100; // En lugar de this.pointsModel.getPointsValue(puntosAUsar)
     const nuevoTotal = Math.max(0, total - descuento);
-    
-    console.log(`🔧 Cálculo corregido: ${puntosAUsar} puntos = $${descuento.toFixed(2)} descuento`);
-    
+
     res.json({
       success: true,
       data: {
@@ -205,8 +197,6 @@ class CheckoutController {
 
   async processPayment(req, res) {
     try {
-      console.log('💳 Procesando pago...');
-      
       const userId = req.user?.id;
       const paymentData = req.body;
       
@@ -289,9 +279,7 @@ class CheckoutController {
   
   for (let i = 0; i < cartItems.length; i++) {
     const item = cartItems[i];
-    
-    console.log(`🔍 Validando item ${i + 1}:`, item);
-    
+
     // Validaciones básicas
     if (!item.tipo || !['pelicula', 'bar'].includes(item.tipo)) {
       errors.push(`Item ${i + 1}: Tipo inválido`);
@@ -332,7 +320,6 @@ class CheckoutController {
       if (processedItem.error) {
         errors.push(`Item ${i + 1}: ${processedItem.error}`);
       } else {
-        console.log(`✅ Item del bar procesado:`, processedItem);
         processedItems.push(processedItem);
       }
     }
@@ -383,7 +370,6 @@ class CheckoutController {
     }
   }
   
-  console.log(`✅ Asientos validados: ${validSeats.join(', ')}`);
   return validSeats;
 }
   processBarItem(item) {
@@ -395,15 +381,7 @@ class CheckoutController {
   const precioUnitario = item.precio || parseFloat(item.barProduct.precio) || 0;
   const cantidad = item.cantidad || 1;
   const subtotal = precioUnitario * cantidad;
-  
-  console.log(`📦 Procesando item del bar:`, {
-    nombre: item.barProduct.nombre,
-    precio_original: item.barProduct.precio,
-    precio_unitario: precioUnitario,
-    cantidad: cantidad,
-    subtotal: subtotal
-  });
-  
+
   return {
     tipo: 'bar',
     producto_id: item.barProduct.id || item.producto_id, // 🔧 Soporte para ambos formatos
@@ -484,9 +462,7 @@ class CheckoutController {
   
   const processedItems = validation.processedItems;
   const totals = await this.calculateTotals(processedItems);
-  
-  console.log('🔍 Items procesados para orden:', processedItems);
-  
+
   // Separar items por tipo usando los items YA PROCESADOS
   const movieItems = processedItems
     .filter(item => item.tipo === 'pelicula')
@@ -502,7 +478,6 @@ class CheckoutController {
   const barItems = processedItems
     .filter(item => item.tipo === 'bar')
     .map(item => {
-      console.log('🔍 Preparando item del bar para BD:', item);
       return {
         producto_id: item.producto_id,
         cantidad: item.cantidad,
@@ -513,9 +488,7 @@ class CheckoutController {
         notas: item.notas
       };
     });
-  
-  console.log('🔍 Items del bar que se enviarán a BD:', barItems);
-  
+
   return {
     usuario_id: userId,
     total: totals.total,

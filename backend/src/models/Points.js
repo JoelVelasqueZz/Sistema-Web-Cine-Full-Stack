@@ -10,8 +10,6 @@ class Points {
 
   async getUserPoints(userId) {
     try {
-      console.log(`🔍 DEBUG: Buscando puntos para usuario ${userId}`);
-      
       const sql = `
         SELECT puntos_actuales, total_ganados, total_usados, fecha_actualizacion
         FROM puntos_usuario 
@@ -19,18 +17,11 @@ class Points {
       `;
       
       const result = await query(sql, [userId]); // ✅ Ahora query está definido
-      
-      console.log(`🔍 DEBUG: Query result:`, {
-        rowCount: result.rows.length,
-        rows: result.rows
-      });
-      
+
       if (result.rows.length === 0) {
-        console.log(`⚠️ DEBUG: No se encontró registro, creando uno nuevo`);
         return await this.createUserPointsRecord(userId);
       }
       
-      console.log(`✅ DEBUG: Retornando puntos:`, result.rows[0]);
       return result.rows[0];
       
     } catch (error) {
@@ -41,8 +32,6 @@ class Points {
 
   async createUserPointsRecord(userId) {
     try {
-      console.log(`📝 DEBUG: Creando registro de puntos para usuario ${userId}`);
-      
       const sql = `
         INSERT INTO puntos_usuario (usuario_id, puntos_actuales, total_ganados, total_usados)
         VALUES ($1, 0, 0, 0)
@@ -51,9 +40,7 @@ class Points {
       `;
       
       const result = await query(sql, [userId]); // ✅ Usar query importado
-      
-      console.log(`📝 DEBUG: Registro creado:`, result.rows);
-      
+
       return result.rows.length > 0 ? result.rows[0] : {
         puntos_actuales: 0,
         total_ganados: 0,
@@ -121,7 +108,6 @@ class Points {
   }
 }
 
-
   // Otorga los puntos de bienvenida configurados, una sola vez por usuario
   async giveWelcomePoints(userId) {
     try {
@@ -155,8 +141,6 @@ class Points {
 
   async addPoints(userId, puntos, concepto, metadata = null) {
   try {
-    console.log(`➕ Agregando ${puntos} puntos al usuario ${userId}: ${concepto}`);
-    
     // 1. Obtener puntos actuales
     const currentPoints = await this.getUserPoints(userId);
     const puntosAnteriores = currentPoints.puntos_actuales || 0;
@@ -198,10 +182,7 @@ class Points {
       puntosNuevos,
       metadata ? JSON.stringify(metadata) : null
     ]);
-    
-    console.log(`✅ Puntos agregados: ${puntos}. Nuevo total: ${puntosNuevos}`);
-    console.log(`📝 Transacción registrada: ID ${transactionResult.rows[0].id}`);
-    
+
     return {
       success: true,
       puntos_agregados: puntos,
@@ -262,10 +243,7 @@ class Points {
       puntosNuevos,
       metadata ? JSON.stringify(metadata) : null
     ]);
-    
-    console.log(`✅ Puntos usados: ${puntos}. Nuevo total: ${puntosNuevos}`);
-    console.log(`📝 Transacción registrada: ID ${transactionResult.rows[0].id}`);
-    
+
     return {
       success: true,
       puntos_usados: puntos,
@@ -283,7 +261,6 @@ class Points {
     try {
       const userPoints = await this.getUserPoints(userId);
       const disponibles = userPoints.puntos_actuales || 0;
-      console.log(`🔍 Verificando puntos: Usuario ${userId} tiene ${disponibles}, quiere usar ${puntos}`);
       return disponibles >= puntos;
     } catch (error) {
       console.error('Error al verificar puntos disponibles:', error);
@@ -301,9 +278,7 @@ class Points {
     
     // 🔧 CONVERSIÓN CORREGIDA: 100 puntos = $1.00
     const valorDolares = puntos / 100;
-    
-    console.log(`💰 Conversión: ${puntos} puntos = $${valorDolares.toFixed(2)}`);
-    
+
     // Redondear a 2 decimales
     return Math.round(valorDolares * 100) / 100;
   }
@@ -322,12 +297,8 @@ class Points {
       // 🔧 OBTENER CONFIGURACIÓN DESDE BD
       const config = await this.getSystemConfig();
       const puntosGanados = Math.floor(totalCompra * config.puntos_por_dolar);
-      
-      console.log(`💰 Cálculo de puntos: $${totalCompra} × ${config.puntos_por_dolar} puntos/dólar = ${puntosGanados} puntos`);
-      
+
       if (puntosGanados > 0) {
-        console.log(`💰 Otorgando ${puntosGanados} puntos al usuario ${userId} por compra de $${totalCompra}`);
-        
         // Usar el método addPoints para agregar los puntos
         const result = await this.addPoints(
           userId, 

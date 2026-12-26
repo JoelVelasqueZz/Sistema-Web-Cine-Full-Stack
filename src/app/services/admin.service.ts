@@ -139,7 +139,6 @@ const SIN_DATOS_BAR: BarStats = {
   providedIn: 'root'
 })
 export class AdminService {
-  
   private readonly API_URL = environment.apiUrl;
   
   private peliculasSubject = new BehaviorSubject<Pelicula[]>([]);
@@ -153,10 +152,6 @@ export class AdminService {
   private updatingBarStats: boolean = false;
   public barStatsError: boolean = false;
 
-  // 🔧 FIX: Flags para controlar logs
-  private debugMode: boolean = false;
-  private logCount: number = 0;
-  private maxLogs: number = 10;
 
   constructor(
     private http: HttpClient,
@@ -164,36 +159,9 @@ export class AdminService {
     private userService: UserService,
     private authService: AuthService
   ) {
-    // 🔧 FIX: Solo un log inicial
-    console.log('🔧 AdminService inicializado');
   }
 
   // ==================== MÉTODOS DE LOG CONTROLADOS ====================
-
-  private logDebug(message: string, data?: any): void {
-    if (this.debugMode && this.logCount < this.maxLogs) {
-      console.log(message, data || '');
-      this.logCount++;
-    }
-  }
-
-  private logInfo(message: string): void {
-    if (this.logCount < this.maxLogs) {
-      console.log(message);
-      this.logCount++;
-    }
-  }
-
-  enableDebugMode(): void {
-    this.debugMode = true;
-    this.logCount = 0;
-    console.log('🔧 AdminService: Modo debug activado');
-  }
-
-  disableDebugMode(): void {
-    this.debugMode = false;
-    console.log('🔧 AdminService: Modo debug desactivado');
-  }
 
   private verificarBackend(): Observable<boolean> {
     const headers = new HttpHeaders({
@@ -201,14 +169,8 @@ export class AdminService {
     });
 
     return this.http.get<any>(`${this.API_URL}/health`, { headers }).pipe(
-      map(response => {
-        this.logDebug('✅ Backend responde:', response);
-        return true;
-      }),
-      catchError(error => {
-        this.logDebug('⚠️ Backend no disponible:', error.message);
-        return of(false);
-      })
+      map(() => true),
+      catchError(() => of(false))
     );
   }
 
@@ -217,12 +179,9 @@ export class AdminService {
   getAdminStats(): Observable<AdminStats> {
     // Verificar cache
     if (this.statsCache && (Date.now() - this.lastStatsUpdate) < this.CACHE_DURATION) {
-      // 🔧 FIX: No log repetitivo - solo en debug
-      this.logDebug('📊 Usando estadísticas desde cache');
       return of(this.statsCache);
     }
 
-    this.logDebug('📊 Intentando obtener estadísticas desde API...');
     const headers = this.getAuthHeaders();
     
     return this.http.get<any>(`${this.API_URL}/admin/stats`, { headers }).pipe(
@@ -230,7 +189,6 @@ export class AdminService {
         if (response.success && response.source === 'database') {
           this.statsCache = response.data;
           this.lastStatsUpdate = Date.now();
-          this.logInfo('✅ Estadísticas REALES obtenidas de PostgreSQL');
           return response.data;
         }
         throw new Error('Respuesta inválida del servidor');
@@ -278,7 +236,6 @@ export class AdminService {
   }
 
   getBarStatsObservable(): Observable<BarStats> {
-    this.logDebug('🍿 Intentando obtener estadísticas del bar desde API...');
     const headers = this.getAuthHeaders();
     
     return this.http.get<any>(`${this.API_URL}/admin/bar-stats`, { headers }).pipe(
@@ -286,7 +243,6 @@ export class AdminService {
         if (response.success && response.source === 'database') {
           this.barStatsCache = response.data;
           this.lastStatsUpdate = Date.now();
-          this.logInfo('✅ Estadísticas del bar REALES obtenidas de PostgreSQL');
           return response.data;
         }
         throw new Error('Respuesta inválida del servidor');
@@ -304,7 +260,6 @@ export class AdminService {
     this.statsCache = null;
     this.barStatsCache = null;
     this.lastStatsUpdate = 0;
-    this.logDebug('🔄 Cache invalidado');
   }
 
   // ==================== RESTO DE MÉTODOS ORIGINALES ====================
@@ -404,7 +359,6 @@ export class AdminService {
     const token = this.authService.getToken();
     
     if (!token) {
-      this.logDebug('⚠️ No hay token de autenticación');
       return new HttpHeaders({
         'Content-Type': 'application/json'
       });

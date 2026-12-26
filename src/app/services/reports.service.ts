@@ -9,11 +9,9 @@ import { environment } from '../../environments/environment';
   providedIn: 'root'
 })
 export class ReportsService {
-
   private readonly API_URL = `${environment.apiUrl}/reports`;
 
   constructor(private http: HttpClient) {
-    console.log('📊 ReportsService conectado a:', this.API_URL);
   }
 
   // ==================== REPORTES INDIVIDUALES ====================

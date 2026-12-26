@@ -11,7 +11,6 @@ import { ToastService } from '../../services/toast.service';
   styleUrls: ['./points-history.component.css']
 })
 export class PointsHistoryComponent implements OnInit {
-
   transactions: PointsTransaction[] = [];
   currentUserPoints: number = 0;
   
@@ -76,7 +75,6 @@ export class PointsHistoryComponent implements OnInit {
         this.currentPage = page;
         this.loading = false;
         
-        console.log(`✅ ${transactions.length} transacciones cargadas (página ${page})`);
       },
       error: (error) => {
         console.error('❌ Error cargando historial:', error);

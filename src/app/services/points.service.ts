@@ -9,7 +9,6 @@ import { environment } from '../../environments/environment';
   providedIn: 'root'
 })
 export class PointsService {
-
   private readonly API_URL = `${environment.apiUrl}/points`;
   private userPointsSubject = new BehaviorSubject<number>(0);
   public userPoints$ = this.userPointsSubject.asObservable();
@@ -18,8 +17,6 @@ export class PointsService {
     private http: HttpClient,
     private authService: AuthService
   ) {
-    console.log('🆕 PointsService actualizado con API backend');
-    console.log('📡 PointsService conectado a API:', this.API_URL); 
     this.initializeService();
   }
 
@@ -48,7 +45,6 @@ export class PointsService {
    */
   getUserPoints(): Observable<UserPointsResponse> {
     if (!this.authService.isLoggedIn()) {
-      console.log('🔐 Usuario no autenticado, retornando puntos en 0');
       return of({ puntosActuales: 0, totalGanados: 0, totalUsados: 0 });
     }
 
@@ -259,9 +255,6 @@ export class PointsService {
    */
   private loadUserPoints(): void {
     this.getUserPoints().subscribe({
-      next: (response) => {
-        console.log('✅ Puntos cargados:', response.puntosActuales);
-      },
       error: (error) => {
         console.error('❌ Error cargando puntos:', error);
       }

@@ -97,7 +97,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
     if (this.terminoBusqueda.trim().length >= 2) {
       this.movieService.buscarPeliculas(this.terminoBusqueda).subscribe({
         next: (peliculas: Pelicula[]) => {
-          console.log('📡 Sugerencias de API:', peliculas.length);
           this.sugerencias = peliculas.slice(0, 5);
           this.mostrarSugerencias = this.sugerencias.length > 0;
           this.sugerenciaSeleccionada = -1;
@@ -114,7 +113,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
   seleccionarSugerencia(pelicula: Pelicula) {
     this.cerrarSugerencias();
     const movieId = pelicula.id || pelicula.idx;
-    console.log('🎬 Navegando a película con ID:', movieId);
     this.router.navigate(['/movie', movieId]);
   }
 
@@ -124,20 +122,15 @@ export class NavbarComponent implements OnInit, OnDestroy {
   }
 
   buscarPelicula(termino: string) {
-    console.log('🔍 Término de búsqueda:', termino);
-    
     if (!termino || termino.trim().length === 0) {
-      console.log('⚠️ Búsqueda vacía');
       return;
     }
     
     this.cerrarSugerencias();
     const terminoLimpio = termino.trim();
-    console.log('🧭 Navegando a /buscar/' + terminoLimpio);
     
     this.router.navigate(['/buscar', terminoLimpio]).then(success => {
       if (success) {
-        console.log('✅ Navegación exitosa');
         this.terminoBusqueda = '';
       }
     }).catch(error => {
@@ -148,8 +141,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
   // ==================== MÉTODO DE LOGOUT ACTUALIZADO ====================
 
   logout() {
-    console.log('Cerrando sesión...');
-    
     // Limpiar puntos al cerrar sesión
     this.userPoints = 0;
     this.pointsSubscription.unsubscribe();
@@ -219,9 +210,6 @@ export class NavbarComponent implements OnInit, OnDestroy {
     if (this.authService.isLoggedIn()) {
       this.loadingPoints = true;
       this.pointsService.getUserPoints().subscribe({
-        next: () => {
-          console.log('✅ Puntos actualizados');
-        },
         error: (error) => {
           console.error('❌ Error actualizando puntos:', error);
           this.loadingPoints = false;

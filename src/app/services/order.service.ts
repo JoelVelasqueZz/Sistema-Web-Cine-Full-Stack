@@ -7,12 +7,10 @@ import { CartItem } from './cart.service';
 import { AuthService } from './auth.service';
 import { environment } from '../../environments/environment';
 
-
 @Injectable({
   providedIn: 'root'
 })
 export class OrderService {
-
   private readonly API_URL = `${environment.apiUrl}/orders`;
 
   constructor(
@@ -20,8 +18,6 @@ export class OrderService {
     private authService: AuthService,
     private tarifasService: TarifasService
   ) {
-    console.log('🆕 OrderService inicializado con autenticación completa');
-    console.log('📡 OrderService conectado a API:', this.API_URL);
   }
 
   // ==================== MÉTODOS DE AUTENTICACIÓN ====================
@@ -322,13 +318,7 @@ export class OrderService {
   // 🔧 CORRECCIÓN: Sumar las cantidades reales, no contar registros
   const totalEntradas = order.total_entradas || 0;
   const totalProductosBar = order.total_productos_bar || 0;
-  
-  console.log(`📊 Calculando items para orden ${order.id}:`, {
-    entradas: totalEntradas,
-    productosBar: totalProductosBar,
-    total: totalEntradas + totalProductosBar
-  });
-  
+
   return totalEntradas + totalProductosBar;
 }
 

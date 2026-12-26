@@ -17,7 +17,6 @@ import { environment } from '../../../../environments/environment';
   styleUrls: ['./admin-dashboard.component.css']
 })
 export class AdminDashboardComponent implements OnInit, OnDestroy {
-
   stats: AdminStats = {
     totalPeliculas: 0,
     totalUsuarios: 0,
@@ -92,7 +91,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       return;
     }
 
-    console.debug('🔄 Cargando dashboard administrativo con sistema de auditoría...');
     this.cargarEstadisticasConDiagnostico();
     this.cargarMetricasSistema();
 
@@ -126,11 +124,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     if (!silencioso) {
       this.loadingSystemMetrics = true;
     }
-    
-    if (!silencioso) {
-      console.log('📊 Cargando métricas del sistema de auditoría...');
-    }
-    
+
     forkJoin({
       metrics: this.systemService.getDashboardMetrics(),
       alerts: this.systemService.getSystemAlerts(1, 5, undefined, false),
@@ -142,22 +136,11 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         this.alertsSummary = summary;
         this.loadingSystemMetrics = false;
         
-        if (!silencioso) {
-          console.debug('✅ Sistema de auditoría cargado correctamente');
-          console.log('✅ Métricas del sistema cargadas:', {
-            ordenesHoy: metrics.ordenes_hoy,
-            ingresosHoy: metrics.ingresos_hoy,
-            alertasPendientes: metrics.alertas_pendientes
-          });
-        }
       },
       error: (error) => {
         console.error('❌ Error cargando métricas del sistema:', error);
         this.loadingSystemMetrics = false;
         
-        if (!silencioso) {
-          console.debug('⚠️ Sistema de auditoría no disponible - usando datos básicos');
-        }
       }
     });
   }
@@ -166,16 +149,12 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.systemService.testTriggers().subscribe({
       next: (result) => {
         this.triggerTestResult = result;
-        if (result.success) {
-          console.log('✅ Sistema de triggers funcionando:', result);
-        } else {
+        if (!result.success) {
           console.warn('⚠️ Problemas con triggers:', result);
-          console.debug('⚠️ Algunos triggers del sistema no están funcionando correctamente');
         }
       },
       error: (error) => {
         console.error('❌ Error probando triggers:', error);
-        console.debug('❌ No se pudo verificar el sistema de triggers');
       }
     });
   }
@@ -218,7 +197,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       this.systemService.runSystemCleanup().subscribe({
         next: (result) => {
           this.runningCleanup = false;
-          console.log('✅ Limpieza completada:', result.resultado);
           
           setTimeout(() => {
             alert(`🧹 Limpieza del Sistema Completada:\n\n${result.resultado}`);
@@ -247,12 +225,10 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         ).join('\n\n');
         
         alert(`🚨 ALERTAS DEL SISTEMA (${response.data.length}):\n\n${alertsInfo}`);
-        console.log('📋 TODAS LAS ALERTAS:', response.data);
       },
       error: (error) => {
         console.error('❌ Error cargando alertas:', error);
         this.loadingAlerts = false;
-        console.debug('❌ Error al cargar alertas');
       }
     });
   }
@@ -260,9 +236,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   verLogDeAuditoria(): void {
     this.systemService.getRecentAuditActivity(20).subscribe({
       next: (auditLogs) => {
-        console.log('📋 LOGS DE AUDITORÍA RECIENTES:');
-        console.table(auditLogs);
-        
         const auditInfo = auditLogs.map(log => 
           `${log.fecha_accion}: ${log.accion} en ${log.tabla_afectada} por ${log.usuario_nombre || 'Sistema'}`
         ).join('\n');
@@ -272,8 +245,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         } else {
           alert('📋 No hay logs de auditoría recientes');
         }
-        
-        this.toastService.showInfo('Logs de auditoría mostrados en consola del navegador');
       },
       error: (error) => {
         console.error('❌ Error obteniendo logs:', error);
@@ -331,11 +302,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
       this.errorCargaDatos = false;
       this.mensajeEstado = 'Conectando con la base de datos...';
     }
-    
-    if (!silencioso) {
-      console.log('📊 Iniciando carga de estadísticas con diagnóstico...');
-    }
-    
+
     this.adminService.getAdminStats().subscribe({
       next: (stats) => {
         this.stats = stats;
@@ -346,7 +313,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         // 🆕 Marcar que la carga inicial está completa
         setTimeout(() => {
           this.initialLoadCompleted = true;
-          console.log('✅ Carga inicial completada - cache activado');
         }, 2000); // Dar tiempo para que se rendericen los datos
         
         if (stats.totalUsuarios > 0 || stats.totalPeliculas > 0) {
@@ -355,27 +321,13 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
           this.mensajeEstado = 'Datos cargados exitosamente';
           this.tipoError = '';
           
-          if (!silencioso) {
-            console.debug('✅ Dashboard cargado con datos disponibles');
-          }
         } else {
           this.datosRealesDisponibles = false;
           this.usoFallback = true;
           this.mensajeEstado = 'Dashboard cargado - Sin datos en el sistema';
           
-          if (!silencioso) {
-            console.debug('⚠️ Dashboard cargado pero sin datos en el sistema');
-          }
         }
         
-        if (!silencioso) {
-          console.log('✅ Estadísticas cargadas:', {
-            peliculas: this.stats.totalPeliculas,
-            usuarios: this.stats.totalUsuarios,
-            ventas: this.stats.totalVentas,
-            fuente: this.datosRealesDisponibles ? 'BD/Servicios' : 'Vacío'
-          });
-        }
       },
       error: (error) => {
         console.error('❌ Error al cargar estadísticas:', error);
@@ -419,9 +371,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     
     // 🆕 SIEMPRE obtener datos frescos en la primera carga O si no hay cache
     if (!this.initialLoadCompleted || !this.barStatsCache) {
-      console.log('🔄 Obteniendo datos frescos del bar...');
       const freshData = this.fetchBarStatsFromService();
-      console.log('📊 Datos del bar obtenidos:', freshData);
       return freshData;
     }
     
@@ -437,10 +387,8 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
   // 🆕 Método auxiliar para obtener datos del bar
   private fetchBarStatsFromService(): any {
     const barStats = this.adminService.getBarStats();
-    console.log('🔍 AdminService.getBarStats() devolvió:', barStats);
     
     if (!barStats || barStats.totalProductos === 0) {
-      console.log('⚠️ No hay productos en el bar o respuesta vacía');
       this.barStatsCache = {
         totalProductos: 0,
         productosDisponibles: 0,
@@ -454,7 +402,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
         mensaje: 'No hay productos en el bar'
       };
     } else {
-      console.log('✅ Productos encontrados:', barStats.totalProductos);
       const productosPopulares = barStats.productosPopularesBar || [];
       
       this.barStatsCache = {
@@ -484,9 +431,7 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     
     // 🆕 SIEMPRE obtener datos frescos en la primera carga O si no hay cache
     if (!this.initialLoadCompleted || this.actividadCache.length === 0) {
-      console.log('🔄 Obteniendo actividad fresca...');
       const freshActivity = this.fetchActivityFromService();
-      console.log('📊 Actividad obtenida:', freshActivity.length, 'items');
       return freshActivity;
     }
     
@@ -526,9 +471,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     this.lastActivityUpdate = Date.now();
     
     // Solo log una vez cuando se actualiza el cache Y es primera carga
-    if (!this.initialLoadCompleted) {
-      console.log('📊 Actividad reciente combinada:', this.actividadCache.length, 'items');
-    }
     
     return this.actividadCache;
   }
@@ -687,8 +629,6 @@ export class AdminDashboardComponent implements OnInit, OnDestroy {
     
     this.adminService.getDataStatus().subscribe({
       next: (status) => {
-        console.log('📊 Estado del sistema:', status);
-        
         const mensaje = `
           📊 Estado del Sistema:
           • Películas: ${status.totalPeliculas}

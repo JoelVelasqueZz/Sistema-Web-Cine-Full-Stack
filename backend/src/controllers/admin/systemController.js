@@ -3,13 +3,10 @@ const { query } = require('../../config/database');
 const { invalidarAjustes } = require('../../config/ajustes');
 
 class SystemController {
-  
   // ==================== MÉTRICAS DEL DASHBOARD ====================
   
   async getDashboardMetrics(req, res) {
     try {
-      console.log('📊 Obteniendo métricas del sistema...');
-      
       // Usar la función que creamos con los triggers
       const result = await query('SELECT obtener_metricas_basicas() as metricas');
       const metricas = result.rows[0].metricas;
@@ -39,9 +36,7 @@ class SystemController {
   async getSystemAlerts(req, res) {
     try {
       const { page = 1, limit = 20, severidad, revisada } = req.query;
-      
-      console.log(`🚨 Obteniendo alertas del sistema (página ${page})`);
-      
+
       let whereClause = 'WHERE 1=1';
       const params = [];
       let paramCount = 1;
@@ -104,9 +99,7 @@ class SystemController {
           message: 'Se requiere un array de IDs de alertas'
         });
       }
-      
-      console.log(`✅ Marcando ${alertIds.length} alertas como revisadas`);
-      
+
       // Usar la función que creamos
       const result = await query(
         'SELECT marcar_alertas_revisadas($1) as updated_count',
@@ -145,9 +138,7 @@ class SystemController {
         fecha_desde,
         fecha_hasta 
       } = req.query;
-      
-      console.log(`🔍 Obteniendo log de auditoría (página ${page})`);
-      
+
       let whereClause = 'WHERE 1=1';
       const params = [];
       let paramCount = 1;
@@ -222,8 +213,6 @@ class SystemController {
   
   async runSystemCleanup(req, res) {
     try {
-      console.log('🧹 Ejecutando limpieza del sistema...');
-      
       // Usar la función de limpieza que creamos
       const result = await query('SELECT limpiar_datos_antiguos() as resultado');
       
@@ -248,8 +237,6 @@ class SystemController {
   
   async getSystemStats(req, res) {
     try {
-      console.log('📈 Obteniendo estadísticas del sistema...');
-      
       // Combinar varias consultas para un reporte completo
       const [metricas, alertasRecientes, auditoriaReciente] = await Promise.all([
         query('SELECT obtener_metricas_basicas() as metricas'),
@@ -325,8 +312,6 @@ class SystemController {
 
   async testTriggers(req, res) {
     try {
-      console.log('🧪 Probando que los triggers funcionan...');
-      
       // Verificar que las funciones existen
       const funcionesResult = await query(`
         SELECT routine_name

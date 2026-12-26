@@ -41,7 +41,6 @@ export class MovieDetailComponent implements OnInit {
   ngOnInit(): void {
   this.activatedRoute.params.subscribe(params => {
     this.peliculaId = +params['id'];
-    console.log('ID de película recibido:', this.peliculaId);
     this.cargarPelicula();
     this.cargarConteoFunciones(); // 🆕 Cargar conteo al inicializar
   });
@@ -53,7 +52,6 @@ private cargarConteoFunciones(): void {
     next: (funciones) => {
       this.funcionesCount = funciones.length;
       this.funcionesLoaded = true;
-      console.log(`📊 Funciones encontradas: ${this.funcionesCount}`);
     },
     error: (error) => {
       console.error('Error al obtener conteo de funciones:', error);
@@ -72,7 +70,6 @@ private cargarConteoFunciones(): void {
   this.movieService.getPeliculaById(this.peliculaId).subscribe(
     (pelicula) => {
       if (pelicula) {
-        console.log('✅ Película cargada:', pelicula.titulo);
         this.pelicula = pelicula;
         this.configurarTrailer();
         this.cargando = false;
@@ -83,7 +80,6 @@ private cargarConteoFunciones(): void {
         this.trackMovieView();
         
       } else {
-        console.log('⚠️ Película no encontrada');
         this.peliculaNoEncontrada = true;
         this.cargando = false;
          
@@ -148,14 +144,11 @@ private validarAdmin(): boolean {
 
   comprarEntradas() {
   if (this.pelicula) {
-    console.log('🎬 Navegando a compra de entradas para:', this.pelicula.titulo);
-    
     // 🔧 CORRECCIÓN: Ir a ticket-purchase donde se eligen funciones
     // No ir directo al carrito, sino a la selección de funciones
     this.router.navigate(['/ticket-purchase', this.peliculaId]);
   }
 }
-
 
   // 🆕 MÉTODOS ACTUALIZADOS PARA GESTIÓN DE FUNCIONES
   gestionarFunciones(): void {
@@ -207,11 +200,6 @@ refreshFuncionesCount(): void {
     };
 
     this.userService.addToHistory(currentUser.id, historialItem).subscribe({
-      next: (success) => {
-        if (success) {
-          console.log('✅ Vista registrada en historial:', this.pelicula.titulo);
-        }
-      },
       error: (error) => {
         console.error('❌ Error al registrar vista:', error);
       }

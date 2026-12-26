@@ -53,7 +53,6 @@ export interface ApiResponse<T> {
   providedIn: 'root'
 })
 export class RewardsService {
-
   // 🔧 CORRECCIÓN PRINCIPAL: URL fija y validada
   private readonly API_URL: string;
 
@@ -104,13 +103,9 @@ export class RewardsService {
    */
   getAllRewards(): Observable<Reward[]> {
     const headers = this.getAuthHeaders();
-    
-    console.log('🎁 Obteniendo recompensas desde:', this.API_URL);
-    
+
     return this.http.get<any>(this.API_URL, { headers }).pipe(
       map(response => {
-        console.log('✅ Respuesta recibida:', response);
-        
         // 🔧 MANEJO INTELIGENTE DE RESPUESTA
         let rewards: Reward[] = [];
         
@@ -137,7 +132,6 @@ export class RewardsService {
           imagen_url: reward.imagen_url !== null && reward.imagen_url !== undefined ? reward.imagen_url : undefined
         }));
         
-        console.log(`✅ ${processedRewards.length} recompensas procesadas`);
         return processedRewards;
       }),
       catchError(error => {
@@ -160,13 +154,9 @@ export class RewardsService {
   getCategories(): Observable<string[]> {
     const headers = this.getAuthHeaders();
     const url = `${this.API_URL}/categories`;
-    
-    console.log('📂 Obteniendo categorías desde:', url);
-    
+
     return this.http.get<any>(url, { headers }).pipe(
       map(response => {
-        console.log('✅ Categorías recibidas:', response);
-        
         // 🔧 MANEJO INTELIGENTE
         let categories: string[] = [];
         
@@ -194,13 +184,9 @@ export class RewardsService {
     const headers = this.getAuthHeaders();
     const params = { incluir_usados: incluirUsados.toString() };
     const url = `${this.API_URL}/my/redemptions`;
-    
-    console.log('📋 Obteniendo canjes desde:', url);
-    
+
     return this.http.get<any>(url, { headers, params }).pipe(
       map(response => {
-        console.log('✅ Canjes recibidos:', response);
-        
         // 🔧 MANEJO INTELIGENTE
         let redemptions: RedemptionCode[] = [];
         
@@ -240,12 +226,9 @@ export class RewardsService {
   redeemReward(rewardId: number): Observable<{ success: boolean; codigo?: string; message: string }> {
     const headers = this.getAuthHeaders();
     const url = `${this.API_URL}/redeem/${rewardId}`;
-    
-    console.log('🎁 Canjeando recompensa en:', url);
-    
+
     return this.http.post<any>(url, {}, { headers }).pipe(
       map(response => {
-        console.log('✅ Respuesta de canje:', response);
         return {
           success: response.success || false,
           codigo: response.codigo || response.data?.codigo_canje || response.data?.codigo,

@@ -5,7 +5,6 @@ const logsController = {
   // Obtener actividad reciente usando la vista
   async getRecentActivity(req, res) {
     try {
-      console.log('📡 Obteniendo actividad reciente...');
       const { limit = 50, offset = 0 } = req.query;
       
       const queryText = `
@@ -19,15 +18,10 @@ const logsController = {
         ORDER BY fecha DESC 
         LIMIT $1 OFFSET $2
       `;
-      
-      console.log('🔍 Query SQL:', queryText);
-      console.log('🔍 Parámetros:', [limit, offset]);
-      
+
       // 🔧 FIX: Usar la función query importada en lugar de pool.query
       const result = await query(queryText, [limit, offset]);
-      
-      console.log(`✅ ${result.rows.length} registros de actividad encontrados`);
-      
+
       res.json({
         success: true,
         data: result.rows,
@@ -51,7 +45,6 @@ const logsController = {
   // Obtener logs de órdenes específicas
   async getOrderLogs(req, res) {
     try {
-      console.log('📡 Obteniendo logs de órdenes...');
       const { limit = 20 } = req.query;
       
       const queryText = `
@@ -77,9 +70,7 @@ const logsController = {
       
       // 🔧 FIX: Usar la función query importada
       const result = await query(queryText, [limit]);
-      
-      console.log(`✅ ${result.rows.length} logs de órdenes encontrados`);
-      
+
       res.json({
         success: true,
         data: result.rows,
@@ -99,7 +90,6 @@ const logsController = {
   // Obtener logs de usuarios (registros recientes)
   async getUserLogs(req, res) {
     try {
-      console.log('📡 Obteniendo logs de usuarios...');
       const { limit = 20 } = req.query;
       
       const queryText = `
@@ -121,9 +111,7 @@ const logsController = {
       
       // 🔧 FIX: Usar la función query importada
       const result = await query(queryText, [limit]);
-      
-      console.log(`✅ ${result.rows.length} logs de usuarios encontrados`);
-      
+
       res.json({
         success: true,
         data: result.rows,
@@ -143,8 +131,6 @@ const logsController = {
   // Obtener estadísticas generales del sistema
   async getSystemStats(req, res) {
     try {
-      console.log('📡 Obteniendo estadísticas del sistema...');
-      
       const statsQuery = `
         SELECT 
           (SELECT COUNT(*) FROM usuarios WHERE is_active = true) as usuarios_activos,
@@ -158,8 +144,6 @@ const logsController = {
       // 🔧 FIX: Usar la función query importada
       const result = await query(statsQuery);
       const stats = result.rows[0];
-
-      console.log('✅ Estadísticas del sistema obtenidas:', stats);
 
       res.json({
         success: true,

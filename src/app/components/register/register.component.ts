@@ -131,8 +131,6 @@ export class RegisterComponent {
   // ✅ PROCESAR REGISTRO - MÉTODO CORREGIDO PARA USAR OBSERVABLE
   this.authService.register(this.registerData).subscribe({
     next: (response) => {
-      console.log('🔍 Respuesta de registro:', response);
-      
       if (response.success) {
         this.toastService.showSuccess(response.message || '¡Cuenta creada exitosamente! 🎉');
         this.mensajeExito = response.message || '¡Cuenta creada exitosamente!';

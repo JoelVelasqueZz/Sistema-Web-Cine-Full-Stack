@@ -19,7 +19,6 @@ const corsConfig = {
     if (!origin || allowedOrigins.indexOf(origin) !== -1) {
       callback(null, true);
     } else {
-      console.log('❌ CORS: Origin no permitido:', origin);
       callback(new Error('No permitido por CORS'));
     }
   },

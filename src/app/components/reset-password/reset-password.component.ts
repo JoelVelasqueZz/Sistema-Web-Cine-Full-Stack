@@ -57,8 +57,6 @@ export class ResetPasswordComponent implements OnInit {
     
     this.passwordResetService.validateResetToken(this.token).subscribe({
       next: (response) => {
-        console.log('🔍 Respuesta de validación token:', response);
-        
         if (response.success && response.data) {
           this.tokenValido = true;
           this.userData.email = response.data.email;
@@ -108,8 +106,6 @@ export class ResetPasswordComponent implements OnInit {
     // Enviar solicitud
     this.passwordResetService.resetPassword(this.token, this.newPassword, this.confirmPassword).subscribe({
       next: (response) => {
-        console.log('🔍 Respuesta de reset password:', response);
-        
         if (response.success) {
           this.mensajeExito = response.message;
           

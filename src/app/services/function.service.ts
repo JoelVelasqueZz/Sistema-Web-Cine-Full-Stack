@@ -9,7 +9,6 @@ import { environment } from '../../environments/environment';
   providedIn: 'root'
 })
 export class FunctionService {
-
   // 🔧 CORRECCIÓN PRINCIPAL: URL construida de forma segura
   private readonly API_URL: string;
 
@@ -29,7 +28,6 @@ export class FunctionService {
       baseUrl = baseUrl.slice(0, -1);
     }
     
-    console.log('🔧 Construyendo URL de funciones desde:', baseUrl);
     return baseUrl; // No agregamos /functions aquí porque se agrega en cada método
   }
 
@@ -40,13 +38,9 @@ export class FunctionService {
    */
   getAllFunctions(): Observable<FuncionCine[]> {
     const url = `${this.API_URL}/functions`;
-    
-    console.log('🎬 Obteniendo todas las funciones desde:', url);
-    
+
     return this.http.get<any>(url).pipe(
       map(response => {
-        console.log('✅ Respuesta de funciones recibida:', response);
-        
         // 🔧 MANEJO INTELIGENTE DE RESPUESTA
         let functions: any[] = [];
         
@@ -59,7 +53,6 @@ export class FunctionService {
           functions = [];
         }
         
-        console.log(`📡 ${functions.length} funciones obtenidas de BD`);
         return functions.map((func: any) => this.convertApiToLocal(func));
       }),
       catchError(error => {
@@ -81,13 +74,9 @@ export class FunctionService {
    */
   getFunctionsByMovie(peliculaId: number): Observable<FuncionCine[]> {
     const url = `${this.API_URL}/functions/movie/${peliculaId}`;
-    
-    console.log(`🎬 Obteniendo funciones para película ${peliculaId} desde:`, url);
-    
+
     return this.http.get<any>(url).pipe(
       map(response => {
-        console.log(`✅ Respuesta de funciones por película recibida:`, response);
-        
         // 🔧 MANEJO INTELIGENTE DE RESPUESTA
         let functions: any[] = [];
         
@@ -99,7 +88,6 @@ export class FunctionService {
           functions = [];
         }
         
-        console.log(`📡 ${functions.length} funciones encontradas para película ${peliculaId}`);
         return functions.map((func: any) => this.convertApiToLocal(func));
       }),
       catchError(error => {
@@ -115,15 +103,10 @@ export class FunctionService {
    */
   getFunctionById(funcionId: string): Observable<FuncionCine | null> {
     const url = `${this.API_URL}/functions/${funcionId}`;
-    
-    console.log(`🔍 Obteniendo función ${funcionId} desde:`, url);
-    
+
     return this.http.get<any>(url).pipe(
       map(response => {
-        console.log('✅ Respuesta de función por ID:', response);
-        
         if (response && response.success && response.data) {
-          console.log('📡 Función obtenida:', response.data.pelicula_titulo);
           return this.convertApiToLocal(response.data);
         } else if (response && !response.success) {
           console.warn('⚠️ Función no encontrada o inactiva');
@@ -148,13 +131,9 @@ export class FunctionService {
    */
   getFunctionsByDate(fecha: string): Observable<FuncionCine[]> {
     const url = `${this.API_URL}/functions/date/${fecha}`;
-    
-    console.log(`📅 Obteniendo funciones para fecha ${fecha} desde:`, url);
-    
+
     return this.http.get<any>(url).pipe(
       map(response => {
-        console.log(`✅ Respuesta de funciones por fecha:`, response);
-        
         // 🔧 MANEJO INTELIGENTE DE RESPUESTA
         let functions: any[] = [];
         
@@ -166,7 +145,6 @@ export class FunctionService {
           functions = [];
         }
         
-        console.log(`📡 ${functions.length} funciones encontradas para ${fecha}`);
         return functions.map((func: any) => this.convertApiToLocal(func));
       }),
       catchError(error => {
@@ -196,19 +174,12 @@ export class FunctionService {
       asientosDisponibles: funcionData.asientosDisponibles || 50
     };
 
-    console.log('📝 Creando función en:', url);
-    console.log('📝 Datos de la función:', body);
-
     return this.http.post<any>(url, body, { headers }).pipe(
       map(response => {
-        console.log('✅ Respuesta de creación de función:', response);
-        
         if (response && response.success) {
-          console.log('✅ Función creada:', response.data?.id);
           return true;
         } else if (response && response.id) {
           // Si la respuesta no tiene 'success' pero sí 'id', probablemente fue exitosa
-          console.log('✅ Función creada (formato alternativo):', response.id);
           return true;
         }
         
@@ -229,20 +200,13 @@ export class FunctionService {
   updateFunction(funcionId: string, funcionData: Partial<CreateFunctionData>): Observable<boolean> {
     const headers = this.getAuthHeaders();
     const url = `${this.API_URL}/functions/${funcionId}`;
-    
-    console.log(`📝 Actualizando función ${funcionId} en:`, url);
-    console.log('📝 Datos de actualización:', funcionData);
-    
+
     return this.http.put<any>(url, funcionData, { headers }).pipe(
       map(response => {
-        console.log('✅ Respuesta de actualización de función:', response);
-        
         if (response && response.success) {
-          console.log('✅ Función actualizada:', funcionId);
           return true;
         } else if (response && !response.hasOwnProperty('success')) {
           // Si no hay campo 'success', asumir que fue exitosa
-          console.log('✅ Función actualizada (formato alternativo):', funcionId);
           return true;
         }
         
@@ -262,19 +226,13 @@ export class FunctionService {
   deleteFunction(funcionId: string): Observable<boolean> {
     const headers = this.getAuthHeaders();
     const url = `${this.API_URL}/functions/${funcionId}`;
-    
-    console.log(`🗑️ Eliminando función ${funcionId} en:`, url);
-    
+
     return this.http.delete<any>(url, { headers }).pipe(
       map(response => {
-        console.log('✅ Respuesta de eliminación de función:', response);
-        
         if (response && response.success) {
-          console.log('✅ Función eliminada:', funcionId);
           return true;
         } else if (response && !response.hasOwnProperty('success')) {
           // Si no hay campo 'success', asumir que fue exitosa
-          console.log('✅ Función eliminada (formato alternativo):', funcionId);
           return true;
         }
         
@@ -295,19 +253,13 @@ export class FunctionService {
    */
   getSeatsForFunction(funcionId: string): Observable<any> {
     const url = `${this.API_URL}/functions/${funcionId}/seats`;
-    
-    console.log(`🪑 Obteniendo asientos para función ${funcionId} desde:`, url);
-    
+
     return this.http.get<any>(url).pipe(
       map(response => {
-        console.log('✅ Respuesta de asientos:', response);
-        
         if (response && response.success) {
-          console.log(`🪑 ${response.data?.length || 0} asientos obtenidos para función ${funcionId}`);
           return response;
         } else if (Array.isArray(response)) {
           // Si la respuesta es directamente un array de asientos
-          console.log(`🪑 ${response.length} asientos obtenidos (formato directo)`);
           return { success: true, data: response };
         } else if (response) {
           // Si hay datos pero sin estructura success
@@ -331,19 +283,13 @@ export class FunctionService {
     const headers = this.getAuthHeaders();
     const url = `${this.API_URL}/functions/${funcionId}/seats/reserve`;
     const body = { seatIds };
-    
-    console.log(`🎫 Reservando asientos para función ${funcionId}:`, seatIds);
-    
+
     return this.http.post<any>(url, body, { headers }).pipe(
       map(response => {
-        console.log('✅ Respuesta de reserva de asientos:', response);
-        
         if (response && response.success) {
-          console.log('✅ Asientos reservados:', response.data?.asientosReservados?.length || seatIds.length);
           return true;
         } else if (response && !response.hasOwnProperty('success')) {
           // Si no hay campo 'success', asumir que fue exitosa
-          console.log('✅ Asientos reservados (formato alternativo)');
           return true;
         }
         
@@ -364,19 +310,13 @@ export class FunctionService {
     const headers = this.getAuthHeaders();
     const url = `${this.API_URL}/functions/${funcionId}/seats/release`;
     const body = { seatIds };
-    
-    console.log(`🔓 Liberando asientos para función ${funcionId}:`, seatIds);
-    
+
     return this.http.post<any>(url, body, { headers }).pipe(
       map(response => {
-        console.log('✅ Respuesta de liberación de asientos:', response);
-        
         if (response && response.success) {
-          console.log('✅ Asientos liberados:', response.data?.asientos_liberados?.length || seatIds.length);
           return true;
         } else if (response && !response.hasOwnProperty('success')) {
           // Si no hay campo 'success', asumir que fue exitosa
-          console.log('✅ Asientos liberados (formato alternativo)');
           return true;
         }
         

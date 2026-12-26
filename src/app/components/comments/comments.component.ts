@@ -94,14 +94,7 @@ export class CommentsComponent implements OnInit {
             total_replies: parseInt(comment.total_replies as any) || 0,
             user_reaction: comment.user_reaction || null
           }));
-          
-          console.log('📊 Comentarios procesados:', this.comentarios.length);
-          
-          // 🔥 DEBUG MEJORADO
-          this.comentarios.forEach(comment => {
-            const total = (comment.total_likes || 0) + (comment.total_dislikes || 0);
-            console.log(`✅ Comentario ${comment.id}: ${comment.total_likes} likes + ${comment.total_dislikes} dislikes = ${total} total, user: ${comment.user_reaction}`);
-          });
+
         }
         this.loading = false;
       },
@@ -120,7 +113,6 @@ export class CommentsComponent implements OnInit {
             this.comentarios = response.data.sugerencias || [];
             this.totalPages = response.data.pagination?.totalPages || 1;
             
-            console.log('📊 Sugerencias con reacciones cargadas:', this.comentarios.length);
           }
           this.loading = false;
         },
@@ -141,7 +133,6 @@ export class CommentsComponent implements OnInit {
 
   // 🔥 PREVENIR MÚLTIPLES CLICS
   if (this.reactionStates[commentId]?.isLiking || this.reactionStates[commentId]?.isDisliking) {
-    console.log('⚠️ Reacción en progreso, ignorando clic');
     return;
   }
 
@@ -159,19 +150,6 @@ export class CommentsComponent implements OnInit {
   } else {
     this.reactionStates[commentId].isDisliking = true;
   }
-
-  // 🔥 GUARDAR ESTADO ANTERIOR
-  const previousReaction: 'like' | 'dislike' | null = comment.user_reaction || null;
-  const previousLikes = parseInt(comment.total_likes as any) || 0;
-  const previousDislikes = parseInt(comment.total_dislikes as any) || 0;
-
-  console.log('🔄 Enviando reacción:', {
-    commentId,
-    tipo,
-    previousReaction,
-    previousLikes,
-    previousDislikes
-  });
 
   // 🔥 ENVIAR AL SERVIDOR (SIN ACTUALIZACIÓN OPTIMISTA)
   this.commentService.addReaction(commentId, tipo)
@@ -193,16 +171,6 @@ export class CommentsComponent implements OnInit {
             comment.user_reaction = tipo;
             this.toastService.showInfo(`Cambiado a ${tipo === 'like' ? 'me gusta' : 'no me gusta'}`);
           }
-
-          const newTotal = (comment.total_likes || 0) + (comment.total_dislikes || 0);
-          console.log('✅ Reacción actualizada:', {
-            commentId,
-            action: response.data.action,
-            newLikes: comment.total_likes,
-            newDislikes: comment.total_dislikes,
-            newTotal,
-            newReaction: comment.user_reaction
-          });
         }
         this.resetReactionState(commentId, tipo);
       },
@@ -282,7 +250,6 @@ export class CommentsComponent implements OnInit {
   return this.reactionStates[commentId]?.isLiking || this.reactionStates[commentId]?.isDisliking || false;
 }
 
-
   // ==================== 🆕 MÉTODOS DE RESPUESTAS ====================
 
   /**
@@ -313,7 +280,6 @@ export class CommentsComponent implements OnInit {
         next: (response) => {
           if (response.success && response.data) {
             this.repliesData[commentId] = response.data.respuestas || [];
-            console.log(`💬 Respuestas cargadas para comentario ${commentId}:`, this.repliesData[commentId].length);
           }
           this.loadingReplies[commentId] = false;
         },

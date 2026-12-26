@@ -72,7 +72,6 @@ export interface ProductoCreateRequest {
   providedIn: 'root'
 })
 export class BarService {
-
   private readonly API_URL = `${environment.apiUrl}/bar`;
   
   // Cache local
@@ -87,46 +86,16 @@ export class BarService {
   private productosCache: ProductoBar[] = [];
   private categoriasCache: string[] = [];
 
-  // 🔧 FIX: Control de logs para evitar spam
-  private debugMode: boolean = false;
-  private logCount: number = 0;
-  private maxLogs: number = 5;
 
   constructor(
     private http: HttpClient,
     private authService: AuthService,
     private toastService: ToastService
   ) {
-    console.log('🍿 BarService inicializado - API URL:', this.API_URL);
     this.cargarProductosIniciales();
   }
 
   // ==================== MÉTODOS DE LOG CONTROLADOS ====================
-
-  private logDebug(message: string, data?: any): void {
-    if (this.debugMode && this.logCount < this.maxLogs) {
-      console.log(message, data || '');
-      this.logCount++;
-    }
-  }
-
-  private logInfo(message: string): void {
-    if (this.logCount < this.maxLogs) {
-      console.log(message);
-      this.logCount++;
-    }
-  }
-
-  enableDebugMode(): void {
-    this.debugMode = true;
-    this.logCount = 0;
-    console.log('🔧 BarService: Modo debug activado');
-  }
-
-  disableDebugMode(): void {
-    this.debugMode = false;
-    console.log('🔧 BarService: Modo debug desactivado');
-  }
 
   // ==================== MÉTODOS PRINCIPALES ====================
 
@@ -142,23 +111,16 @@ export class BarService {
     
     return this.http.get<APIResponse<ProductoBar[]>>(this.API_URL).pipe(
       map(response => {
-        // 🔧 FIX: Solo log en modo debug
-        this.logDebug('📡 Respuesta completa de productos:', response);
-        
         if (response && response.success && response.data) {
           this.productosCache = this.adaptarProductosDesdeAPI(response.data);
           this.productosSubject.next(this.productosCache);
           return this.productosCache;
         } else {
-          this.logDebug('⚠️ Respuesta inesperada:', response);
           throw new Error(response?.message || 'Error al obtener productos');
         }
       }),
       catchError(error => {
-        this.logInfo('❌ Error al cargar productos desde API');
-        
         if (error.status === 404) {
-          this.logDebug('📝 No se encontraron productos (404) - usando array vacío');
           this.productosCache = [];
           this.productosSubject.next(this.productosCache);
           return [];
@@ -204,7 +166,6 @@ export class BarService {
         throw new Error(response?.message || 'Error al obtener categorías');
       }),
       catchError(error => {
-        this.logDebug('⚠️ Error al cargar categorías, usando fallback');
         this.categoriasCache = ['Todas', 'bebidas', 'snacks', 'dulces', 'combos', 'helados', 'comida'];
         this.categoriasSubject.next(this.categoriasCache);
         return [];
@@ -217,8 +178,6 @@ export class BarService {
       return throwError(() => new Error('No tienes permisos de administrador'));
     }
 
-    this.logDebug('📝 Creando producto - datos originales:', producto);
-    
     const productoParaEnviar: any = {
       nombre: producto.nombre,
       descripcion: producto.descripcion,
@@ -234,9 +193,7 @@ export class BarService {
     productoParaEnviar.tamanos = producto.tamanos || [];
     productoParaEnviar.extras = producto.extras || [];
     productoParaEnviar.combo_items = producto.combo_items || [];
-    
-    this.logDebug('📝 Datos finales para crear:', productoParaEnviar);
-    
+
     const headers = this.getAuthHeaders();
 
     return this.http.post<APIResponse<ProductoBar>>(this.API_URL, productoParaEnviar, { headers }).pipe(
@@ -252,7 +209,6 @@ export class BarService {
         throw new Error(response?.message || 'Error al crear producto');
       }),
       catchError(error => {
-        this.logInfo('❌ Error al crear producto');
         return this.handleError('Error al crear producto')(error);
       })
     );
@@ -365,23 +321,12 @@ export class BarService {
 
   private cargarProductosIniciales(): void {
     this.getProductosObservable().subscribe({
-      next: (productos) => {
-        this.logInfo(`✅ ${productos.length} productos cargados desde la API`);
-      },
       error: (error) => {
-        this.logInfo('❌ Error al cargar productos iniciales - usando datos locales');
-        this.toastService.showWarning('Error al conectar con el servidor. Usando datos locales.');
+        this.toastService.showWarning('Error al conectar con el servidor.');
       }
     });
 
-    this.getCategoriasObservable().subscribe({
-      next: (categorias) => {
-        this.logDebug(`✅ ${categorias.length} categorías cargadas desde la API`);
-      },
-      error: (error) => {
-        this.logDebug('❌ Error al cargar categorías');
-      }
-    });
+    this.getCategoriasObservable().subscribe();
   }
 
   private cargarProductosDesdeAPI(): void {
@@ -394,7 +339,6 @@ export class BarService {
 
   private adaptarProductosDesdeAPI(productos: any[]): ProductoBar[] {
     if (!productos || !Array.isArray(productos)) {
-      this.logDebug('⚠️ La respuesta no contiene un array de productos:', productos);
       return [];
     }
     
@@ -403,7 +347,6 @@ export class BarService {
 
   private adaptarProductoDesdeAPI(producto: any): ProductoBar {
     if (!producto) {
-      this.logDebug('⚠️ Producto vacío recibido');
       return {} as ProductoBar;
     }
 
@@ -479,8 +422,6 @@ export class BarService {
 
   private handleError(mensaje: string) {
     return (error: any): Observable<never> => {
-      this.logInfo(`❌ ${mensaje}`);
-      
       let errorMessage = mensaje;
       if (error.error?.message) {
         errorMessage = error.error.message;
@@ -503,9 +444,6 @@ export class BarService {
     const headers = this.getAuthHeaders();
     const url = `${this.API_URL}/${id}`;
 
-    this.logDebug(`📝 Actualizando producto ${id} en:`, url);
-    this.logDebug('📝 Datos ORIGINALES antes de procesar:', producto);
-    
     const productoParaEnviar: any = {};
     
     // Campos básicos
@@ -521,25 +459,18 @@ export class BarService {
     // Arrays
     if (producto.tamanos !== undefined) {
       productoParaEnviar.tamanos = producto.tamanos;
-      this.logDebug('📝 Tamaños incluidos:', producto.tamanos);
     }
     
     if (producto.extras !== undefined) {
       productoParaEnviar.extras = producto.extras;
-      this.logDebug('📝 Extras incluidos:', producto.extras);
     }
     
     if (producto.combo_items !== undefined) {
       productoParaEnviar.combo_items = producto.combo_items;
-      this.logDebug('📝 Combo items incluidos:', producto.combo_items);
     }
-
-    this.logDebug('📝 Datos FINALES que se enviarán:', productoParaEnviar);
 
     return this.http.put<APIResponse<ProductoBar>>(url, productoParaEnviar, { headers }).pipe(
       map(response => {
-        this.logDebug('✅ Respuesta de actualización de producto:', response);
-        
         if (response && response.success && response.data) {
           const index = this.productosCache.findIndex(p => p.id === id);
           if (index !== -1) {
@@ -547,11 +478,9 @@ export class BarService {
             this.productosSubject.next(this.productosCache);
           }
           
-          this.logInfo(`✅ Producto "${response.data.nombre}" actualizado exitosamente`);
           this.toastService.showSuccess(`Producto "${response.data.nombre}" actualizado exitosamente`);
           return true;
         } else if (response && !response.hasOwnProperty('success')) {
-          this.logInfo('✅ Producto actualizado (formato alternativo)');
           this.cargarProductosDesdeAPI();
           this.toastService.showSuccess('Producto actualizado exitosamente');
           return true;
@@ -560,22 +489,6 @@ export class BarService {
         throw new Error(response?.message || 'Error al actualizar producto');
       }),
       catchError(error => {
-        this.logInfo('❌ Error al actualizar producto');
-        this.logDebug('❌ URL que falló:', url);
-        this.logDebug('❌ Datos que se enviaron:', productoParaEnviar);
-        
-        if (error.status === 0) {
-          this.logDebug('🚫 CONEXIÓN RECHAZADA - Verificar backend y CORS');
-        } else if (error.status === 400) {
-          this.logDebug('🚫 BAD REQUEST - Verificar datos del formulario');
-        } else if (error.status === 401) {
-          this.logDebug('🚫 NO AUTORIZADO - Verificar token de auth');
-        } else if (error.status === 404) {
-          this.logDebug('🚫 NO ENCONTRADO - Verificar que el producto existe');
-        } else if (error.status === 500) {
-          this.logDebug('🚫 ERROR INTERNO - Verificar logs del backend');
-        }
-        
         return this.handleError('Error al actualizar producto')(error);
       })
     );

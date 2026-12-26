@@ -17,8 +17,6 @@ class RewardsService {
    */
   async processRewardRedemption(userId, rewardId) {
     try {
-      console.log(`🎁 Procesando canje: Usuario ${userId}, Recompensa ${rewardId}`);
-      
       // Verificar elegibilidad completa
       const eligibility = await this.checkRedemptionEligibility(userId, rewardId);
       if (!eligibility.eligible) {
@@ -29,9 +27,7 @@ class RewardsService {
       
       // Crear el canje
       const redemption = await Redemption.create(userId, rewardId, reward.puntos_requeridos);
-      
-      console.log(`✅ Canje exitoso - Código: ${redemption.codigo_canje}`);
-      
+
       // Procesar acciones post-canje
       await this.processPostRedemptionActions(userId, reward, redemption);
       
@@ -219,8 +215,6 @@ class RewardsService {
    */
   async processPostRedemptionActions(userId, reward, redemption) {
     try {
-      console.log(`📋 Procesando acciones post-canje para ${redemption.codigo_canje}`);
-      
       // Registrar evento para analytics
       await this.logRedemptionEvent(userId, reward, redemption);
       
@@ -233,7 +227,6 @@ class RewardsService {
       // Enviar notificación (simulado)
       await this.sendRedemptionNotification(userId, reward, redemption);
       
-      console.log(`✅ Acciones post-canje completadas para ${redemption.codigo_canje}`);
     } catch (error) {
       console.error('❌ Error en acciones post-canje:', error);
       // No lanzar error para no afectar el canje principal
@@ -295,9 +288,7 @@ class RewardsService {
         redemption_code: redemption.codigo_canje,
         timestamp: new Date().toISOString()
       };
-      
-      console.log('📊 Evento de canje registrado:', eventData);
-      
+
       // Aquí podrías enviar a un servicio de analytics externo
       // await analyticsService.track(eventData);
     } catch (error) {
@@ -591,15 +582,12 @@ class RewardsService {
   }
 
   async scheduleDiscountApplication(userId, reward, redemption) {
-    console.log(`💰 Programando descuento para usuario ${userId}: ${reward.nombre}`);
   }
 
   async processProductRedemption(userId, reward, redemption) {
-    console.log(`📦 Procesando producto para usuario ${userId}: ${reward.nombre}`);
   }
 
   async processExperienceRedemption(userId, reward, redemption) {
-    console.log(`🎭 Procesando experiencia para usuario ${userId}: ${reward.nombre}`);
   }
 
   async processBonusRedemption(userId, reward, redemption) {
@@ -613,7 +601,6 @@ class RewardsService {
           bonus_type: 'reward_redemption'
         }
       );
-      console.log(`🎁 Bonus de ${reward.valor} puntos otorgado a usuario ${userId}`);
     }
   }
 
@@ -636,7 +623,6 @@ class RewardsService {
           'Bonus: 5 canjes en un mes',
           { bonus_type: 'frequent_redeemer_monthly' }
         );
-        console.log(`🏆 Bonus frequent redeemer otorgado a usuario ${userId}`);
       }
     } catch (error) {
       console.error('❌ Error verificando bonus frequent redeemer:', error);
@@ -644,7 +630,6 @@ class RewardsService {
   }
 
   async sendRedemptionNotification(userId, reward, redemption) {
-    console.log(`📧 Enviando notificación de canje a usuario ${userId}: ${reward.nombre}`);
     // Aquí se implementaría el envío real de notificación
   }
 }

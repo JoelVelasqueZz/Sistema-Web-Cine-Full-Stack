@@ -232,14 +232,7 @@ class Order {
     order.subtotal = parseFloat(order.subtotal) || 0;
     order.impuestos = parseFloat(order.impuestos) || 0;
     order.cargo_servicio = parseFloat(order.cargo_servicio) || 0;
-    
-    console.log('✅ Orden detallada obtenida:', {
-      orderId: order.id,
-      peliculas: order.items_peliculas?.length || 0,
-      productos: order.items_bar?.length || 0,
-      total: order.total
-    });
-    
+
     return order;
   } catch (error) {
     console.error('❌ Error al obtener orden detallada:', error);

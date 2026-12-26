@@ -15,7 +15,6 @@ import autoTable from 'jspdf-autotable';
   styleUrls: ['./admin-users.component.css']
 })
 export class AdminUsersComponent implements OnInit {
-  
   // Datos de usuarios
   allUsers: Usuario[] = [];
   filteredUsers: Usuario[] = [];
@@ -78,7 +77,6 @@ export class AdminUsersComponent implements OnInit {
     
     this.userService.getAllUsers().subscribe({
       next: (users) => {
-        console.log('📡 Usuarios cargados desde BD:', users.length);
         this.allUsers = users;
         this.applyFilters();
         this.loading = false;
@@ -112,8 +110,6 @@ export class AdminUsersComponent implements OnInit {
     // 🎯 Cargar favoritas ESPECÍFICAS del usuario usando API
     this.userService.getUserFavoritesById(user.id).subscribe({
       next: (favoritas) => {
-        console.log(`📊 Usuario ${user.nombre} (ID: ${user.id}) tiene ${favoritas.length} favoritas`);
-        
         // 🔥 Actualizar cache específico del usuario
         if (this.userStats[user.id]) {
           this.userStats[user.id].favoritas = favoritas.length;
@@ -121,7 +117,7 @@ export class AdminUsersComponent implements OnInit {
         }
       },
       error: (error) => {
-        console.error(`❌ Error cargando favoritas para usuario ${user.nombre} (ID: ${user.id}):`, error);
+        console.error(`❌ Error cargando favoritas para usuario ${user.id}:`, error);
         
         if (this.userStats[user.id]) {
           this.userStats[user.id].favoritas = 0;
@@ -133,8 +129,6 @@ export class AdminUsersComponent implements OnInit {
     // 🔥 CORREGIDO: Cargar historial ESPECÍFICO del usuario usando API
     this.userService.getUserHistoryById(user.id, { limit: 50 }).subscribe({
       next: (historial) => {
-        console.log(`📊 Usuario ${user.nombre} (ID: ${user.id}) tiene ${historial.length} en historial`);
-        
         if (this.userStats[user.id]) {
           this.userStats[user.id].historial = historial.length;
           this.checkIfStatsComplete(user.id);
@@ -264,7 +258,6 @@ export class AdminUsersComponent implements OnInit {
       return 0;
     }
     
-    console.log(`📊 Favoritas para usuario ID ${userId}: ${stats.favoritas}`);
     return stats.favoritas;
   }
 
@@ -275,7 +268,6 @@ export class AdminUsersComponent implements OnInit {
       return 0;
     }
     
-    console.log(`📊 Historial para usuario ID ${userId}: ${stats.historial}`);
     return stats.historial;
   }
 
@@ -286,8 +278,6 @@ export class AdminUsersComponent implements OnInit {
 
   // 🆕 Forzar recarga de estadísticas para un usuario específico
   refreshUserStats(userId: number): void {
-  console.log(`🔄 Recargando estadísticas para usuario ID: ${userId}`);
-  
   if (this.userStats[userId]) {
     this.userStats[userId].loading = true;
   }
@@ -295,8 +285,6 @@ export class AdminUsersComponent implements OnInit {
   // Recargar favoritas usando API específica para admin
   this.userService.getUserFavoritesById(userId).subscribe({
     next: (favoritas) => {
-      console.log(`✅ Favoritas recargadas para usuario ${userId}: ${favoritas.length}`);
-      
       if (this.userStats[userId]) {
         this.userStats[userId].favoritas = favoritas.length;
         this.userStats[userId].lastUpdated = Date.now();
@@ -314,8 +302,6 @@ export class AdminUsersComponent implements OnInit {
   // 🔥 CORREGIDO: Recargar historial usando API específica para admin
   this.userService.getUserHistoryById(userId, { limit: 50 }).subscribe({
     next: (historial) => {
-      console.log(`✅ Historial recargado para usuario ${userId}: ${historial.length}`);
-      
       if (this.userStats[userId]) {
         this.userStats[userId].historial = historial.length;
         this.userStats[userId].loading = false;
@@ -615,12 +601,8 @@ export class AdminUsersComponent implements OnInit {
    * Ver historial detallado de un usuario específico
    */
   viewUserHistory(user: Usuario): void {
-    console.log(`📋 [ADMIN] Viendo historial de usuario: ${user.nombre} (ID: ${user.id})`);
-    
     this.userService.getUserHistoryById(user.id, { limit: 50 }).subscribe({
       next: (historial) => {
-        console.log(`📊 Historial obtenido: ${historial.length} elementos`);
-        
         // Mostrar historial en alert
         this.showUserHistoryAlert(user, historial);
       },

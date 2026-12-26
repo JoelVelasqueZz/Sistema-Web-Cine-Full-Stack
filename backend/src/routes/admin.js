@@ -20,8 +20,6 @@ router.use(requireAdmin);
  */
 router.get('/stats', async (req, res) => {
   try {
-    console.log('📊 Obteniendo estadísticas administrativas REALES...');
-
     // ========== ESTADÍSTICAS PRINCIPALES ==========
     
     // Películas
@@ -255,13 +253,6 @@ router.get('/stats', async (req, res) => {
       }))
     };
 
-    console.log('✅ Estadísticas REALES obtenidas:', {
-      peliculas: stats.totalPeliculas,
-      usuarios: stats.totalUsuarios,
-      ventas: stats.totalVentas,
-      ingresosMes: stats.ingresosMes
-    });
-
     res.json({
       success: true,
       data: stats,
@@ -285,8 +276,6 @@ router.get('/stats', async (req, res) => {
  */
 router.get('/bar-stats', async (req, res) => {
   try {
-    console.log('🍿 Obteniendo estadísticas del bar REALES...');
-
     // ========== ESTADÍSTICAS GENERALES DEL BAR CORREGIDAS ==========
     const barStatsQuery = await pool.query(`
       SELECT 
@@ -401,14 +390,6 @@ router.get('/bar-stats', async (req, res) => {
     const barData = barStatsQuery.rows[0];
     const tendenciasData = tendenciasBarQuery.rows[0];
 
-    // 🔧 DEBUG: Log de los datos obtenidos
-    console.log('🔍 Datos del bar obtenidos:', {
-      totalProductos: barData.total_productos,
-      precioPromedio: barData.precio_promedio,
-      precioMinimo: barData.precio_minimo,
-      precioMaximo: barData.precio_maximo
-    });
-
     const stats = {
       // Estadísticas generales REALES
       totalProductos: parseInt(barData.total_productos) || 0,
@@ -471,13 +452,6 @@ router.get('/bar-stats', async (req, res) => {
       }
     };
 
-    console.log('✅ Estadísticas del bar REALES obtenidas:', {
-      productos: stats.totalProductos,
-      precioPromedio: stats.precioPromedio,
-      ventasReales: stats.ventasSimuladasBar.length,
-      ingresosReales: stats.tendenciasBar.ingresoUltimos30Dias
-    });
-
     res.json({
       success: true,
       data: stats,
@@ -502,8 +476,6 @@ router.get('/bar-stats', async (req, res) => {
 router.get('/ventas-report', async (req, res) => {
   try {
     const { fechaInicio, fechaFin } = req.query;
-    
-    console.log(`📊 Generando reporte de ventas REAL: ${fechaInicio} - ${fechaFin}`);
 
     const reportQuery = await pool.query(`
       SELECT 

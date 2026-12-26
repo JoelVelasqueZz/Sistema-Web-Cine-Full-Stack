@@ -131,7 +131,6 @@ export class AdminBarComponent implements OnInit, OnDestroy {
         this.aplicarFiltros();
         this.calcularEstadisticas();
         this.cargando = false;
-        console.log('Productos del bar cargados:', this.productos.length);
       },
       error: (error) => {
         console.error('Error al cargar productos:', error);
@@ -173,7 +172,6 @@ export class AdminBarComponent implements OnInit, OnDestroy {
     this.resetearEstadosImagen();
     
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    console.log('Editando producto:', producto.nombre);
   }
 
   private prepararFormularioParaEdicion(producto: ProductoBar): void {
@@ -195,8 +193,6 @@ export class AdminBarComponent implements OnInit, OnDestroy {
   // ==================== CRUD DE PRODUCTOS ====================
 
   async guardarProducto(): Promise<void> {
-    console.log('🔍 Estado actual del formulario:', this.productoForm);
-    
     const validacion = this.validarFormulario();
     if (!validacion.esValido) {
       this.manejarErroresValidacion(validacion.errores);
@@ -204,7 +200,6 @@ export class AdminBarComponent implements OnInit, OnDestroy {
     }
 
     const productoParaEnviar = this.limpiarFormularioParaEnvio();
-    console.log('📤 Datos que se enviarán:', productoParaEnviar);
 
     this.procesando = true;
     this.erroresValidacion = [];
@@ -229,7 +224,6 @@ export class AdminBarComponent implements OnInit, OnDestroy {
     const validacion = this.barService.validateProductoData(this.productoForm as ProductoBar);
     
     if (!validacion.valid) {
-      console.log('❌ Errores de validación:', validacion.errors);
       return { esValido: false, errores: validacion.errors };
     }
     
@@ -242,8 +236,6 @@ export class AdminBarComponent implements OnInit, OnDestroy {
   }
 
   private async crearProducto(productoParaEnviar: ProductoCreateRequest): Promise<void> {
-    console.log('➕ Creando nuevo producto...');
-    
     const sub = this.barService.addProducto(productoParaEnviar).subscribe({
       next: (resultado) => this.manejarExitoCreacion(resultado),
       error: (error) => this.manejarErrorCreacion(error)
@@ -252,8 +244,6 @@ export class AdminBarComponent implements OnInit, OnDestroy {
   }
 
   private async actualizarProducto(productoParaEnviar: ProductoCreateRequest): Promise<void> {
-    console.log('✏️ Actualizando producto existente...');
-    
     const sub = this.barService.updateProducto(this.productoEditandoId, productoParaEnviar).subscribe({
       next: (resultado) => this.manejarExitoActualizacion(resultado),
       error: (error) => this.manejarErrorActualizacion(error)
@@ -262,7 +252,6 @@ export class AdminBarComponent implements OnInit, OnDestroy {
   }
 
   private manejarExitoCreacion(resultado: any): void {
-    console.log('✅ Producto creado exitosamente:', resultado);
     if (resultado) {
       this.toastService.showSuccess('Producto agregado exitosamente');
       this.finalizarOperacionExitosa();
@@ -271,7 +260,6 @@ export class AdminBarComponent implements OnInit, OnDestroy {
   }
 
   private manejarExitoActualizacion(resultado: any): void {
-    console.log('✅ Producto actualizado exitosamente:', resultado);
     if (resultado) {
       this.toastService.showSuccess('Producto actualizado exitosamente');
       this.finalizarOperacionExitosa();
@@ -518,9 +506,7 @@ export class AdminBarComponent implements OnInit, OnDestroy {
 
   private limpiarFormularioParaEnvio(): ProductoCreateRequest {
     const form = this.productoForm;
-    
-    console.log('🔧 Frontend - Formulario antes de limpiar:', JSON.stringify(form, null, 2));
-    
+
     const resultado: any = {
       nombre: (form.nombre || '').trim(),
       descripcion: (form.descripcion || '').trim(),
@@ -541,10 +527,6 @@ export class AdminBarComponent implements OnInit, OnDestroy {
     resultado.tamanos = this.limpiarTamanos(form.tamanos || []);
     resultado.extras = this.limpiarExtras(form.extras || []);
     resultado.combo_items = this.limpiarComboItems(form.combo_items || []);
-
-    console.log('🔧 Frontend - Datos después de limpiar:', JSON.stringify(resultado, null, 2));
-    console.log('🔧 Frontend - Extras específicamente:', resultado.extras);
-    console.log('🔧 Frontend - Tamaños específicamente:', resultado.tamanos);
 
     return resultado;
   }
@@ -569,7 +551,6 @@ export class AdminBarComponent implements OnInit, OnDestroy {
         precio: Number(t.precio)
       }));
     
-    console.log('🔧 Tamaños limpiados:', result);
     return result;
   }
   
@@ -593,7 +574,6 @@ export class AdminBarComponent implements OnInit, OnDestroy {
         precio: Number(e.precio)
       }));
     
-    console.log('🔧 Extras limpiados:', result);
     return result;
   }
   
@@ -615,7 +595,6 @@ export class AdminBarComponent implements OnInit, OnDestroy {
         item_nombre: String(c.item_nombre).trim()
       }));
     
-    console.log('🔧 Combo items limpiados:', result);
     return result;
   }
 

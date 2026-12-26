@@ -13,7 +13,6 @@ import { environment } from '../../environments/environment';
   providedIn: 'root'
 })
 export class CartService {
-
   private readonly API_URL = environment.apiUrl;
   private cartItems: CartItem[] = [];
   private cartSubject = new BehaviorSubject<CartItem[]>([]);
@@ -22,7 +21,6 @@ export class CartService {
   public total$ = this.totalSubject.asObservable();
 
   constructor(private http: HttpClient, private tarifasService: TarifasService) { 
-    console.log('🆕 CartService actualizado con corrección de precios VIP');
     this.loadCartFromStorage();
   }
 
@@ -35,8 +33,6 @@ export class CartService {
   // 🔧 MÉTODO CORREGIDO: Manejar precios VIP correctamente
   addToCart(item: any): Observable<boolean> {
     try {
-      console.log('🛒 CartService.addToCart recibió:', item);
-      
       if (item.tipo === 'pelicula' || (item.pelicula && item.funcion)) {
         const asientosSeleccionados = item.asientos_seleccionados || [];
         const asientosInfo = item.asientos_info || [];
@@ -89,7 +85,6 @@ export class CartService {
       );
 
       if (existingItem) {
-        console.log('⚠️ Ya existe este item exacto en el carrito, no se agrega duplicado');
         observer.next(false);
         observer.complete();
         return;
@@ -104,22 +99,11 @@ export class CartService {
         subtotal = precioTotalReal;
         precioUnitario = precioTotalReal / cantidad;
         
-        console.log('💰 Usando precios reales de asientos:', {
-          precioTotalReal: precioTotalReal,
-          cantidad: cantidad,
-          precioUnitario: precioUnitario,
-          asientosInfo: asientosInfo
-        });
       } else {
         // 🔧 FALLBACK: Usar precio de la función
         precioUnitario = funcion.precio;
         subtotal = funcion.precio * cantidad;
         
-        console.log('💰 Usando precio de función (fallback):', {
-          precioFuncion: funcion.precio,
-          cantidad: cantidad,
-          subtotal: subtotal
-        });
       }
 
       // Crear nuevo item con precios correctos
@@ -136,16 +120,6 @@ export class CartService {
       };
 
       this.cartItems.push(cartItem);
-
-      console.log('✅ Item de película agregado al carrito:', {
-        pelicula: pelicula.titulo,
-        funcion: funcion.id,
-        cantidad: cantidad,
-        precioUnitario: precioUnitario,
-        subtotal: subtotal,
-        asientos: asientosSeleccionados || [],
-        tieneAsientosVip: asientosInfo?.some(a => a.es_vip) || false
-      });
 
       this.updateCart();
       observer.next(true);
@@ -227,20 +201,11 @@ export class CartService {
         const maxQuantity = item.tipo === 'pelicula' ? 
           (item.funcion?.asientosDisponibles || 20) : 10;
         
-        const cantidadAnterior = item.cantidad;
         item.cantidad = Math.min(nuevaCantidad, maxQuantity);
         
         // 🔧 RECALCULAR SUBTOTAL MANTENIENDO PRECIO UNITARIO CORRECTO
         item.subtotal = item.precio * item.cantidad;
-        
-        console.log('🔄 Cantidad actualizada:', {
-          itemId: itemId,
-          cantidadAnterior: cantidadAnterior,
-          nuevaCantidad: item.cantidad,
-          precioUnitario: item.precio,
-          nuevoSubtotal: item.subtotal
-        });
-        
+
         this.updateCart();
       }
     }
@@ -255,16 +220,6 @@ export class CartService {
 
   getTotal(): number {
     const total = this.cartItems.reduce((total, item) => total + item.subtotal, 0);
-    console.log('💰 Total del carrito calculado:', {
-      total: total,
-      items: this.cartItems.map(item => ({
-        tipo: item.tipo,
-        cantidad: item.cantidad,
-        precio: item.precio,
-        subtotal: item.subtotal,
-        esVip: item.asientos_info?.some((a: any) => a.es_vip) || false
-      }))
-    });
     return total;
   }
 
@@ -561,18 +516,6 @@ export class CartService {
         this.cartItems = JSON.parse(savedCart);
         this.updateCart();
         
-        // 🔧 LOG PARA DEBUGGING DE PRECIOS
-        console.log('🛒 Carrito cargado desde localStorage:', {
-          items: this.cartItems.length,
-          total: this.getTotal(),
-          detalles: this.cartItems.map(item => ({
-            tipo: item.tipo,
-            cantidad: item.cantidad,
-            precio: item.precio,
-            subtotal: item.subtotal,
-            esVip: item.asientos_info?.some((a: any) => a.es_vip) || false
-          }))
-        });
       } catch (error) {
         console.error('Error cargando carrito:', error);
         this.cartItems = [];
@@ -616,23 +559,6 @@ export class CartService {
     };
   }
 
-  // 🆕 MÉTODO PARA DEBUGGING DE PRECIOS
-  debugCartPrices(): void {
-    console.log('🔍 DEBUG: Precios del carrito:', {
-      totalItems: this.cartItems.length,
-      totalGeneral: this.getTotal(),
-      items: this.cartItems.map(item => ({
-        id: item.id,
-        tipo: item.tipo,
-        nombre: item.tipo === 'pelicula' ? item.pelicula?.titulo : item.barProduct?.nombre,
-        cantidad: item.cantidad,
-        precioUnitario: item.precio,
-        subtotal: item.subtotal,
-        asientosInfo: item.asientos_info || 'N/A',
-        tieneVip: item.asientos_info?.some((a: any) => a.es_vip) || false
-      }))
-    });
-  }
 }
 
 // ==================== INTERFACES ACTUALIZADAS ====================

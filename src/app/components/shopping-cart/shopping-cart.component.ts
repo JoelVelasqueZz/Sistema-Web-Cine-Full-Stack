@@ -12,7 +12,6 @@ import { ToastService } from '../../services/toast.service';
   styleUrls: ['./shopping-cart.component.css']
 })
 export class ShoppingCartComponent implements OnInit, OnDestroy {
-
   cartItems: CartItem[] = [];
   cargando: boolean = true;
   procesandoPago: boolean = false;
@@ -41,7 +40,6 @@ export class ShoppingCartComponent implements OnInit, OnDestroy {
     this.cartSubscription = this.cartService.cart$.subscribe(items => {
       this.cartItems = items;
       this.cargando = false;
-      console.log('Carrito actualizado:', this.cartItems);
     });
   }
 

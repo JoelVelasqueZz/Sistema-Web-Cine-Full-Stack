@@ -18,7 +18,6 @@ import { FunctionService } from '../../../services/function.service';
   styleUrls: ['./admin-layout.component.css']
 })
 export class AdminLayoutComponent implements OnInit, OnDestroy {
-  
   currentSection: string = 'Dashboard';
   loading: boolean = false;
   refreshing: boolean = false;
@@ -68,7 +67,6 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
       this.updateLastUpdate();
     }, 60000);
 
-    console.log('📊 Panel de administración inicializado');
   }
 
   // Totales del menú lateral
@@ -129,7 +127,6 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
 
   refreshData(): void {
   this.refreshing = true;
-  console.log('🔄 Refrescando datos...');
   
   // Recargar todos los datos reales
   this.loadInitialData();
@@ -138,17 +135,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
     this.refreshing = false;
     this.updateLastUpdate();
     this.toastService.showSuccess('Datos actualizados correctamente');
-    
-    // Log del estado actual
-    console.log('📊 Estado después del refresh:', {
-      peliculas: this.totalMovies,
-      proximosEstrenos: this.totalComingSoon,
-      funciones: this.totalFunctions,
-      usuarios: this.totalUsers,
-      productosBar: this.totalBarProducts,
-      recompensas: this.totalRewards
-    });
-    
+
     // Recargar datos de la sección actual
     this.reloadCurrentSectionData();
   }, 1500);
@@ -202,9 +189,7 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
   }
 
   quickAddReward(): void {
-    console.log('🎁 Navegando a agregar nueva recompensa...');
     this.router.navigate(['/admin/rewards']).then(() => {
-      console.log('✅ Navegación completada a /admin/rewards');
       this.toastService.showInfo('Redirigiendo a agregar recompensa...');
     });
   }
@@ -252,7 +237,6 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
                    `• Última actualización: ${this.lastUpdate}`;
     
     alert(mensaje);
-    console.log('📊 Estado del sistema:', status);
   }
 
   // ==================== RESTO DE MÉTODOS (SIN CAMBIOS) ====================
@@ -319,16 +303,6 @@ export class AdminLayoutComponent implements OnInit, OnDestroy {
 
   getActiveClass(route: string): string {
     return this.isRouteActive(route) ? 'active bg-primary text-white' : '';
-  }
-
-  onSidebarClick(): void {
-    if (window.innerWidth < 768) {
-      console.log('📱 Click en sidebar móvil');
-    }
-  }
-
-  onWindowResize(): void {
-    console.log('📐 Ventana redimensionada');
   }
 
 }

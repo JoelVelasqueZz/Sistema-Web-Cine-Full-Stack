@@ -14,7 +14,6 @@ import { TarifasService } from '../../services/tarifas.service';
   styleUrls: ['./profile.component.css']
 })
 export class ProfileComponent implements OnInit {
-  
   currentUser: Usuario | null = null;
   userStats: UserStats | null = null;
   pointsStats: PointsStats | null = null;
@@ -75,7 +74,6 @@ export class ProfileComponent implements OnInit {
       this.userService.getUserStats(this.currentUser.id).subscribe({
         next: (stats) => {
           this.userStats = stats;
-          console.log('📊 Estadísticas de usuario cargadas:', stats);
         },
         error: (error) => {
           console.error('❌ Error al cargar estadísticas de usuario:', error);
@@ -115,11 +113,6 @@ export class ProfileComponent implements OnInit {
 
       // 🔧 CORREGIDO: Dar puntos de bienvenida
       this.pointsService.giveWelcomePoints().subscribe({
-        next: (success) => {
-          if (success) {
-            console.log('✅ Puntos de bienvenida otorgados');
-          }
-        },
         error: (error) => {
           console.error('❌ Error con puntos de bienvenida:', error);
         }
@@ -138,7 +131,6 @@ export class ProfileComponent implements OnInit {
         if (response.success && response.data) {
           this.userComments = response.data.comentarios || [];
           this.userCommentsTotalPages = response.data.pagination?.totalPages || 1;
-          console.log('✅ Comentarios del usuario con reacciones cargados:', this.userComments.length);
         }
         this.loadingUserComments = false;
       },
@@ -253,7 +245,6 @@ getCommentStatusText(estado: string): string {
   };
   return statusMap[estado] || estado;
 }
-
 
   // 🆕 MÉTODO SIMPLE PARA OBTENER EL CONTEO CORRECTO DE FAVORITAS
   getFavoritesCount(): number {

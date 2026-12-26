@@ -100,9 +100,6 @@ export class AdminComingSoonComponent implements OnInit, OnDestroy {
       return;
     }
 
-    console.log('🧪 Probando conexión a API...');
-    this.movieService.testComingSoonConnection();
-
     this.cargarEstrenos();
     
     this.subscriptions.add(
@@ -128,7 +125,6 @@ export class AdminComingSoonComponent implements OnInit, OnDestroy {
     
     this.movieService.getProximosEstrenosHybrid().subscribe(
       estrenos => {
-        console.log('📡 Próximos estrenos cargados:', estrenos.length);
         this.estrenos = estrenos;
         
         this.aplicarFiltros();

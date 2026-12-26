@@ -13,7 +13,6 @@ declare var bootstrap: any;
   standalone: false
 })
 export class AdminRewardsComponent implements OnInit {
-
   // ==================== PROPIEDADES ====================
   rewards: Reward[] = [];
   filteredRewards: Reward[] = [];
@@ -131,7 +130,6 @@ export class AdminRewardsComponent implements OnInit {
         next: (rewards: Reward[]) => {
           this.rewards = rewards;
           this.applyFilters();
-          console.log('✅ Recompensas cargadas:', this.rewards);
         },
         error: (error: any) => {
           console.error('❌ Error cargando recompensas:', error);
@@ -265,7 +263,6 @@ export class AdminRewardsComponent implements OnInit {
   onRewardImageLoad(event: any): void {
     this.rewardImageLoaded = true;
     this.rewardImageError = false;
-    console.log('✅ Imagen de recompensa cargada correctamente');
   }
   
   /**
@@ -274,7 +271,6 @@ export class AdminRewardsComponent implements OnInit {
   onRewardImageError(event: any): void {
     this.rewardImageLoaded = false;
     this.rewardImageError = true;
-    console.log('❌ Error al cargar imagen de recompensa');
   }
   
   /**
@@ -310,9 +306,7 @@ export class AdminRewardsComponent implements OnInit {
     // 🆕 Resetear estado de imagen al editar
     this.rewardImageLoaded = false;
     this.rewardImageError = false;
-    
-    console.log('📝 Editando recompensa:', this.rewardForm);
-    
+
     this.openModal('rewardFormModal');
   }
   
@@ -415,23 +409,18 @@ export class AdminRewardsComponent implements OnInit {
   onTipoChange(): void {
   const tiposConStock = ['producto', 'paquete', 'experiencia'];
   const tiposConValor = ['descuento', 'producto', 'paquete'];
-  
-  console.log('🔄 Tipo cambiado a:', this.rewardForm.tipo);
-  
+
   if (!tiposConStock.includes(this.rewardForm.tipo || '')) {
     // Para tipos que no necesitan stock, establecer como null
     this.rewardForm.stock = null;
-    console.log('📦 Stock establecido como NULL para tipo:', this.rewardForm.tipo);
   } else if (this.rewardForm.stock === null || this.rewardForm.stock === undefined) {
     // Para tipos que sí necesitan stock, establecer 0 por defecto
     this.rewardForm.stock = 0;
-    console.log('📦 Stock establecido como 0 para tipo:', this.rewardForm.tipo);
   }
 
   if (!tiposConValor.includes(this.rewardForm.tipo || '')) {
     // Para tipos que no necesitan valor, establecer como 0
     this.rewardForm.valor = 0;
-    console.log('💰 Valor establecido como 0 para tipo:', this.rewardForm.tipo);
   }
   
   // Limpiar errores
@@ -486,17 +475,6 @@ export class AdminRewardsComponent implements OnInit {
       dataToSend.stock = null;
     }
 
-    // 🔧 DEBUG: Logs detallados para diagnosticar
-    console.log('🔍 DATOS ANTES DE ENVIAR:');
-    console.log('- Tipo:', this.rewardForm.tipo);
-    console.log('- Necesita stock?', this.needsStock());
-    console.log('- Necesita valor?', this.needsValue());
-    console.log('- Form stock:', this.rewardForm.stock);
-    console.log('- Form valor:', this.rewardForm.valor);
-    console.log('- Data stock final:', dataToSend.stock);
-    console.log('- Data valor final:', dataToSend.valor);
-    console.log('- Datos completos:', JSON.stringify(dataToSend, null, 2));
-    
     if (this.editMode && this.rewardForm.id) {
       // Actualizar recompensa existente
       this.rewardsService.updateReward(this.rewardForm.id, dataToSend).subscribe({

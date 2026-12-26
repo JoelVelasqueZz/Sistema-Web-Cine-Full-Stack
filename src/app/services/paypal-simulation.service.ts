@@ -4,14 +4,11 @@ import { Injectable } from '@angular/core';
   providedIn: 'root'
 })
 export class PaypalSimulationService {
-
   constructor() { }
 
   // ✅ MÉTODO PRINCIPAL - simulatePayPalRedirect
   simulatePayPalRedirect(orderData: any): Promise<PayPalResult> {
     return new Promise((resolve, reject) => {
-      console.log('🔄 Iniciando proceso PayPal...', orderData);
-      
       // Verificar si el navegador permite popups
       if (!this.canOpenPopup()) {
         reject({

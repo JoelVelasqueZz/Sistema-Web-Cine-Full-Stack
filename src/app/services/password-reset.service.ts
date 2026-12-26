@@ -9,12 +9,10 @@ import { environment } from '../../environments/environment';
   providedIn: 'root'
 })
 export class PasswordResetService {
-
   // 🔗 API Configuration
   private readonly API_URL = environment.apiUrl;
 
   constructor(private http: HttpClient) {
-    console.log('🔐 PasswordResetService conectado a API:', this.API_URL);
   }
 
   // ==================== MÉTODOS DE RECUPERACIÓN ====================
@@ -27,8 +25,6 @@ export class PasswordResetService {
 
     return this.http.post<any>(`${this.API_URL}/auth/forgot-password`, body).pipe(
       map(response => {
-        console.log('🔍 Respuesta de forgot-password:', response);
-        
         if (response.success) {
           return {
             success: true,
@@ -54,8 +50,6 @@ export class PasswordResetService {
   validateResetToken(token: string): Observable<TokenValidationResponse> {
     return this.http.get<any>(`${this.API_URL}/auth/validate-reset-token/${token}`).pipe(
       map(response => {
-        console.log('🔍 Respuesta de validate-token:', response);
-        
         if (response.success && response.data) {
           return {
             success: true,
@@ -90,8 +84,6 @@ export class PasswordResetService {
 
     return this.http.post<any>(`${this.API_URL}/auth/reset-password`, body).pipe(
       map(response => {
-        console.log('🔍 Respuesta de reset-password:', response);
-        
         if (response.success) {
           return {
             success: true,

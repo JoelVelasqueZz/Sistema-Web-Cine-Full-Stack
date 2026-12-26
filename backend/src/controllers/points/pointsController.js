@@ -10,9 +10,7 @@ class PointsController {
   async getUserPoints(req, res) {
     try {
       const userId = req.user?.id;
-      
-      console.log(`💰 Obteniendo puntos del usuario ${userId}`);
-      
+
       const points = await this.pointsModel.getUserPoints(userId);
       
       res.json({
@@ -35,9 +33,7 @@ class PointsController {
   async getUserPointsStats(req, res) {
     try {
       const userId = req.user?.id;
-      
-      console.log(`📊 Obteniendo estadísticas de puntos del usuario ${userId}`);
-      
+
       const stats = await this.pointsModel.getUserPointsStats(userId);
       
       res.json({
@@ -63,9 +59,7 @@ class PointsController {
       const page = parseInt(req.query.page) || 1;
       const limit = parseInt(req.query.limit) || 20;
       const offset = (page - 1) * limit;
-      
-      console.log(`📋 Obteniendo historial de puntos del usuario ${userId}, página ${page}`);
-      
+
       const history = await this.pointsModel.getPointsHistory(userId, limit, offset);
       
       res.json({
@@ -94,9 +88,7 @@ class PointsController {
   async giveWelcomePoints(req, res) {
     try {
       const userId = req.user?.id;
-      
-      console.log(`🎉 Otorgando puntos de bienvenida al usuario ${userId}`);
-      
+
       const result = await this.pointsModel.giveWelcomePoints(userId);
       
       if (result.success) {
@@ -146,9 +138,7 @@ class PointsController {
           message: 'Datos requeridos: userId, puntos (>0), concepto'
         });
       }
-      
-      console.log(`➕ Admin ${adminId} agregando ${puntos} puntos al usuario ${userId}: ${concepto}`);
-      
+
       const result = await this.pointsModel.addPoints(
         userId,
         puntos,
@@ -188,9 +178,7 @@ class PointsController {
           message: 'Datos requeridos: puntos (>0), concepto'
         });
       }
-      
-      console.log(`➖ Usuario ${userId} usando ${puntos} puntos: ${concepto}`);
-      
+
       const result = await this.pointsModel.usePoints(userId, puntos, concepto, metadata);
       
       res.json({
@@ -264,8 +252,6 @@ class PointsController {
 
   async getSystemConfig(req, res) {
     try {
-      console.log('⚙️ Obteniendo configuración del sistema de puntos');
-      
       const config = await this.pointsModel.getSystemConfig();
       
       res.json({

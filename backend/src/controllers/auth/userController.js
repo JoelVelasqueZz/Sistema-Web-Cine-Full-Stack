@@ -3,12 +3,8 @@ const User = require('../../models/User');
 // Obtener todos los usuarios (solo admin)
 const getAllUsers = async (req, res) => {
   try {
-    console.log('📡 Obteniendo todos los usuarios...');
-    
     const users = await User.findAll();
-    
-    console.log(`✅ ${users.length} usuarios encontrados`);
-    
+
     res.json({
       success: true,
       data: users,
@@ -37,8 +33,6 @@ const getUserById = async (req, res) => {
       });
     }
 
-    console.log(`📡 Buscando usuario con ID: ${id}`);
-    
     const user = await User.findById(parseInt(id));
     
     if (!user) {
@@ -48,8 +42,6 @@ const getUserById = async (req, res) => {
       });
     }
 
-    console.log(`✅ Usuario encontrado: ${user.nombre}`);
-    
     res.json({
       success: true,
       data: user
@@ -119,8 +111,6 @@ const updateUser = async (req, res) => {
       }
     }
 
-    console.log(`📡 Actualizando usuario ID: ${userId}`);
-    
     // Actualizar usuario
     const updatedUser = await User.update(userId, {
       nombre: nombre || existingUser.nombre,
@@ -130,8 +120,6 @@ const updateUser = async (req, res) => {
     });
 
     if (updatedUser) {
-      console.log(`✅ Usuario actualizado: ${updatedUser.nombre}`);
-      
       res.json({
         success: true,
         message: 'Usuario actualizado exitosamente',
@@ -179,14 +167,10 @@ const toggleUserStatus = async (req, res) => {
       });
     }
 
-    console.log(`📡 Cambiando estado del usuario ${user.nombre} de ${user.is_active} a ${!user.is_active}`);
-    
     // ✅ USAR EL NUEVO MÉTODO ESPECÍFICO
     const updatedUser = await User.updateStatus(userId, !user.is_active);
 
     if (updatedUser) {
-      console.log(`✅ Estado actualizado correctamente: ${updatedUser.nombre} - ${updatedUser.is_active ? 'activo' : 'inactivo'}`);
-      
       res.json({
         success: true,
         message: `Usuario ${updatedUser.is_active ? 'activado' : 'desactivado'} exitosamente`,
@@ -236,14 +220,10 @@ const deleteUser = async (req, res) => {
       });
     }
 
-    console.log(`📡 Eliminando usuario: ${user.nombre}`);
-    
     // Soft delete
     const deletedUser = await User.delete(userId);
 
     if (deletedUser) {
-      console.log(`✅ Usuario eliminado: ${user.nombre}`);
-      
       res.json({
         success: true,
         message: 'Usuario eliminado exitosamente',
@@ -275,11 +255,8 @@ const searchUsers = async (req, res) => {
     }
 
     const searchTerm = q.trim();
-    console.log(`🔍 Buscando usuarios con término: ${searchTerm}`);
 
     const users = await User.search(searchTerm);
-    
-    console.log(`✅ ${users.length} usuarios encontrados`);
 
     res.json({
       success: true,
@@ -300,12 +277,8 @@ const searchUsers = async (req, res) => {
 // Obtener estadísticas de usuarios - solo admin
 const getUserStats = async (req, res) => {
   try {
-    console.log('📊 Obteniendo estadísticas de usuarios...');
-    
     const stats = await User.getStats();
-    
-    console.log('✅ Estadísticas obtenidas');
-    
+
     res.json({
       success: true,
       data: stats

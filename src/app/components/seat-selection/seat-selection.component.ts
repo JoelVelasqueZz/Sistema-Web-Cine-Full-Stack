@@ -71,12 +71,6 @@ export class SeatSelectionComponent implements OnInit {
     this.funcionId = this.route.snapshot.paramMap.get('funcionId') || '';
     this.cantidad = Number(this.route.snapshot.paramMap.get('cantidad')) || 1;
 
-    console.log('🎬 Parámetros recibidos:', {
-      peliculaId: this.peliculaId,
-      funcionId: this.funcionId,
-      cantidad: this.cantidad
-    });
-
     if (!this.peliculaId || !this.funcionId) {
       this.toastService.showError('Parámetros inválidos');
       this.router.navigate(['/movies']);
@@ -88,7 +82,6 @@ export class SeatSelectionComponent implements OnInit {
       next: (pelicula) => {
         if (pelicula) {
           this.pelicula = pelicula;
-          console.log('✅ Película cargada:', pelicula.titulo);
           this.cargarFuncion();
         } else {
           console.error('Película no encontrada');
@@ -110,7 +103,6 @@ export class SeatSelectionComponent implements OnInit {
       next: (funcion) => {
         if (funcion) {
           this.funcion = funcion;
-          console.log('✅ Función cargada:', funcion);
           this.cargarAsientosReales();
         } else {
           console.error('Función no encontrada');
@@ -128,8 +120,6 @@ export class SeatSelectionComponent implements OnInit {
   }
 
   private cargarAsientosReales(): void {
-    console.log('🪑 Cargando asientos reales para función:', this.funcionId);
-    
     this.functionService.getSeatsForFunction(this.funcionId).subscribe({
       next: (response) => {
         if (response.success && response.data) {
@@ -139,14 +129,7 @@ export class SeatSelectionComponent implements OnInit {
             isSelected: false,
             isDisabled: seat.esta_deshabilitado || false
           }));
-          
-          console.log(`✅ ${this.seats.length} asientos cargados desde la BD`);
-          console.log('💰 Precios de asientos:', this.seats.map(s => ({ 
-            seat: s.seat_id, 
-            precio: s.precio, 
-            es_vip: s.es_vip 
-          })));
-          
+
           this.cargando = false;
         } else {
           console.error('❌ No se pudieron cargar los asientos');
@@ -187,11 +170,6 @@ export class SeatSelectionComponent implements OnInit {
       this.selectedSeats.push(seat);
     }
     
-    console.log('🪑 Asientos seleccionados:', this.selectedSeats.map(s => ({
-      seat_id: s.seat_id,
-      precio: s.precio,
-      es_vip: s.es_vip
-    })));
   }
 
   // ==================== UTILIDADES DE ASIENTOS ====================
@@ -289,17 +267,6 @@ export class SeatSelectionComponent implements OnInit {
     const totalPrecio = this.getTotalPrice();
     const precioPromedio = totalPrecio / this.selectedSeats.length;
 
-    console.log('💰 Cálculo de precios:', {
-      totalPrecio: totalPrecio,
-      cantidad: this.selectedSeats.length,
-      precioPromedio: precioPromedio,
-      asientos: this.selectedSeats.map(s => ({
-        seat_id: s.seat_id,
-        precio: parseFloat(s.precio),
-        es_vip: s.es_vip
-      }))
-    });
-
     // 🔧 CREAR ITEM CON PRECIOS CORRECTOS
     const itemParaCarrito = {
       tipo: 'pelicula',
@@ -322,16 +289,11 @@ export class SeatSelectionComponent implements OnInit {
       precio_total_real: totalPrecio
     };
 
-    console.log('🛒 Agregando al carrito desde seat-selection:', itemParaCarrito);
-
     this.cartService.addToCart(itemParaCarrito).subscribe({
       next: (exito) => {
         if (exito) {
           this.toastService.showSuccess(`¡${this.selectedSeats.length} asiento(s) agregado(s) al carrito!`);
-          
-          console.log('✅ Item agregado correctamente al carrito');
-          console.log('🛒 Carrito actual:', this.cartService.getCartItems());
-          
+
           this.router.navigate(['/cart']);
         } else {
           this.toastService.showError('No se pudo agregar al carrito');
