@@ -74,7 +74,6 @@
           <div class="fila-c-fin">
             <span class="monto-c">{{ formatCurrency(order.total) }}</span>
             <button class="btn btn-outline-secondary btn-sm" (click)="viewOrderDetails(order.id)" [disabled]="loadingOrderDetails">Ver</button>
-            <button class="btn btn-outline-secondary btn-sm" (click)="reorderItems(order)" *ngIf="order.estado === 'completada'">Repetir</button>
             <button class="btn btn-outline-secondary btn-sm" (click)="cancelOrder(order.id)" *ngIf="canCancelOrder(order)">Cancelar</button>
           </div>
         </div>
@@ -159,7 +158,6 @@
 
       <div class="modal-footer">
         <button type="button" class="btn btn-outline-secondary" (click)="closeOrderModal()">Cerrar</button>
-        <button type="button" class="btn btn-primary" (click)="reorderItems(selectedOrder!)" *ngIf="selectedOrder?.estado === 'completada'">Repetir compra</button>
       </div>
     </div>
   </div>

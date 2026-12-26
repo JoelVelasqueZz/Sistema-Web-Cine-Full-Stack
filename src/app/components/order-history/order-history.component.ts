@@ -208,12 +208,6 @@ export class OrderHistoryComponent implements OnInit, OnDestroy {
     }
   }
 
-  reorderItems(order: Order): void {
-    this.toastService.showInfo(
-      `Función de reordenar próximamente disponible para la orden #${order.id.substring(0, 8)}`
-    );
-  }
-
   // ==================== MÉTODOS DE FILTRADO ====================
 
   getFilteredOrders(): Order[] {

@@ -251,11 +251,6 @@ const routes: Routes = [
         data: { title: 'Gestión del Bar' }
       },
       {
-        path: 'points',
-        component: AdminDashboardComponent, // Temporal
-        data: { title: 'Gestión de Puntos' }
-      },
-      {
         path: 'rewards',
         component: AdminRewardsComponent,
         data: { title: 'Gestión de Recompensas' }

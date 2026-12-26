@@ -353,8 +353,6 @@ private loadBarProductsHTTP(): void {
       this.currentSection = 'Gestión de Recompensas';
     } else if (url.includes('/admin/users')) {
       this.currentSection = 'Gestión de Usuarios';
-    } else if (url.includes('/admin/points')) {
-      this.currentSection = 'Sistema de Puntos';
     } else if (url.includes('/admin/reports')) {
       this.currentSection = 'Reportes';
     } else if (url.includes('/admin/config')) {

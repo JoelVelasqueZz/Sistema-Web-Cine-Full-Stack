@@ -420,24 +420,6 @@ export class AdminUsersComponent implements OnInit {
     }
   }
 
-  editUser(user: Usuario): void {
-    this.toastService.showInfo(`Función de edición para ${user.nombre} (próximamente disponible)`);
-    console.log('Editando usuario:', user);
-  }
-
-  sendEmailToUser(user: Usuario): void {
-    if (this.processing) return;
-
-    this.processing = true;
-    this.toastService.showInfo(`Enviando email a ${user.nombre}...`);
-    
-    setTimeout(() => {
-      this.toastService.showSuccess(`Email enviado exitosamente a ${user.email}`);
-      this.processing = false;
-      console.log('Email enviado a:', user);
-    }, 2000);
-  }
-
   confirmDeleteUser(user: Usuario): void {
     if (user.id === this.currentUserId) {
       this.toastService.showWarning('No puedes eliminar tu propia cuenta');
