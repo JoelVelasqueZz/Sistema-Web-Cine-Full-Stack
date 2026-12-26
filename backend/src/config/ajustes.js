@@ -5,8 +5,6 @@ const { query } = require('./database');
 const DEFECTOS = {
   puntos_por_dolar: 1,
   puntos_bienvenida: 50,
-  puntos_referido: 100,
-  puntos_nuevo_usuario: 25,
   precio_entrada_base: 8.5,
   precio_vip_multiplicador: 1.5,
   impuesto_porcentaje: 8,

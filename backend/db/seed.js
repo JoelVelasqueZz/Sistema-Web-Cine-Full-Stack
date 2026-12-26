@@ -83,7 +83,7 @@ const REWARDS = [
       for (const [n, f, c, pts, tipo] of REWARDS)
         await q(`INSERT INTO recompensas (nombre,descripcion,categoria,puntos_requeridos,imagen,tipo,valor) VALUES ($1,$2,$3,$4,$5,$6,10)`,
           [n, `${n} (dato de prueba)`, c, pts, `assets/recompensas/${f}.png`, tipo]);
-    for (const [k, v] of [['puntos_por_dolar', '10'], ['puntos_bienvenida', '100'], ['puntos_referido', '200'], ['puntos_nuevo_usuario', '100']])
+    for (const [k, v] of [['puntos_por_dolar', '10'], ['puntos_bienvenida', '100']])
       await q(`INSERT INTO configuracion_sistema (clave,valor) VALUES ($1,$2) ON CONFLICT (clave) DO NOTHING`, [k, v]);
     const c = await q(`SELECT (SELECT count(*) FROM usuarios) u,(SELECT count(*) FROM peliculas) p,(SELECT count(*) FROM funciones_cine) f,(SELECT count(*) FROM productos_bar) b,(SELECT count(*) FROM recompensas) r`);
     console.log('Seed OK:', c.rows[0]);

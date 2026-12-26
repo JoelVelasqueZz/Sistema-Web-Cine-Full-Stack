@@ -428,7 +428,6 @@ export interface UsuariosReport {
     total_historial: number;
     total_compras: number;
     total_gastado: number;
-    total_referidos: number;
     categoria_cliente: string;
     dias_desde_registro: number;
   }>;
@@ -437,7 +436,6 @@ export interface UsuariosReport {
     totalCompras: number;
     totalGastado: number;
     totalPuntos: number;
-    totalReferidos: number;
     promedioGasto: number;
     promedioCompras: number;
   };

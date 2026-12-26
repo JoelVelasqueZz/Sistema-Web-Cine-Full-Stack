@@ -6,8 +6,6 @@ class Points {
     // 🔧 CORRECCIÓN PRINCIPAL: Cambiar de 1 a 100 puntos por dólar
     this.PUNTOS_POR_DOLAR = 1; // ✅ AHORA: 100 puntos = $1.00
     this.PUNTOS_BIENVENIDA = 50;
-    this.PUNTOS_REFERIDO = 100;
-    this.PUNTOS_NUEVO_USUARIO = 25;
   }
 
   async getUserPoints(userId) {
@@ -123,192 +121,6 @@ class Points {
   }
 }
 
-  async createReferralCode(userId) {
-  try {
-    // Verificar si ya tiene un código activo
-    const existingCode = await query(
-      'SELECT codigo FROM codigos_referido WHERE usuario_id = $1 AND activo = true',
-      [userId]
-    );
-    
-    if (existingCode.rows.length > 0) {
-      return {
-        success: true,
-        codigo: existingCode.rows[0].codigo,
-        message: 'Código de referido existente'
-      };
-    }
-    
-    // Generar nuevo código único
-    let codigo;
-    let isUnique = false;
-    let attempts = 0;
-    
-    while (!isUnique && attempts < 10) {
-      codigo = `REF${userId}${Date.now().toString().slice(-4)}${Math.random().toString(36).substring(2, 4).toUpperCase()}`;
-      
-      const checkUnique = await query(
-        'SELECT id FROM codigos_referido WHERE codigo = $1',
-        [codigo]
-      );
-      
-      if (checkUnique.rows.length === 0) {
-        isUnique = true;
-      }
-      attempts++;
-    }
-    
-    if (!isUnique) {
-      throw new Error('No se pudo generar un código único');
-    }
-    
-    // Insertar el código
-    const insertSql = `
-      INSERT INTO codigos_referido (usuario_id, codigo, activo, usos)
-      VALUES ($1, $2, true, 0)
-      RETURNING codigo
-    `;
-    
-    const result = await query(insertSql, [userId, codigo]);
-    
-    console.log(`🔗 Código de referido creado: ${codigo} para usuario ${userId}`);
-    
-    return {
-      success: true,
-      codigo: result.rows[0].codigo,
-      message: 'Código creado exitosamente'
-    };
-  } catch (error) {
-    console.error('Error al crear código de referido:', error);
-    throw error;
-  }
-}
-  async applyReferralCode(newUserId, referralCode) {
-  try {
-    console.log(`🎁 Aplicando código de referido: ${referralCode} para usuario ${newUserId}`);
-    
-    // 1. Verificar que el código existe y está activo
-    const codeCheck = await query(
-      'SELECT usuario_id FROM codigos_referido WHERE codigo = $1 AND activo = true',
-      [referralCode]
-    );
-    
-    if (codeCheck.rows.length === 0) {
-      throw new Error('Código de referido inválido o inactivo');
-    }
-    
-    const referidorId = codeCheck.rows[0].usuario_id;
-    const { puntos_referido, puntos_nuevo_usuario } = await obtenerAjustes();
-    
-    // 2. Verificar que no se auto-refiera
-    if (referidorId === newUserId) {
-      throw new Error('No puedes usar tu propio código de referido');
-    }
-    
-    // 3. Verificar que el usuario no haya usado un código antes
-    const alreadyReferred = await query(
-      'SELECT id FROM referidos WHERE referido_id = $1',
-      [newUserId]
-    );
-    
-    if (alreadyReferred.rows.length > 0) {
-      throw new Error('Este usuario ya usó un código de referido anteriormente');
-    }
-    
-    // 4. Crear el registro de referido
-    const referidoSql = `
-      INSERT INTO referidos (referidor_id, referido_id, codigo_usado, puntos_otorgados)
-      VALUES ($1, $2, $3, $4)
-      RETURNING id
-    `;
-    
-    const referidoResult = await query(referidoSql, [
-      referidorId, 
-      newUserId, 
-      referralCode, 
-      puntos_referido + puntos_nuevo_usuario
-    ]);
-    
-    // 5. Actualizar contador de usos del código
-    await query(
-      'UPDATE codigos_referido SET usos = usos + 1 WHERE codigo = $1',
-      [referralCode]
-    );
-    
-    // 6. Otorgar puntos al referidor
-    await this.addPoints(
-      referidorId,
-      puntos_referido,
-      `Referido exitoso: usuario ${newUserId}`,
-      { 
-        tipo: 'referido',
-        referido_id: newUserId,
-        codigo_usado: referralCode 
-      }
-    );
-    
-    // 7. Otorgar puntos al nuevo usuario
-    await this.addPoints(
-      newUserId,
-      puntos_nuevo_usuario,
-      `Bienvenida por referido de usuario ${referidorId}`,
-      { 
-        tipo: 'referido_bienvenida',
-        referidor_id: referidorId,
-        codigo_usado: referralCode 
-      }
-    );
-    
-    console.log(`✅ Referido procesado: ${puntos_referido} puntos para referidor, ${puntos_nuevo_usuario} para nuevo usuario`);
-    
-    return {
-      success: true,
-      puntos_referidor: puntos_referido,
-      puntos_nuevo_usuario: puntos_nuevo_usuario,
-      message: 'Código de referido aplicado exitosamente'
-    };
-    
-  } catch (error) {
-    console.error('Error al aplicar código de referido:', error);
-    throw error;
-  }
-}
-
-  async getUserReferrals(userId) {
-  try {
-    const sql = `
-      SELECT 
-        r.id,
-        r.referido_id,
-        r.codigo_usado,
-        r.puntos_otorgados,
-        r.fecha_referido,
-        u.nombre as referido_nombre,
-        u.email as referido_email
-      FROM referidos r
-      JOIN usuarios u ON r.referido_id = u.id
-      WHERE r.referidor_id = $1
-      ORDER BY r.fecha_referido DESC
-    `;
-    
-    const result = await query(sql, [userId]);
-    
-    return result.rows.map(row => ({
-      id: row.id,
-      referido: {
-        id: row.referido_id,
-        nombre: row.referido_nombre,
-        email: row.referido_email
-      },
-      codigo_usado: row.codigo_usado,
-      puntos_otorgados: row.puntos_otorgados,
-      fecha_referido: row.fecha_referido
-    }));
-  } catch (error) {
-    console.error('Error al obtener referidos:', error);
-    throw error;
-  }
-}
 
   // Otorga los puntos de bienvenida configurados, una sola vez por usuario
   async giveWelcomePoints(userId) {
@@ -520,9 +332,7 @@ class Points {
     const ajustes = await obtenerAjustes();
     return {
       puntos_por_dolar: ajustes.puntos_por_dolar,
-      puntos_bienvenida: ajustes.puntos_bienvenida,
-      puntos_referido: ajustes.puntos_referido,
-      puntos_nuevo_usuario: ajustes.puntos_nuevo_usuario
+      puntos_bienvenida: ajustes.puntos_bienvenida
     };
   }
 

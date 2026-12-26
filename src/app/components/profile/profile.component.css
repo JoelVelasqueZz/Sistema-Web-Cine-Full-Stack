@@ -60,12 +60,6 @@
 .progreso-nota { margin: var(--s-2) 0 0; color: var(--niebla); font-size: .9rem; }
 
 /* Invitar */
-.panel-oscuro { display: flex; justify-content: space-between; align-items: center; gap: 1.5rem; flex-wrap: wrap; background: var(--butaca-suave); border-radius: var(--r-panel); padding: 1.75rem; margin-bottom: 1.5rem; }
-.panel-oscuro .panel-titulo { margin-bottom: .25rem; }
-.invita-texto { margin: 0; max-width: 46ch; }
-.codigo { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
-.codigo input { width: 16ch; min-width: 0; padding: .55rem .75rem; border: 2px dashed rgba(11, 92, 63, .35); border-radius: var(--r-control); background: var(--papel); color: var(--tinta); font-stretch: var(--ancho-dato); font-size: 1.1rem; font-weight: 650; text-align: center; }
-.panel-oscuro .btn-outline-light { --bs-btn-color: var(--tinta); --bs-btn-bg: var(--papel); --bs-btn-hover-bg: #fff; --bs-btn-hover-color: var(--butaca); }
 .acciones-pf { display: flex; gap: var(--s-2); flex-wrap: wrap; }
 
 /* Comentarios */

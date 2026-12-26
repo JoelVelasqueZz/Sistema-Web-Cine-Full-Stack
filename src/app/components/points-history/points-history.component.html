@@ -2,7 +2,7 @@
   <div class="pagina-titulo">
     <div>
       <h1>Historial de puntos</h1>
-      <p class="subtitulo-c">Tus movimientos y tus referidos.</p>
+      <p class="subtitulo-c">Los puntos que ganaste y los que usaste.</p>
     </div>
     <div class="saldo"><b>{{ currentUserPoints }}</b><span>puntos disponibles</span></div>
   </div>
@@ -11,20 +11,10 @@
     <div class="cifra-c"><b>{{ currentUserPoints }}</b><span>Disponibles</span></div>
     <div class="cifra-c"><b>{{ getTotalEarned() }}</b><span>Ganados</span></div>
     <div class="cifra-c"><b>{{ getTotalUsed() }}</b><span>Usados</span></div>
-    <div class="cifra-c"><b>{{ referrals.length }}</b><span>Referidos</span></div>
   </div>
 
-  <ul class="nav nav-tabs pestanas" role="tablist">
-    <li class="nav-item" role="presentation">
-      <button type="button" class="nav-link" [class.active]="activeTab === 'transactions'" role="tab" [attr.aria-selected]="activeTab === 'transactions'" (click)="setActiveTab('transactions')">Movimientos</button>
-    </li>
-    <li class="nav-item" role="presentation">
-      <button type="button" class="nav-link" [class.active]="activeTab === 'referrals'" role="tab" [attr.aria-selected]="activeTab === 'referrals'" (click)="setActiveTab('referrals')">Referidos <span class="sello" *ngIf="referrals.length > 0">{{ referrals.length }}</span></button>
-    </li>
-  </ul>
-
   <!-- MOVIMIENTOS -->
-  <div *ngIf="activeTab === 'transactions'">
+  <div>
     <div class="barra-c" *ngIf="!loading">
       <div class="chips" role="group" aria-label="Filtrar por tipo">
         <span class="chips-etiqueta">Tipo</span>
@@ -61,66 +51,6 @@
       <h2>Todavía no hay movimientos</h2>
       <p>Cuando compres o canjees una recompensa, lo verás aquí.</p>
       <button class="btn btn-primary" (click)="goToRewards()">Ver recompensas</button>
-    </div>
-  </div>
-
-  <!-- REFERIDOS -->
-  <div *ngIf="activeTab === 'referrals'">
-    <section class="panel-oscuro">
-      <div>
-        <h2 class="panel-c-titulo">Tu código de referido</h2>
-        <p class="invita-texto">Cuando un amigo se registre con tu código, los dos ganan puntos.</p>
-      </div>
-      <div class="codigo">
-        <input type="text" [value]="referralCode" readonly aria-label="Tu código de referido">
-        <button type="button" class="btn btn-outline-light" (click)="copyReferralCode()" [disabled]="copyingCode">{{ copyingCode ? 'Copiando…' : 'Copiar' }}</button>
-        <button type="button" class="btn btn-primary" (click)="shareReferralCode()">Compartir</button>
-      </div>
-    </section>
-
-    <div class="panel-c aplicar" *ngIf="!showApplyReferralForm">
-      <span>¿Un amigo te pasó un código?</span>
-      <button class="btn btn-outline-secondary btn-sm" (click)="toggleApplyReferralForm()">Aplicar código</button>
-    </div>
-
-    <div class="panel-c" *ngIf="showApplyReferralForm">
-      <h2 class="panel-c-titulo">Aplicar un código</h2>
-      <div class="row g-2 align-items-end">
-        <div class="col-md-7">
-          <label class="form-label" for="codigo-amigo">Código de tu amigo</label>
-          <input id="codigo-amigo" type="text" class="form-control" [(ngModel)]="newReferralCode" [disabled]="applyingReferralCode">
-        </div>
-        <div class="col-md-5 d-flex gap-2">
-          <button class="btn btn-primary" (click)="applyReferralCode()" [disabled]="applyingReferralCode || !newReferralCode.trim()">{{ applyingReferralCode ? 'Aplicando…' : 'Aplicar' }}</button>
-          <button class="btn btn-outline-secondary" (click)="toggleApplyReferralForm()" [disabled]="applyingReferralCode">Cancelar</button>
-        </div>
-      </div>
-    </div>
-
-    <div class="vacio-c" *ngIf="loadingReferrals">
-      <div class="spinner-border" role="status"><span class="visually-hidden">Cargando…</span></div>
-    </div>
-
-    <div *ngIf="!loadingReferrals && referrals.length > 0" class="mt-4">
-      <div class="panel-c-cab">
-        <h2 class="panel-c-titulo">Tus referidos ({{ referrals.length }})</h2>
-        <span class="fila-c-meta m-0">{{ getTotalReferralPoints() }} puntos ganados, {{ getRecentTransactionsCount() }} movimientos en 30 días</span>
-      </div>
-      <div class="lista-c">
-        <div class="fila-c" *ngFor="let referral of referrals; trackBy: trackByReferralId">
-          <div class="fila-c-cuerpo">
-            <h3 class="fila-c-titulo">{{ referral.referido.nombre }}</h3>
-            <p class="fila-c-meta">{{ referral.referido.email }}, código {{ referral.codigoUsado }}, {{ formatDate(referral.fechaReferido) }}</p>
-          </div>
-          <div class="fila-c-fin"><span class="monto-c mas">+{{ referral.puntosOtorgados }}</span></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="vacio-c" *ngIf="!loadingReferrals && referrals.length === 0">
-      <h2>Aún no tienes referidos</h2>
-      <p>Comparte tu código y gana puntos cuando tus amigos se registren.</p>
-      <button class="btn btn-primary" (click)="shareReferralCode()">Compartir mi código</button>
     </div>
   </div>
 

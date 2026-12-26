@@ -75,7 +75,6 @@
             <li><hr class="dropdown-divider"></li>
             <li><a class="dropdown-item" [routerLink]="['/rewards']" [class.active]="isRewardsActive()">Recompensas</a></li>
             <li><a class="dropdown-item" (click)="goToPointsHistory()" role="button" tabindex="0">Historial de puntos</a></li>
-            <li *ngIf="shouldShowPoints()"><button class="dropdown-item" (click)="shareReferralCode()">Compartir código de referido</button></li>
             <ng-container *ngIf="authService.isAdmin()">
               <li><hr class="dropdown-divider"></li>
               <li class="menu-seccion">Administración</li>
@@ -134,8 +133,6 @@
       <div class="modal-body">
         <dl class="reglas-puntos">
           <div><dt>Por cada $1 que gastes</dt><dd>{{ tarifasService.tarifas.puntos_por_dolar }} punto{{ tarifasService.tarifas.puntos_por_dolar === 1 ? '' : 's' }}</dd></div>
-          <div><dt>Por cada amigo que refieras</dt><dd>{{ tarifasService.tarifas.puntos_referido }} puntos</dd></div>
-          <div><dt>Tu amigo, al registrarse con tu código</dt><dd>{{ tarifasService.tarifas.puntos_nuevo_usuario }} puntos</dd></div>
           <div><dt>Al crear tu cuenta</dt><dd>{{ tarifasService.tarifas.puntos_bienvenida }} puntos</dd></div>
         </dl>
         <p class="mb-1"><b>¿Para qué sirven?</b> Canjéalos por entradas, descuentos en el bar y otros premios en Recompensas. 100 puntos equivalen a $1 de descuento.</p>

@@ -80,37 +80,6 @@ END;
 $$;
 
 
---
--- Name: obtener_estadisticas_usuario(integer); Type: FUNCTION; Schema: public; Owner: -
---
-
-CREATE FUNCTION public.obtener_estadisticas_usuario(p_usuario_id integer) RETURNS json
-    LANGUAGE plpgsql
-    AS $$
-DECLARE
-    resultado JSON;
-BEGIN
-    SELECT json_build_object(
-        'total_favoritas', (SELECT COUNT(*) FROM favoritas WHERE usuario_id = p_usuario_id),
-        'total_compras', (SELECT COUNT(*) FROM ordenes WHERE usuario_id = p_usuario_id AND estado = 'completada'),
-        'puntos_actuales', (SELECT COALESCE(puntos_actuales, 0) FROM puntos_usuario WHERE usuario_id = p_usuario_id),
-        'genero_favorito', (
-            SELECT p.genero 
-            FROM favoritas f 
-            JOIN peliculas p ON f.pelicula_id = p.id 
-            WHERE f.usuario_id = p_usuario_id 
-            GROUP BY p.genero 
-            ORDER BY COUNT(*) DESC 
-            LIMIT 1
-        ),
-        'total_referidos', (SELECT COUNT(*) FROM referidos WHERE referidor_id = p_usuario_id)
-    ) INTO resultado;
-    
-    RETURN resultado;
-END;
-$$;
-
-
 SET default_tablespace = '';
 
 SET default_table_access_method = heap;
@@ -167,40 +136,6 @@ CREATE TABLE public.canjes_recompensas (
     fecha_uso timestamp without time zone,
     metadata jsonb
 );
-
-
---
--- Name: codigos_referido; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.codigos_referido (
-    id integer NOT NULL,
-    usuario_id integer,
-    codigo character varying(50) NOT NULL,
-    activo boolean DEFAULT true,
-    usos integer DEFAULT 0,
-    fecha_creacion timestamp without time zone DEFAULT CURRENT_TIMESTAMP
-);
-
-
---
--- Name: codigos_referido_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.codigos_referido_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: codigos_referido_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.codigos_referido_id_seq OWNED BY public.codigos_referido.id;
 
 
 --
@@ -772,40 +707,6 @@ ALTER SEQUENCE public.recompensas_id_seq OWNED BY public.recompensas.id;
 
 
 --
--- Name: referidos; Type: TABLE; Schema: public; Owner: -
---
-
-CREATE TABLE public.referidos (
-    id integer NOT NULL,
-    referidor_id integer,
-    referido_id integer,
-    codigo_usado character varying(50),
-    puntos_otorgados integer DEFAULT 0,
-    fecha_referido timestamp without time zone DEFAULT CURRENT_TIMESTAMP
-);
-
-
---
--- Name: referidos_id_seq; Type: SEQUENCE; Schema: public; Owner: -
---
-
-CREATE SEQUENCE public.referidos_id_seq
-    AS integer
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-
---
--- Name: referidos_id_seq; Type: SEQUENCE OWNED BY; Schema: public; Owner: -
---
-
-ALTER SEQUENCE public.referidos_id_seq OWNED BY public.referidos.id;
-
-
---
 -- Name: transacciones_puntos; Type: TABLE; Schema: public; Owner: -
 --
 
@@ -921,8 +822,7 @@ SELECT u.id,
     (SELECT count(*) FROM public.favoritas f WHERE f.usuario_id = u.id) AS total_favoritas,
     (SELECT count(*) FROM public.historial h WHERE h.usuario_id = u.id) AS total_historial,
     COALESCE(o.compras, 0::bigint) AS total_compras,
-    COALESCE(o.gastado, 0::numeric) AS total_gastado,
-    (SELECT count(DISTINCT r.referido_id) FROM public.referidos r WHERE r.referidor_id = u.id) AS total_referidos
+    COALESCE(o.gastado, 0::numeric) AS total_gastado
 FROM public.usuarios u
 LEFT JOIN public.puntos_usuario pu ON pu.usuario_id = u.id
 LEFT JOIN (
@@ -1012,13 +912,6 @@ CREATE VIEW public.vista_reporte_ventas AS
 --
 
 ALTER TABLE ONLY public.asientos ALTER COLUMN id SET DEFAULT nextval('public.asientos_id_seq'::regclass);
-
-
---
--- Name: codigos_referido id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.codigos_referido ALTER COLUMN id SET DEFAULT nextval('public.codigos_referido_id_seq'::regclass);
 
 
 --
@@ -1120,13 +1013,6 @@ ALTER TABLE ONLY public.recompensas ALTER COLUMN id SET DEFAULT nextval('public.
 
 
 --
--- Name: referidos id; Type: DEFAULT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.referidos ALTER COLUMN id SET DEFAULT nextval('public.referidos_id_seq'::regclass);
-
-
---
 -- Name: transacciones_puntos id; Type: DEFAULT; Schema: public; Owner: -
 --
 
@@ -1162,22 +1048,6 @@ ALTER TABLE ONLY public.canjes_recompensas
 
 ALTER TABLE ONLY public.canjes_recompensas
     ADD CONSTRAINT canjes_recompensas_pkey PRIMARY KEY (id);
-
-
---
--- Name: codigos_referido codigos_referido_codigo_key; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.codigos_referido
-    ADD CONSTRAINT codigos_referido_codigo_key UNIQUE (codigo);
-
-
---
--- Name: codigos_referido codigos_referido_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.codigos_referido
-    ADD CONSTRAINT codigos_referido_pkey PRIMARY KEY (id);
 
 
 --
@@ -1341,27 +1211,11 @@ ALTER TABLE ONLY public.recompensas
 
 
 --
--- Name: referidos referidos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.referidos
-    ADD CONSTRAINT referidos_pkey PRIMARY KEY (id);
-
-
---
 -- Name: transacciones_puntos transacciones_puntos_pkey; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.transacciones_puntos
     ADD CONSTRAINT transacciones_puntos_pkey PRIMARY KEY (id);
-
-
---
--- Name: referidos unique_referral; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.referidos
-    ADD CONSTRAINT unique_referral UNIQUE (referido_id);
 
 
 --
@@ -1630,14 +1484,6 @@ ALTER TABLE ONLY public.canjes_recompensas
 
 
 --
--- Name: codigos_referido codigos_referido_usuario_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.codigos_referido
-    ADD CONSTRAINT codigos_referido_usuario_id_fkey FOREIGN KEY (usuario_id) REFERENCES public.usuarios(id) ON DELETE CASCADE;
-
-
---
 -- Name: combo_items combo_items_producto_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -1755,22 +1601,6 @@ ALTER TABLE ONLY public.producto_tamanos
 
 ALTER TABLE ONLY public.puntos_usuario
     ADD CONSTRAINT puntos_usuario_usuario_id_fkey FOREIGN KEY (usuario_id) REFERENCES public.usuarios(id) ON DELETE CASCADE;
-
-
---
--- Name: referidos referidos_referido_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.referidos
-    ADD CONSTRAINT referidos_referido_id_fkey FOREIGN KEY (referido_id) REFERENCES public.usuarios(id) ON DELETE CASCADE;
-
-
---
--- Name: referidos referidos_referidor_id_fkey; Type: FK CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.referidos
-    ADD CONSTRAINT referidos_referidor_id_fkey FOREIGN KEY (referidor_id) REFERENCES public.usuarios(id) ON DELETE CASCADE;
 
 
 --

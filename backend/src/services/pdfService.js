@@ -207,7 +207,6 @@ class PDFService {
                    .text(`Total de Compras: ${stats.totalCompras || 0}`)
                    .text(`Total Gastado: $${(stats.totalGastado || 0).toFixed(2)}`)
                    .text(`Total de Puntos: ${stats.totalPuntos || 0}`)
-                   .text(`Total Referidos: ${stats.totalReferidos || 0}`)
                    .text(`Gasto Promedio: $${(stats.promedioGasto || 0).toFixed(2)}`)
                    .text(`Compras Promedio: ${(stats.promedioCompras || 0).toFixed(1)}`)
                    .moveDown();

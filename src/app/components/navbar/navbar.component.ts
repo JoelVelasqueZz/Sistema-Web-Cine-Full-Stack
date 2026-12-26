@@ -286,10 +286,6 @@ showEarnPointsInfo(): void {
     modal.show();
   }
 }
-shareReferralCode(): void {
-  // Navegar directamente al historial de puntos donde está la gestión de referidos
-  this.router.navigate(['/points-history']);
-}
 showPointsUsageInfo(): void {
   const modalElement = document.getElementById('pointsUsageModal');
   if (modalElement) {

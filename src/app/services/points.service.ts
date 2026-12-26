@@ -181,127 +181,6 @@ export class PointsService {
     );
   }
 
-  // ==================== SISTEMA DE REFERIDOS ====================
-
-  /**
-   * Obtener código de referido del usuario
-   */
-  getReferralCode(): Observable<string> {
-    if (!this.authService.isLoggedIn()) {
-      return of('');
-    }
-
-    const headers = this.getAuthHeaders();
-    
-    return this.http.get<ApiResponse<any>>(`${this.API_URL}/referral/code`, { headers }).pipe(
-      map(response => {
-        if (response.success && response.data && response.data.codigo) {
-          return response.data.codigo;
-        }
-        // Si no hay código, intentar crear uno
-        return '';
-      }),
-      catchError(error => {
-        console.error('❌ Error al obtener código de referido:', error);
-        
-        // Fallback: usar método legacy
-        const currentUser = this.authService.getCurrentUser();
-        if (currentUser) {
-          return of(this.getUserReferralCode_Legacy(currentUser.id));
-        }
-        
-        return of('');
-      })
-    );
-  }
-
-  /**
-   * Crear código de referido para el usuario
-   */
-  createReferralCode(): Observable<string> {
-    if (!this.authService.isLoggedIn()) {
-      return of('');
-    }
-
-    const headers = this.getAuthHeaders();
-    
-    return this.http.post<ApiResponse<any>>(`${this.API_URL}/referral/create`, {}, { headers }).pipe(
-      map(response => response.success ? response.data.codigo : ''),
-      catchError(error => {
-        console.error('❌ Error al crear código de referido:', error);
-        
-        // Fallback: generar código legacy
-        const currentUser = this.authService.getCurrentUser();
-        if (currentUser) {
-          return of(this.getUserReferralCode_Legacy(currentUser.id));
-        }
-        
-        return of('');
-      })
-    );
-  }
-
-  /**
-   * Aplicar código de referido
-   */
-  applyReferralCode(codigo: string): Observable<ReferralResult> {
-    if (!this.authService.isLoggedIn()) {
-      return of({
-        success: false,
-        message: 'Debes iniciar sesión para aplicar un código de referido',
-        puntosGanados: 0
-      });
-    }
-
-    const headers = this.getAuthHeaders();
-    const payload = { codigo };
-    
-    return this.http.post<ApiResponse<any>>(`${this.API_URL}/referral/apply`, payload, { headers }).pipe(
-      map(response => {
-        if (response.success) {
-          this.loadUserPoints(); // Recargar puntos después de aplicar código
-          return {
-            success: true,
-            message: response.message || 'Código aplicado exitosamente',
-            puntosGanados: response.data?.puntos_ganados || 0
-          };
-        }
-        return {
-          success: false,
-          message: response.message || 'Error al aplicar código',
-          puntosGanados: 0
-        };
-      }),
-      catchError(error => {
-        console.error('❌ Error al aplicar código de referido:', error);
-        return of({
-          success: false,
-          message: error.error?.message || 'Error al aplicar código de referido',
-          puntosGanados: 0
-        });
-      })
-    );
-  }
-
-  /**
-   * Obtener lista de usuarios referidos
-   */
-  getUserReferrals(): Observable<ReferralRecord[]> {
-    if (!this.authService.isLoggedIn()) {
-      return of([]);
-    }
-
-    const headers = this.getAuthHeaders();
-    
-    return this.http.get<ApiResponse<ReferralRecord[]>>(`${this.API_URL}/referral/list`, { headers }).pipe(
-      map(response => response.success ? response.data : []),
-      catchError(error => {
-        console.error('❌ Error al obtener referidos:', error);
-        return of([]);
-      })
-    );
-  }
-
   // ==================== PUNTOS DE BIENVENIDA ====================
 
   /**
@@ -398,8 +277,7 @@ export class PointsService {
       totalGanados: 0,
       totalUsados: 0,
       valorEnDolares: 0,
-      ultimaActividad: null,
-      totalReferidos: 0
+      ultimaActividad: null
     };
   }
 
@@ -409,9 +287,7 @@ export class PointsService {
   private getDefaultConfig(): PointsConfig {
     return {
       puntos_por_dolar: 1,
-      puntos_bienvenida: 50,
-      puntos_referido: 100,
-      puntos_nuevo_usuario: 25
+      puntos_bienvenida: 50
     };
   }
 
@@ -428,15 +304,8 @@ export class PointsService {
   getPointsConfig_Legacy() {
     return {
       puntosPorDolar: 1,
-      puntosBienvenida: 50,
-      puntosReferido: 100,
-      puntosNuevoUsuario: 25
+      puntosBienvenida: 50
     };
-  }
-
-  getUserReferralCode_Legacy(userId: number): string {
-    // Generar código basado en userId
-    return 'REF' + userId.toString().padStart(4, '0') + Date.now().toString().slice(-4);
   }
 
   processPointsForPurchase_Legacy(userId: number, totalCompra: number, items: any[]): number {
@@ -508,7 +377,6 @@ export interface PointsStats {
   totalUsados: number;
   valorEnDolares: number;
   ultimaActividad: string | null;
-  totalReferidos: number;
 }
 
 export interface PointsTransaction {
@@ -522,27 +390,7 @@ export interface PointsTransaction {
   fecha: string;
 }
 
-export interface ReferralRecord {
-  id: number;
-  referido: {
-    id: number;
-    nombre: string;
-    email: string;
-  };
-  codigoUsado: string;
-  puntosOtorgados: number;
-  fechaReferido: string;
-}
-
-export interface ReferralResult {
-  success: boolean;
-  message: string;
-  puntosGanados: number;
-}
-
 export interface PointsConfig {
   puntos_por_dolar: number;
   puntos_bienvenida: number;
-  puntos_referido: number;
-  puntos_nuevo_usuario: number;
 }

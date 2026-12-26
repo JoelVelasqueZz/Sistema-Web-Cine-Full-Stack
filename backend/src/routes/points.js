@@ -61,64 +61,6 @@ router.get('/config', (req, res) => {
   pointsController.getSystemConfig(req, res);
 });
 
-// ==================== RUTAS DE SISTEMA DE REFERIDOS ====================
-
-/**
- * @route GET /api/points/referral/code
- * @desc Obtener código de referido del usuario
- * @access Private
- */
-router.get('/referral/code', (req, res) => {
-  pointsController.getReferralCode(req, res);
-});
-
-/**
- * @route POST /api/points/referral/create
- * @desc Crear código de referido para el usuario
- * @access Private
- */
-router.post('/referral/create', (req, res) => {
-  pointsController.createReferralCode(req, res);
-});
-
-/**
- * @route GET /api/points/referral/create
- * @desc Crear código de referido para el usuario (GET también)
- * @access Private
- */
-router.get('/referral/create', (req, res) => {
-  pointsController.createReferralCode(req, res);
-});
-
-/**
- * @route POST /api/points/referral/apply
- * @desc Aplicar código de referido
- * @access Private
- */
-router.post('/referral/apply',
-  [
-    body('codigo')
-      .trim()
-      .isLength({ min: 3, max: 50 })
-      .withMessage('Código de referido inválido (3-50 caracteres)')
-      .matches(/^[A-Z0-9]+$/)
-      .withMessage('Código debe contener solo letras mayúsculas y números')
-  ],
-  validation,
-  (req, res) => {
-    pointsController.applyReferralCode(req, res);
-  }
-);
-
-/**
- * @route GET /api/points/referral/list
- * @desc Obtener lista de usuarios referidos
- * @access Private
- */
-router.get('/referral/list', (req, res) => {
-  pointsController.getUserReferrals(req, res);
-});
-
 // ==================== RUTAS DE GESTIÓN DE PUNTOS ====================
 
 /**
