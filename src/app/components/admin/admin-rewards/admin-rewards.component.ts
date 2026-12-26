@@ -22,9 +22,7 @@ export class AdminRewardsComponent implements OnInit {
     totalRecompensas: 0,
     recompensasActivas: 0,
     totalCanjes: 0,
-    puntosCanjeados: 0,
-    categoriaPopular: '',
-    recompensaPopular: ''
+    puntosCanjeados: 0
   };
   
   // Estados de UI

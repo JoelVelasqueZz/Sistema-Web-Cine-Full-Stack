@@ -146,48 +146,6 @@ router.post('/admin/add',
 );
 
 /**
- * @route GET /api/points/admin/analytics
- * @desc Obtener analytics de puntos (solo admin)
- * @access Admin
- */
-router.get('/admin/analytics',
-  requireAdmin,
-  [
-    query('start_date')
-      .optional()
-      .isISO8601()
-      .withMessage('Fecha de inicio inválida (formato ISO8601)'),
-    query('end_date')
-      .optional()
-      .isISO8601()
-      .withMessage('Fecha de fin inválida (formato ISO8601)')
-  ],
-  validation,
-  (req, res) => {
-    pointsController.getPointsAnalytics(req, res);
-  }
-);
-
-/**
- * @route GET /api/points/admin/top-users
- * @desc Obtener usuarios con más puntos (solo admin)
- * @access Admin
- */
-router.get('/admin/top-users',
-  requireAdmin,
-  [
-    query('limit')
-      .optional()
-      .isInt({ min: 1, max: 100 })
-      .withMessage('Límite debe estar entre 1 y 100')
-  ],
-  validation,
-  (req, res) => {
-    pointsController.getTopUsers(req, res);
-  }
-);
-
-/**
  * @route GET /api/points/admin/user/:userId
  * @desc Obtener puntos de un usuario específico (solo admin)
  * @access Admin

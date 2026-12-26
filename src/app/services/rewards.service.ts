@@ -29,8 +29,6 @@ export interface RewardsStats {
   recompensasActivas: number;
   totalCanjes: number;
   puntosCanjeados: number;
-  categoriaPopular: string;
-  recompensaPopular: string;
 }
 
 export interface RedemptionCode {
@@ -493,9 +491,7 @@ export class RewardsService {
       totalRecompensas: 0,
       recompensasActivas: 0,
       totalCanjes: 0,
-      puntosCanjeados: 0,
-      categoriaPopular: 'N/A',
-      recompensaPopular: 'N/A'
+      puntosCanjeados: 0
     };
   }
 
@@ -622,21 +618,4 @@ export class RewardsService {
     return categoryCounts;
   }
 
-  calculateLocalStats(rewards: Reward[]): RewardsStats {
-    const activas = rewards.filter(r => r.disponible).length;
-    const totalPuntos = rewards.reduce((sum, r) => sum + r.puntos_requeridos, 0);
-    const categoryCounts = this.getRewardsByCategory(rewards);
-    const categoriaPopular = Object.keys(categoryCounts).reduce((a, b) => 
-      categoryCounts[a] > categoryCounts[b] ? a : b, 'N/A'
-    );
-
-    return {
-      totalRecompensas: rewards.length,
-      recompensasActivas: activas,
-      totalCanjes: 0,
-      puntosCanjeados: 0,
-      categoriaPopular,
-      recompensaPopular: rewards.length > 0 ? rewards[0].nombre : 'N/A'
-    };
-  }
 }

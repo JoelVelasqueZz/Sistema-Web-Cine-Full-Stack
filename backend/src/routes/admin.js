@@ -548,19 +548,6 @@ router.get('/ventas-report', async (req, res) => {
   }
 });
 
-/**
- * @route GET /api/health
- * @desc Verificar que el servidor esté funcionando
- */
-router.get('/health', (req, res) => {
-  res.json({
-    success: true,
-    message: 'Backend funcionando correctamente',
-    timestamp: new Date().toISOString(),
-    database: 'connected'
-  });
-});
-
 // ==================== 🆕 NUEVAS RUTAS DEL SISTEMA DE AUDITORÍA Y ALERTAS ====================
 
 /**

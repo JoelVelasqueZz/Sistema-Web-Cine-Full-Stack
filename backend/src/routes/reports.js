@@ -8,7 +8,6 @@ const {
     getUsuariosReport,
     getActividadReciente,
     getReporteEjecutivo,
-    getDashboardStats,
     getReporteCombinado
 } = require('../controllers/admin/reportsController');
 
@@ -50,8 +49,5 @@ router.get('/combinado', getReporteCombinado);
 // GET /api/reports/ejecutivo - Reporte ejecutivo completo
 // Query params: formato (json/pdf)
 router.get('/ejecutivo', getReporteEjecutivo);
-
-// GET /api/reports/dashboard - Estadísticas para dashboard (reemplaza admin/stats)
-router.get('/dashboard', getDashboardStats);
 
 module.exports = router;

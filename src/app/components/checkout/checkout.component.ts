@@ -337,8 +337,7 @@ getPointsValueText(): string {
           }
         } else {
           this.procesandoPago = false;
-          this.toastService.showError('Algunos items ya no están disponibles');
-          console.log('Items no disponibles:', validation.errors);
+          this.toastService.showError(validation.errors.join('. ') || 'Algunos items ya no están disponibles');
         }
       },
       error: (error) => {
@@ -531,6 +530,9 @@ getPointsValueText(): string {
   }
 
   private enviarEmail(paymentResponse: any, paypalData?: any): void {
+    // Sin claves de EmailJS no se envía ni se anuncia ningún correo
+    if (!this.emailService.isConfigured()) return;
+
     this.toastService.showInfo('Enviando confirmación por email...');
 
     const orderData = {
@@ -551,11 +553,6 @@ getPointsValueText(): string {
         paypalStatus: paypalData.paymentStatus
       })
     };
-
-    if (!this.emailService.isConfigured()) {
-      this.toastService.showSuccess(`Compra exitosa. Orden: ${paymentResponse.orderId}`);
-      return;
-    }
 
     this.emailService.sendTicketEmail(orderData, this.cartItems)
       .then((success) => {

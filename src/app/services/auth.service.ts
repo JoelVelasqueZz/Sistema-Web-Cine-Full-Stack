@@ -1063,48 +1063,6 @@ export class AuthService {
 
   // ==================== MÉTODOS PARA ADMIN SERVICE ====================
 
-  /**
-   * Obtener todos los usuarios registrados (para AdminService)
-   */
-  getAllRegisteredUsers(): Usuario[] {
-    // Por ahora retorna array con el usuario actual
-    // En el futuro conectarías con una API de usuarios
-    const currentUser = this.getCurrentUser();
-    if (currentUser) {
-      return [{ ...currentUser, isActive: true }];
-    }
-    
-    // Usuarios de ejemplo para el admin
-    return [
-      {
-        id: 1,
-        nombre: 'Admin Sistema',
-        email: 'admin@parkyfilms.com',
-        role: 'admin',
-        avatar: 'https://ui-avatars.com/api/?name=Admin+Sistema&background=FF5722&color=fff&size=128&bold=true',
-        fechaRegistro: '2024-01-01',
-        isActive: true
-      },
-      {
-        id: 2,
-        nombre: 'Usuario Demo',
-        email: 'demo@parkyfilms.com',
-        role: 'cliente',
-        avatar: 'https://ui-avatars.com/api/?name=Usuario+Demo&background=4CAF50&color=fff&size=128&bold=true',
-        fechaRegistro: '2024-02-15',
-        isActive: true
-      }
-    ];
-  }
-
-  /**
-   * Buscar usuario por ID (para AdminService)
-   */
-  findUserById(userId: number): Usuario | null {
-    const usuarios = this.getAllRegisteredUsers();
-    return usuarios.find(u => u.id === userId) || null;
-  }
-
   // ==================== 🛡️ MÉTODOS PÚBLICOS PARA DEBUGGING ====================
 
   /**

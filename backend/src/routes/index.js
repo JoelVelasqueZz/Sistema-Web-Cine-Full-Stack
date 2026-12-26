@@ -55,21 +55,7 @@ router.get('/health', (req, res) => {
     success: true,
     message: 'Parky Films API funcionando correctamente',
     timestamp: new Date().toISOString(),
-    version: '1.0.0',
-    services: {
-      auth: 'OK',
-      movies: 'OK',
-      functions: 'OK',
-      favorites: 'OK',
-      history: 'OK',
-      comingSoon: 'OK',
-      bar: 'OK',
-      orders: 'OK',
-      points: 'OK',
-      rewards: 'OK',
-      admin: 'OK',
-      comments: 'OK' // 🆕 NUEVO
-    }
+    version: '1.0.0'
   });
 });
 

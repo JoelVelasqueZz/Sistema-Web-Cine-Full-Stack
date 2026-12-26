@@ -291,26 +291,6 @@ class Points {
     }
   }
 
-  async getPointsAnalytics(startDate = null, endDate = null) {
-    try {
-      // Por ahora devolver datos simulados
-      return [];
-    } catch (error) {
-      console.error('Error al obtener analytics de puntos:', error);
-      throw error;
-    }
-  }
-
-  async getTopUsersPoints(limit = 10) {
-    try {
-      // Por ahora devolver array vacío
-      return [];
-    } catch (error) {
-      console.error('Error al obtener top usuarios por puntos:', error);
-      throw error;
-    }
-  }
-
   // ==================== MÉTODOS CORREGIDOS ====================
 
   // 🔧 CORREGIDO: Convertir puntos a valor en dólares

@@ -594,37 +594,6 @@ export class CartService {
     return this.tarifasService.calcular(this.getTotal());
   }
 
-  checkForAvailabilityChanges(): Observable<AvailabilityChange[]> {
-    return new Observable(observer => {
-      const changes: AvailabilityChange[] = [];
-      
-      this.cartItems.forEach(item => {
-        if (item.tipo === 'pelicula' && item.funcion) {
-          if (Math.random() < 0.1) {
-            changes.push({
-              itemId: item.id,
-              type: 'reduced_availability',
-              message: `Asientos reducidos para ${item.pelicula?.titulo}`
-            });
-          }
-        }
-        
-        if (item.tipo === 'bar' && item.barProduct) {
-          if (Math.random() < 0.05) {
-            changes.push({
-              itemId: item.id,
-              type: 'out_of_stock',
-              message: `${item.barProduct.nombre} agotado`
-            });
-          }
-        }
-      });
-
-      observer.next(changes);
-      observer.complete();
-    });
-  }
-
   getEmailSummary(): EmailCartSummary {
     const summary = this.getCartSummary();
     const totals = this.calculateTotalsWithTaxes();
@@ -713,12 +682,6 @@ export interface CartTotals {
 export interface CartValidationResult {
   valid: boolean;
   errors: string[];
-}
-
-export interface AvailabilityChange {
-  itemId: string;
-  type: 'reduced_availability' | 'out_of_stock' | 'price_change';
-  message: string;
 }
 
 export interface EmailCartSummary extends CartSummary, CartTotals {

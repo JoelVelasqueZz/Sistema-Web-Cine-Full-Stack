@@ -1,5 +1,6 @@
 const Order = require('../../models/Order');
 const Points = require('../../models/Points');
+const { query } = require('../../config/database');
 const { calcularTotales } = require('../../config/ajustes');
 
 class CheckoutController {
@@ -11,7 +12,6 @@ class CheckoutController {
     this.initializeCheckout = this.initializeCheckout.bind(this);
     this.validateAvailability = this.validateAvailability.bind(this);
     this.applyPoints = this.applyPoints.bind(this);
-    this.simulatePayPal = this.simulatePayPal.bind(this);
     this.processPayment = this.processPayment.bind(this);
   }
 
@@ -200,51 +200,6 @@ class CheckoutController {
     });
   }
 }
-
-  // ==================== SIMULAR PAGO PAYPAL ====================
-
-  async simulatePayPal(req, res) {
-    try {
-      console.log('🏦 Simulando proceso de PayPal...');
-      
-      const { orderData, returnUrl, cancelUrl } = req.body;
-      
-      // Simular respuesta de PayPal
-      const paypalResponse = {
-        success: Math.random() > 0.1, // 90% éxito
-        transactionId: this.generatePayPalTransactionId(),
-        payerId: this.generatePayerId(),
-        paymentStatus: 'COMPLETED',
-        amount: orderData.total,
-        currency: 'USD',
-        timestamp: new Date().toISOString(),
-        returnUrl,
-        cancelUrl
-      };
-      
-      if (!paypalResponse.success) {
-        return res.status(400).json({
-          success: false,
-          message: 'Error en la simulación de PayPal',
-          error: 'Pago rechazado por PayPal'
-        });
-      }
-      
-      res.json({
-        success: true,
-        message: 'Pago con PayPal simulado exitosamente',
-        data: paypalResponse
-      });
-
-    } catch (error) {
-      console.error('❌ Error simulando PayPal:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error en la simulación de PayPal',
-        error: process.env.NODE_ENV === 'development' ? error.message : 'Error interno'
-      });
-    }
-  }
 
   // ==================== PROCESAR PAGO ====================
 
@@ -580,62 +535,59 @@ class CheckoutController {
   };
 }
 
+  // Consulta en la base si cada item se puede comprar ahora. No reserva: los asientos se ocupan al crear la orden.
   async checkItemsAvailability(cartItems) {
+    const funcionIds = [...new Set(cartItems.filter(i => i.tipo === 'pelicula').map(i => String(i.funcion?.id)))];
+    const productoIds = [...new Set(cartItems.filter(i => i.tipo === 'bar').map(i => String(i.producto_id ?? i.barProduct?.id)))];
+
+    const [funciones, asientos, productos] = await Promise.all([
+      funcionIds.length ? query(
+        'SELECT id::text AS id, asientos_disponibles FROM funciones_cine WHERE id::text = ANY($1) AND activo IS NOT FALSE',
+        [funcionIds]) : { rows: [] },
+      funcionIds.length ? query(
+        `SELECT funcion_id::text AS funcion_id, fila || numero AS asiento FROM asientos
+         WHERE funcion_id::text = ANY($1) AND esta_ocupado IS NOT TRUE AND esta_deshabilitado IS NOT TRUE`,
+        [funcionIds]) : { rows: [] },
+      productoIds.length ? query(
+        'SELECT id::text AS id FROM productos_bar WHERE id::text = ANY($1) AND disponible IS NOT FALSE AND eliminado IS NOT TRUE',
+        [productoIds]) : { rows: [] }
+    ]);
+
+    // Lo que toma un item deja de estar libre para los siguientes del mismo carrito
+    const cupos = new Map(funciones.rows.map(f => [f.id, f.asientos_disponibles]));
+    const asientosLibres = new Set(asientos.rows.map(a => `${a.funcion_id}:${a.asiento}`));
+    const productosActivos = new Set(productos.rows.map(p => p.id));
+
+    const revisarPelicula = (item) => {
+      const funcionId = String(item.funcion?.id);
+      if (!cupos.has(funcionId)) return 'La función ya no está disponible';
+
+      const elegidos = item.asientos_seleccionados || [];
+      const ocupados = elegidos.filter(a => !asientosLibres.delete(`${funcionId}:${a}`));
+      if (ocupados.length > 0) return `Asientos no disponibles: ${ocupados.join(', ')}`;
+
+      const cupo = cupos.get(funcionId);
+      cupos.set(funcionId, cupo - item.cantidad);
+      return item.cantidad > cupo ? 'No quedan asientos suficientes' : null;
+    };
+
     const itemsStatus = [];
     const errors = [];
-    let allAvailable = true;
-    
-    // Aquí deberías verificar la disponibilidad real de cada item
-    // Por ahora simulo la verificación
-    
     for (const item of cartItems) {
-      if (item.tipo === 'pelicula') {
-        // Verificar asientos disponibles en la función
-        const available = Math.random() > 0.1; // 90% disponible
-        itemsStatus.push({
-          id: item.id,
-          tipo: 'pelicula',
-          disponible: available,
-          mensaje: available ? 'Disponible' : 'Asientos agotados'
-        });
-        
-        if (!available) {
-          allAvailable = false;
-          errors.push(`${item.pelicula?.titulo}: Asientos no disponibles`);
-        }
-      } else if (item.tipo === 'bar') {
-        // Verificar stock del producto
-        const available = Math.random() > 0.05; // 95% disponible
-        itemsStatus.push({
-          id: item.id,
-          tipo: 'bar',
-          disponible: available,
-          mensaje: available ? 'Disponible' : 'Producto agotado'
-        });
-        
-        if (!available) {
-          allAvailable = false;
-          errors.push(`${item.barProduct?.nombre}: Producto no disponible`);
-        }
+      const esPelicula = item.tipo === 'pelicula';
+      let problema;
+      if (esPelicula) problema = revisarPelicula(item);
+      else if (item.tipo === 'bar') problema = productosActivos.has(String(item.producto_id ?? item.barProduct?.id)) ? null : 'Producto no disponible';
+      else problema = 'Tipo de item no reconocido';
+
+      itemsStatus.push({ id: item.id, tipo: item.tipo, disponible: !problema, mensaje: problema || 'Disponible' });
+      if (problema) {
+        const nombre = esPelicula ? item.pelicula?.titulo : item.barProduct?.nombre;
+        errors.push(nombre ? `${nombre}: ${problema}` : problema);
       }
     }
-    
-    return {
-      allAvailable,
-      itemsStatus,
-      errors
-    };
-  }
 
-  generatePayPalTransactionId() {
-    const prefix = 'PAY';
-    const timestamp = Date.now().toString().slice(-8);
-    const random = Math.random().toString(36).substring(2, 8).toUpperCase();
-    return `${prefix}-${timestamp}-${random}`;
-  }
-
-  generatePayerId() {
-    return Math.random().toString(36).substring(2, 15).toUpperCase();
+    return { allAvailable: errors.length === 0, itemsStatus, errors };
   }
 }
 

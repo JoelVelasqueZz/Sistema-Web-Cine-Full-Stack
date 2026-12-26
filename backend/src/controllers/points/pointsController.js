@@ -285,67 +285,6 @@ class PointsController {
 
   // ==================== ANALYTICS Y REPORTES (ADMIN) ====================
 
-  async getPointsAnalytics(req, res) {
-    try {
-      // Solo admins pueden ver analytics
-      if (req.user?.role !== 'admin') {
-        return res.status(403).json({
-          success: false,
-          message: 'No tienes permisos para ver analytics'
-        });
-      }
-      
-      const { start_date, end_date } = req.query;
-      
-      console.log('📈 Obteniendo analytics de puntos...');
-      
-      const analytics = await this.pointsModel.getPointsAnalytics(start_date, end_date);
-      
-      res.json({
-        success: true,
-        data: analytics
-      });
-
-    } catch (error) {
-      console.error('❌ Error al obtener analytics:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error al obtener analytics',
-        error: process.env.NODE_ENV === 'development' ? error.message : 'Error interno'
-      });
-    }
-  }
-
-  async getTopUsers(req, res) {
-    try {
-      // Solo admins pueden ver top users
-      if (req.user?.role !== 'admin') {
-        return res.status(403).json({
-          success: false,
-          message: 'No tienes permisos para ver esta información'
-        });
-      }
-      
-      const limit = parseInt(req.query.limit) || 10;
-      
-      console.log(`🏆 Obteniendo top ${limit} usuarios por puntos...`);
-      
-      const topUsers = await this.pointsModel.getTopUsersPoints(limit);
-      
-      res.json({
-        success: true,
-        data: topUsers
-      });
-
-    } catch (error) {
-      console.error('❌ Error al obtener top usuarios:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Error al obtener top usuarios',
-        error: process.env.NODE_ENV === 'development' ? error.message : 'Error interno'
-      });
-    }
-  }
 }
 
 module.exports = new PointsController();

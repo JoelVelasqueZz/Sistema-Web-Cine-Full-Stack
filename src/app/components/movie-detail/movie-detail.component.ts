@@ -192,28 +192,6 @@ refreshFuncionesCount(): void {
   this.cargarConteoFunciones();
 }
 
-  verEstadisticas(): void {
-    if (!this.authService.isAdmin()) {
-      this.toastService.showError('No tienes permisos para realizar esta acción');
-      return;
-    }
-    
-    const stats = {
-      vistas: Math.floor(Math.random() * 1000) + 100,
-      favoritas: Math.floor(Math.random() * 200) + 10,
-      funciones: this.getFuncionesCount(),
-      rating: this.pelicula.rating
-    };
-    
-    const mensaje = `Estadísticas de "${this.pelicula.titulo}":\n\n` +
-                   `• Vistas: ${stats.vistas}\n` +
-                   `• En favoritas: ${stats.favoritas} usuarios\n` +
-                   `• Funciones programadas: ${stats.funciones}\n` +
-                   `• Rating promedio: ${stats.rating}/10`;
-    
-    alert(mensaje);
-    console.log('Estadísticas:', stats);
-  }
   private trackMovieView(): void {
   const currentUser = this.authService.getCurrentUser();
   

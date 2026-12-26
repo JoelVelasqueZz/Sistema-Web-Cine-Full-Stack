@@ -8,7 +8,7 @@
       <button class="btn btn-outline-secondary btn-sm" (click)="verificarEstadoConexion()">Probar conexión</button>
     </div>
   </div>
-  <p class="nota-datos" *ngIf="!errorCargaDatos && !datosRealesDisponibles && !cargando">Mostrando datos locales: el servidor no devolvió estadísticas.</p>
+  <p class="nota-datos" *ngIf="!errorCargaDatos && !datosRealesDisponibles && !cargando">Todavía no hay datos en el sistema.</p>
   <p class="nota-datos" *ngIf="cargando" aria-busy="true">Cargando estadísticas…</p>
 
   <!-- Alertas del sistema (solo si existen) -->
@@ -56,7 +56,8 @@
       <h2 class="h5" id="t-bar">Bar</h2>
       <button class="btn btn-outline-secondary btn-sm" (click)="irAGestionBar()">Gestionar bar</button>
     </div>
-    <dl class="cifras cifras-4">
+    <p class="aviso aviso-error" *ngIf="adminService.barStatsError" role="alert">No se pudieron cargar los datos del bar.</p>
+    <dl class="cifras cifras-4" *ngIf="!adminService.barStatsError">
       <div><dt>Productos</dt><dd>{{ getBarStats().totalProductos }}<small>{{ getBarStats().productosDisponibles }} disponibles</small></dd></div>
       <div><dt>Combos</dt><dd>{{ getBarStats().combosEspeciales }}</dd></div>
       <div><dt>Precio promedio</dt><dd>{{ getBarStats().precioPromedio | currency:'USD' }}</dd></div>

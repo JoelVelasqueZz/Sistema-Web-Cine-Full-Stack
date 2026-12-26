@@ -303,23 +303,6 @@ export class PaypalSimulationService {
             color: white;
             font-size: 2em;
         }
-        .error-animation {
-            display: none;
-            text-align: center;
-            padding: 40px 20px;
-        }
-        .error-icon {
-            width: 80px;
-            height: 80px;
-            border-radius: 50%;
-            background: #dc3545;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 20px;
-            color: white;
-            font-size: 2em;
-        }
     </style>
 </head>
 <body>
@@ -387,11 +370,6 @@ export class PaypalSimulationService {
             <div class="progress-subtext">Tu transacción ha sido completada</div>
         </div>
 
-        <div class="error-animation" id="errorSection">
-            <div class="error-icon">✗</div>
-            <div class="progress-text" style="color: #dc3545;">Error en el pago</div>
-            <div class="progress-subtext" id="errorMessage">Ha ocurrido un problema</div>
-        </div>
     </div>
     
     <script>
@@ -412,52 +390,23 @@ export class PaypalSimulationService {
             const processingTime = 2000 + Math.random() * 2000;
             
             setTimeout(() => {
-                // 95% éxito, 5% fallo (más realista)
-                const success = Math.random() > 0.05;
+                showSuccess();
+                window.paymentResult = { 
+                    success: true,
+                    transactionId: generateTransactionId(),
+                    timestamp: new Date().toISOString()
+                };
                 
-                if (success) {
-                    showSuccess();
-                    window.paymentResult = { 
-                        success: true,
-                        transactionId: generateTransactionId(),
-                        timestamp: new Date().toISOString()
-                    };
-                    
-                    // Cerrar después de mostrar éxito
-                    setTimeout(() => {
-                        window.close();
-                    }, 2000);
-                } else {
-                    showError('Error de conexión con PayPal. Intenta nuevamente.');
-                    window.paymentResult = { 
-                        success: false, 
-                        error: 'Error de conexión con PayPal' 
-                    };
-                    
-                    // Permitir reintentos
-                    setTimeout(() => {
-                        resetForm();
-                    }, 3000);
-                }
+                // Cerrar después de mostrar éxito
+                setTimeout(() => {
+                    window.close();
+                }, 2000);
             }, processingTime);
         }
         
         function showSuccess() {
             document.getElementById('progressSection').style.display = 'none';
             document.getElementById('successSection').style.display = 'block';
-        }
-        
-        function showError(message) {
-            document.getElementById('progressSection').style.display = 'none';
-            document.getElementById('errorMessage').textContent = message;
-            document.getElementById('errorSection').style.display = 'block';
-        }
-        
-        function resetForm() {
-            paymentProcessed = false;
-            document.getElementById('payBtn').disabled = false;
-            document.getElementById('errorSection').style.display = 'none';
-            document.getElementById('paymentForm').style.display = 'block';
         }
         
         function cancelPayment() {

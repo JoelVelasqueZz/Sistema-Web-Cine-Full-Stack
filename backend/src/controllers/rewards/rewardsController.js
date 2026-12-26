@@ -583,9 +583,7 @@ class RewardsController {
         totalRecompensas: rewardsStats.total_recompensas || 0,
         recompensasActivas: rewardsStats.recompensas_disponibles || 0,
         totalCanjes: redemptionsStats.total_canjes || 0,
-        puntosCanjeados: redemptionsStats.total_puntos_canjeados || 0,
-        categoriaPopular: 'Películas', // Placeholder
-        recompensaPopular: 'Entrada gratis' // Placeholder
+        puntosCanjeados: redemptionsStats.total_puntos_canjeados || 0
       };
       
       res.json({

@@ -65,7 +65,8 @@
 /* Comentarios */
 .comentario { display: flex; gap: var(--s-3); padding: var(--s-3) 0; border-top: 1px solid var(--linea); }
 .comentario:first-of-type { border-top: 0; }
-.comentario-avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; flex: none; background: var(--lobby); }
+.comentario-avatar { position: relative; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; flex: none; display: grid; place-items: center; background: var(--butaca); color: #fff; font-weight: 650; }
+.comentario-avatar img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .comentario-cuerpo { flex: 1; min-width: 0; }
 .comentario-cab { display: flex; align-items: center; gap: var(--s-2); flex-wrap: wrap; }
 .comentario-titulo { font-size: 1rem; font-weight: 700; margin: 0; }

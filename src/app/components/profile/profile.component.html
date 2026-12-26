@@ -131,7 +131,7 @@
 
         <div *ngIf="!loadingUserComments && userComments.length > 0">
           <article class="comentario" *ngFor="let comment of userComments; trackBy: trackByCommentId">
-            <img [src]="comment.usuario_avatar || currentUser?.avatar || 'assets/images/default-avatar.png'" [alt]="" class="comentario-avatar">
+            <span class="comentario-avatar" aria-hidden="true">{{ (currentUser?.nombre || '?').charAt(0) }}<img *ngIf="comment.usuario_avatar || currentUser?.avatar" [src]="comment.usuario_avatar || currentUser?.avatar" alt="" (error)="$any($event.target).style.visibility = 'hidden'"></span>
             <div class="comentario-cuerpo">
               <header class="comentario-cab">
                 <h3 class="comentario-titulo">{{ comment.titulo }}</h3>
