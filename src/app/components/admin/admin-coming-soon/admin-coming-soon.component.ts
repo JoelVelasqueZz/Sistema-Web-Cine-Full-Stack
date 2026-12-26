@@ -558,7 +558,7 @@ export class AdminComingSoonComponent implements OnInit, OnDestroy {
 
   getPosterExamples() {
     return [
-      { url: 'assets/coming-soon/ejemplo.png', label: 'Assets', icon: 'fas fa-folder' },
+      { url: 'assets/movies/werwulf.jpg', label: 'Assets', icon: 'fas fa-folder' },
       { url: 'https://via.placeholder.com/300x450/28a745/ffffff?text=Próximo+Estreno', label: 'URL Externa', icon: 'fas fa-globe' }
     ];
   }

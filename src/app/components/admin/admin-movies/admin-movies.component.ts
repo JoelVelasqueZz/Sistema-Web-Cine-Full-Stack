@@ -169,7 +169,7 @@ export class AdminMoviesComponent implements OnInit, OnDestroy {
 
   getPosterExamples() {
     return [
-      { url: 'assets/movies/ejemplo.png', label: 'Assets', icon: 'fas fa-folder' },
+      { url: 'assets/movies/moana.jpg', label: 'Assets', icon: 'fas fa-folder' },
       { url: 'https://via.placeholder.com/300x450/007bff/ffffff?text=Poster', label: 'URL Externa', icon: 'fas fa-globe' }
     ];
   }

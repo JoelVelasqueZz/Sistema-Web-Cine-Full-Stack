@@ -1,7 +1,7 @@
 {
   "name": "parkyfilms-backend",
   "version": "1.0.0",
-  "description": "Backend API para ParkyFilms - Sistema de gestión de cine con OAuth",
+  "description": "Backend API para ParkyFilms - Sistema de gestión de cine",
   "main": "server.js",
   "engines": {
     "node": ">=18.0.0",
@@ -24,15 +24,12 @@
     "express-session": "^1.17.3",
     "express-validator": "^6.15.0",
     "helmet": "^6.1.5",
-    "joi": "^17.9.2",
     "jsonwebtoken": "^9.0.2",
-    "moment": "^2.29.4",
     "nodemailer": "^6.10.1",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "pdfkit": "^0.14.0",
-    "pg": "^8.11.0",
-    "uuid": "^9.0.0"
+    "pg": "^8.11.0"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",

@@ -63,8 +63,6 @@ import { BarDetailComponent } from './components/bar-detail/bar-detail.component
 
 // Componentes de Funciones
 import { FunctionAdminComponent } from './components/admin/function-admin/function-admin.component';
-import { FunctionListComponent } from './components/function-list/function-list.component';
-import { FunctionDetailComponent } from './components/function-detail/function-detail.component';
 
 // Componentes del Sistema de Puntos y Recompensas
 import { RewardsComponent } from './components/rewards/rewards.component';
@@ -151,8 +149,6 @@ import { AlVerDirective, SaltoDirective, AlCarritoDirective } from './directives
     BarDetailComponent, 
     
     // Componentes de Funciones
-    FunctionListComponent,
-    FunctionDetailComponent,
     
     // Componentes de administración
     AdminLayoutComponent, 

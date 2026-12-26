@@ -745,25 +745,9 @@ export class RewardsComponent implements OnInit, OnDestroy {
    * Maneja errores de imagen de recompensa
    * @param event - Evento de error de imagen
    */
-  onRewardImageError(event: any, reward?: Reward): void {
-  const img = event.target;
-  
-  // Evitar bucle infinito
-  if (img.getAttribute('data-fallback-attempted') === 'true') {
-    // Último recurso: imagen SVG inline
-    img.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZjhmOWZhIi8+PGcgZmlsbD0iIzZjNzU3ZCIgZm9udC1mYW1pbHk9IkFyaWFsLCBzYW5zLXNlcmlmIiBmb250LXNpemU9IjE4Ij48dGV4dCB4PSI1MCUiIHk9IjQ1JSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+🎁</dGV4dD48dGV4dCB4PSI1MCUiIHk9IjYwJSIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UmVjb21wZW5zYTwvdGV4dD48L2c+PC9zdmc+';
-    return;
-  }
-  
-  // Marcar que ya intentamos fallback
-  img.setAttribute('data-fallback-attempted', 'true');
-  
-  // Intentar con imagen por defecto según categoría
-  if (reward) {
-    img.src = this.getDefaultImageByCategory(reward.categoria);
-  } else {
-    img.src = 'assets/recompensas/default.png';
-  }
+  onRewardImageError(event: any): void {
+  // Sin imagen: queda el fondo de la tarjeta
+  event.target.style.visibility = 'hidden';
 }
 irAAdminRewards(): void {
   if (!this.authService.isAdmin()) {
@@ -863,23 +847,7 @@ getRewardImageUrl(reward: Reward): string {
     return (reward as any).imagen;
   }
   
-  // Generar ruta local basada en ID
-  if (reward.id) {
-    return `assets/recompensas/${reward.id}.png`;
-  }
-  
-  // Fallback a imagen por categoría
-  return this.getDefaultImageByCategory(reward.categoria);
-}
-private getDefaultImageByCategory(categoria: string): string {
-  const defaultImages: { [key: string]: string } = {
-    'peliculas': 'assets/recompensas/default-movies.png',
-    'bar': 'assets/recompensas/default-bar.png',
-    'especial': 'assets/recompensas/default-special.png',
-    'descuentos': 'assets/recompensas/default-discount.png'
-  };
-  
-  return defaultImages[categoria] || 'assets/recompensas/default.png';
+  return '';
 }
 
   /**
