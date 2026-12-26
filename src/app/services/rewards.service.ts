@@ -65,15 +65,6 @@ export class RewardsService {
   ) {
     // 🔧 CONSTRUCCIÓN SEGURA DE URL
     this.API_URL = this.buildApiUrl();
-    
-    console.log('🆕 RewardsService inicializado');
-    console.log('📡 API URL:', this.API_URL);
-    console.log('🔍 Environment:', environment.production ? 'PRODUCCIÓN' : 'DESARROLLO');
-    
-    // 🔧 VALIDACIÓN CRÍTICA
-    if (this.API_URL.includes('localhost') && environment.production) {
-      console.error('❌ ERROR CRÍTICO: localhost en producción!');
-    }
   }
 
   // 🔧 MÉTODO CORREGIDO: Construir URL de API

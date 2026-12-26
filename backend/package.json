@@ -57,13 +57,12 @@
     "jwt",
     "postgresql",
     "express",
-    "angular",
-    "railway"
+    "angular"
   ],
   "author": "ParkyFilms Team",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/tu-usuario/parkyfilms-backend"
+    "url": "https://github.com/JoelVelasqueZz/Sistema-Web-Cine-Full-Stack"
   }
 }

@@ -16,15 +16,6 @@ export class FunctionService {
   constructor(private http: HttpClient) {
     // 🔧 CONSTRUCCIÓN SEGURA DE URL
     this.API_URL = this.buildApiUrl();
-    
-    console.log('🎬 FunctionService inicializado');
-    console.log('📡 API URL:', this.API_URL);
-    console.log('🔍 Environment:', environment.production ? 'PRODUCCIÓN' : 'DESARROLLO');
-    
-    // 🔧 VALIDACIÓN CRÍTICA
-    if (this.API_URL.includes('localhost') && environment.production) {
-      console.error('❌ ERROR CRÍTICO: localhost en producción para FunctionService!');
-    }
   }
 
   // 🔧 MÉTODO NUEVO: Construir URL de API de forma segura
