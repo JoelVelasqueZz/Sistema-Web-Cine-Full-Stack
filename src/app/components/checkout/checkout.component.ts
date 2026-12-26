@@ -385,7 +385,6 @@ getPointsValueText(): string {
         });
       })
       .catch((error) => {
-        console.error('❌ Error en PayPal:', error);
         this.procesandoPago = false;
         
         if (error.error?.includes('popup')) {
