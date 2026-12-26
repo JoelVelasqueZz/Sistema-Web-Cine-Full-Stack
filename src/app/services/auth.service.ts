@@ -597,26 +597,6 @@ export class AuthService {
   }
 
   /**
-   * 🔗 Iniciar autenticación con Facebook
-   */
-  loginWithFacebook(): void {
-    console.log('🔗 Iniciando autenticación con Facebook...');
-    if (this.isBrowser()) {
-      window.location.href = `${this.API_URL}/auth/facebook`;
-    }
-  }
-
-  /**
-   * 🔗 Iniciar autenticación con GitHub
-   */
-  loginWithGitHub(): void {
-    console.log('🔗 Iniciando autenticación con GitHub...');
-    if (this.isBrowser()) {
-      window.location.href = `${this.API_URL}/auth/github`;
-    }
-  }
-
-  /**
    * 🔗 Manejar callback de OAuth
    */
   handleOAuthCallback(token: string, userData?: string): boolean {

@@ -41,50 +41,6 @@ const handleOAuthSuccess = async (req, res) => {
   }
 };
 
-// Manejar error de OAuth
-const handleOAuthError = (req, res) => {
-  console.error('❌ OAuth authentication failed');
-  res.redirect(`${process.env.FRONTEND_URL}/login?error=oauth_failed`);
-};
-
-// Obtener información del usuario OAuth (endpoint adicional)
-const getOAuthUserInfo = async (req, res) => {
-  try {
-    const user = req.user;
-    
-    if (!user) {
-      return res.status(401).json({
-        success: false,
-        error: 'Usuario no autenticado'
-      });
-    }
-    
-    res.json({
-      success: true,
-      data: {
-        user: {
-          id: user.id,
-          nombre: user.nombre,
-          email: user.email,
-          role: user.role,
-          avatar: user.avatar,
-          fechaRegistro: user.fecha_registro,
-          oauthProvider: user.oauth_provider
-        }
-      }
-    });
-    
-  } catch (error) {
-    console.error('❌ Error getting OAuth user info:', error);
-    res.status(500).json({
-      success: false,
-      error: 'Error interno del servidor'
-    });
-  }
-};
-
 module.exports = {
-  handleOAuthSuccess,
-  handleOAuthError,
-  getOAuthUserInfo
+  handleOAuthSuccess
 };
