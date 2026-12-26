@@ -39,7 +39,9 @@ Necesitas **Node.js 18.19 o superior** y **Docker Desktop** abierto. Todos los c
 git clone https://github.com/JoelVelasqueZz/Sistema-Web-Cine-Full-Stack.git
 cd Sistema-Web-Cine-Full-Stack
 npm install
-npm --prefix backend install
+cd backend
+npm install
+cd ..
 ```
 
 ### 2. Configurar
