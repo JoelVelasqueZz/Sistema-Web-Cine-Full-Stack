@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { appTestingModule } from '../../../../testing/test-providers';
 import { AdminDashboardComponent } from './admin-dashboard.component';
 
 describe('AdminDashboardComponent', () => {
@@ -7,9 +8,7 @@ describe('AdminDashboardComponent', () => {
   let fixture: ComponentFixture<AdminDashboardComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [AdminDashboardComponent]
-    })
+    await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
     fixture = TestBed.createComponent(AdminDashboardComponent);

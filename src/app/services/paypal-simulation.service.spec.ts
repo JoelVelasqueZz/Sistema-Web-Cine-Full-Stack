@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
+import { appTestingModule } from '../../testing/test-providers';
 import { PaypalSimulationService } from './paypal-simulation.service';
 
 describe('PaypalSimulationService', () => {
   let service: PaypalSimulationService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule(appTestingModule);
     service = TestBed.inject(PaypalSimulationService);
   });
 

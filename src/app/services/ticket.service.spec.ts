@@ -1,12 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
+import { appTestingModule } from '../../testing/test-providers';
 import { TicketService } from './ticket.service';
 
 describe('TicketService', () => {
   let service: TicketService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule(appTestingModule);
     service = TestBed.inject(TicketService);
   });
 

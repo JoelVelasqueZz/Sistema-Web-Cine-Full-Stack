@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
+import { appTestingModule } from '../../../testing/test-providers';
 import { FunctionDetailComponent } from './function-detail.component';
 
 describe('FunctionDetailComponent', () => {
@@ -7,9 +8,7 @@ describe('FunctionDetailComponent', () => {
   let fixture: ComponentFixture<FunctionDetailComponent>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [FunctionDetailComponent]
-    })
+    await TestBed.configureTestingModule(appTestingModule)
     .compileComponents();
 
     fixture = TestBed.createComponent(FunctionDetailComponent);
