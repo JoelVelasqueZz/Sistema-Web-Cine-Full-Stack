@@ -8,6 +8,7 @@
     "db:up": "docker compose --env-file backend/.env.localdb up -d --wait",
     "db:down": "docker compose --env-file backend/.env.localdb down",
     "db:setup": "npm --prefix backend run db:setup",
+    "db:cartelera": "npm --prefix backend run db:cartelera",
     "migrate": "npm --prefix backend run migrate",
     "build": "ng build --configuration=production",
     "watch": "ng build --watch --configuration development",
